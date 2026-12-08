@@ -1,0 +1,9 @@
+---
+title: "Exploratory"
+output: 
+  html_document:
+          toc: true
+          toc_flaot: true
+---
+
+This will be the one for exploratory data analysis

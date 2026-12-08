@@ -1,0 +1,20 @@
+name: "Survivors"
+output_dir: "."
+navbar:
+  title: "Outwit, Outplay, Outlast, What makes the sole survivor?"
+  left:
+    - text: "Home"
+      href: index.html
+  right:
+    - text: "Exploratory Data Analysis"
+      href: exploratory.html
+    - text: "Outwit"
+      href: outwit.html
+    - text: "Outplay"
+      href: outplay.html
+    - text: "Outlast"
+      href: outlast.html
+output:
+  html_document:
+    theme: cerulean
+    toc: false
