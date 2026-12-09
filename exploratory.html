@@ -273,6 +273,7 @@ $(document).ready(function () {
 </div>
 
 
+<p>Loading in datasets:</p>
 <pre class="r"><code>data(&quot;castaways&quot;)
 data(&quot;castaway_details&quot;)
 data(&quot;castaway_scores&quot;)
@@ -454,13 +455,19 @@ castaways</code></pre>
 ##  9 US      US50               50 Cirie    Joe          0 US0179      US0722     
 ## 10 US      US50               50 Tiffany  Joe          0 US0695      US0722     
 ## # ℹ 1,642 more rows</code></pre>
+<p>Cleaning datasets:</p>
 <pre class="r"><code>seasons_df =
   season_summary |&gt; 
   filter(season %in% 41:50)
 
 castaways_df =
   castaways |&gt; 
-  filter(season %in% 41:50)</code></pre>
+  filter(season %in% 41:50) |&gt; 
+  select(castaway_id, season, full_name, age, city, state, result, place, jury, finalist, winner) |&gt; 
+  left_join(
+    castaway_details,
+    by = &quot;castaway_id&quot;
+  )</code></pre>
 
 
 

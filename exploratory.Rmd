@@ -29,6 +29,7 @@ scale_colour_discrete = scale_color_viridis_d
 scale_fill_discrete = scale_fill_viridis_d
 ```
 
+Loading in datasets:
 ```{r}
 data("castaways")
 data("castaway_details")
@@ -50,12 +51,21 @@ challenge_summary
 boot_order
 vote_history
 jury_votes
+```
 
+Cleaning datasets:
+```{r}
 seasons_df =
   season_summary |> 
   filter(season %in% 41:50)
 
 castaways_df =
   castaways |> 
-  filter(season %in% 41:50)
+  filter(season %in% 41:50) |> 
+  select(castaway_id, season, full_name, age, city, state, result, place, jury, finalist, winner) |> 
+  left_join(
+    castaway_details,
+    by = "castaway_id"
+  )
 ```
+
