@@ -41,6 +41,7 @@ data("boot_order")
 data("vote_history")
 data("jury_votes")
 data("season_summary")
+data("tribe_mapping")
 
 castaways
 castaway_details
@@ -51,6 +52,7 @@ challenge_summary
 boot_order
 vote_history
 jury_votes
+tribe_mapping
 ```
 
 Cleaning datasets:
@@ -59,13 +61,27 @@ seasons_df =
   season_summary |> 
   filter(season %in% 41:50)
 
+merge_df =
+  tribe_mapping |>
+  filter(season %in% 41:50) |> 
+  group_by(version_season, castaway_id) |>
+  summarise(
+    merge_flag = any(tribe_status == "Merged", na.rm = TRUE)
+  )
+
 castaways_df =
   castaways |> 
   filter(season %in% 41:50) |> 
-  select(castaway_id, season, full_name, age, city, state, result, place, jury, finalist, winner) |> 
-  left_join(
-    castaway_details,
-    by = "castaway_id"
-  )
+  arrange(version_season, castaway_id, desc(order)) |>
+  distinct(version_season, castaway_id, .keep_all = TRUE) |> 
+  select(-c(version, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
+
+details_df =
+  castaway_details |> 
+  select(castaway_id, gender, bipoc, lgbt, personality_type, occupation, collar)
+
+final_df =
+  left_join(castaways_df, details_df, by = "castaway_id", relationship = "many-to-one") |> 
+  left_join(merge_df, by = c("version_season", "castaway_id"))
 ```
 

@@ -284,6 +284,7 @@ data(&quot;boot_order&quot;)
 data(&quot;vote_history&quot;)
 data(&quot;jury_votes&quot;)
 data(&quot;season_summary&quot;)
+data(&quot;tribe_mapping&quot;)
 
 castaways</code></pre>
 <pre><code>## # A tibble: 1,441 × 26
@@ -455,19 +456,54 @@ castaways</code></pre>
 ##  9 US      US50               50 Cirie    Joe          0 US0179      US0722     
 ## 10 US      US50               50 Tiffany  Joe          0 US0695      US0722     
 ## # ℹ 1,642 more rows</code></pre>
+<pre class="r"><code>tribe_mapping</code></pre>
+<pre><code>## # A tibble: 15,464 × 9
+##    version version_season season episode   day castaway_id castaway  tribe
+##    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;     &lt;chr&gt;
+##  1 US      US50               50       1     3 US0550      Christian Cila 
+##  2 US      US50               50       1     3 US0179      Cirie     Cila 
+##  3 US      US50               50       1     3 US0668      Emily     Cila 
+##  4 US      US50               50       1     3 US0009      Jenna     Cila 
+##  5 US      US50               50       1     3 US0722      Joe       Cila 
+##  6 US      US50               50       1     3 US0201      Ozzy      Cila 
+##  7 US      US50               50       1     3 US0560      Rick      Cila 
+##  8 US      US50               50       1     3 US0747      Savannah  Cila 
+##  9 US      US50               50       1     3 US0682      Charlie   Kalo 
+## 10 US      US50               50       1     3 US0515      Chrissy   Kalo 
+## # ℹ 15,454 more rows
+## # ℹ 1 more variable: tribe_status &lt;chr&gt;</code></pre>
 <p>Cleaning datasets:</p>
 <pre class="r"><code>seasons_df =
   season_summary |&gt; 
   filter(season %in% 41:50)
 
-castaways_df =
+merge_df =
+  tribe_mapping |&gt;
+  filter(season %in% 41:50) |&gt; 
+  group_by(version_season, castaway_id) |&gt;
+  summarise(
+    merge_flag = any(tribe_status == &quot;Merged&quot;, na.rm = TRUE)
+  )</code></pre>
+<pre><code>## `summarise()` has regrouped the output.
+## ℹ Summaries were computed grouped by version_season and castaway_id.
+## ℹ Output is grouped by version_season.
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+## ℹ Use `summarise(.by = c(version_season, castaway_id))` for per-operation
+##   grouping (`?dplyr::dplyr_by`) instead.</code></pre>
+<pre class="r"><code>castaways_df =
   castaways |&gt; 
   filter(season %in% 41:50) |&gt; 
-  select(castaway_id, season, full_name, age, city, state, result, place, jury, finalist, winner) |&gt; 
-  left_join(
-    castaway_details,
-    by = &quot;castaway_id&quot;
-  )</code></pre>
+  arrange(version_season, castaway_id, desc(order)) |&gt;
+  distinct(version_season, castaway_id, .keep_all = TRUE) |&gt; 
+  select(-c(version, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
+
+details_df =
+  castaway_details |&gt; 
+  select(castaway_id, gender, bipoc, lgbt, personality_type, occupation, collar)
+
+final_df =
+  left_join(castaways_df, details_df, by = &quot;castaway_id&quot;, relationship = &quot;many-to-one&quot;) |&gt; 
+  left_join(merge_df, by = c(&quot;version_season&quot;, &quot;castaway_id&quot;))</code></pre>
 
 
 
