@@ -6,4 +6,56 @@ output:
           toc_flaot: true
 ---
 
-This will be the one for exploratory data analysis
+```{r setup, include=FALSE}
+library(tidyverse)
+library(ggridges)
+library(patchwork)
+library(survivoR)
+
+knitr::opts_chunk$set(
+  fig.width = 6,
+  fig.asp = .6,
+  out.width = "90%"
+)
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+
+options(
+  ggplot2.continuous.colour = "viridis",
+  ggplot2.continuous.fill = "viridis"
+)
+
+scale_colour_discrete = scale_color_viridis_d
+scale_fill_discrete = scale_fill_viridis_d
+```
+
+```{r}
+data("castaways")
+data("castaway_details")
+data("castaway_scores")
+data("challenge_results")
+data("challenge_description")
+data("challenge_summary")
+data("boot_order")
+data("vote_history")
+data("jury_votes")
+data("season_summary")
+
+castaways
+castaway_details
+castaway_scores
+challenge_results
+challenge_description
+challenge_summary
+boot_order
+vote_history
+jury_votes
+
+seasons_df =
+  season_summary |> 
+  filter(season %in% 41:50)
+
+castaways_df =
+  castaways |> 
+  filter(season %in% 41:50)
+```

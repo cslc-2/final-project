@@ -273,7 +273,194 @@ $(document).ready(function () {
 </div>
 
 
-<p>This will be the one for exploratory data analysis</p>
+<pre class="r"><code>data(&quot;castaways&quot;)
+data(&quot;castaway_details&quot;)
+data(&quot;castaway_scores&quot;)
+data(&quot;challenge_results&quot;)
+data(&quot;challenge_description&quot;)
+data(&quot;challenge_summary&quot;)
+data(&quot;boot_order&quot;)
+data(&quot;vote_history&quot;)
+data(&quot;jury_votes&quot;)
+data(&quot;season_summary&quot;)
+
+castaways</code></pre>
+<pre><code>## # A tibble: 1,441 × 26
+##    version version_season season full_name      castaway_id castaway   age city 
+##    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt;          &lt;chr&gt;       &lt;chr&gt;    &lt;dbl&gt; &lt;chr&gt;
+##  1 US      US50               50 Jenna Lewis-D… US0009      Jenna       47 Wood…
+##  2 US      US50               50 Kyle Fraser    US0726      Kyle        31 Broo…
+##  3 US      US50               50 Savannah Louie US0747      Savannah    31 Atla…
+##  4 US      US50               50 Q Burdette     US0691      Q           31 Germ…
+##  5 US      US50               50 Mike White     US0555      Mike        54 Hana…
+##  6 US      US50               50 Angelina Keel… US0554      Angelina    35 San …
+##  7 US      US50               50 Charlie Davis  US0682      Charlie     27 Bost…
+##  8 US      US50               50 Kamilla Karth… US0724      Kamilla     31 Fost…
+##  9 US      US50               50 Genevieve Mus… US0703      Genevie…    34 Winn…
+## 10 US      US50               50 Colby Donalds… US0031      Colby       51 Aust…
+## # ℹ 1,431 more rows
+## # ℹ 18 more variables: state &lt;chr&gt;, episode &lt;dbl&gt;, day &lt;dbl&gt;, order &lt;dbl&gt;,
+## #   result &lt;chr&gt;, jury_status &lt;chr&gt;, place &lt;int&gt;, original_tribe &lt;chr&gt;,
+## #   jury &lt;lgl&gt;, finalist &lt;lgl&gt;, winner &lt;lgl&gt;, acknowledge &lt;lgl&gt;,
+## #   ack_look &lt;lgl&gt;, ack_speak &lt;lgl&gt;, ack_gesture &lt;lgl&gt;, ack_smile &lt;lgl&gt;,
+## #   ack_quote &lt;chr&gt;, ack_score &lt;int&gt;</code></pre>
+<pre class="r"><code>castaway_details</code></pre>
+<pre><code>## # A tibble: 1,200 × 22
+##    castaway_id full_name     full_name_detailed castaway last_name date_of_birth
+##    &lt;chr&gt;       &lt;chr&gt;         &lt;chr&gt;              &lt;chr&gt;    &lt;chr&gt;     &lt;date&gt;       
+##  1 US0001      Sonja Christ… Sonja Christopher  Sonja    Christop… 1937-01-28   
+##  2 US0002      B.B. Andersen B.B. Andersen      B.B.     Andersen  1936-01-18   
+##  3 US0003      Stacey Still… Stacey Stillman    Stacey   Stillman  1972-08-11   
+##  4 US0004      Ramona Gray   Ramona Gray        Ramona   Gray      1971-01-20   
+##  5 US0005      Dirk Been     Dirk Been          Dirk     Been      1976-06-15   
+##  6 US0006      Joel Klug     Joel Klug          Joel     Klug      1972-04-13   
+##  7 US0007      Gretchen Cor… Gretchen Cordy     Gretchen Cordy     1962-02-07   
+##  8 US0008      Greg Buis     Greg Buis          Greg     Buis      1975-12-31   
+##  9 US0009      Jenna Lewis-… Jenna Lewis Dough… Jenna L. Lewis-Do… 1977-07-16   
+## 10 US0010      Gervase Pete… Gervase Peterson   Gervase  Peterson  1969-11-02   
+## # ℹ 1,190 more rows
+## # ℹ 16 more variables: date_of_death &lt;date&gt;, gender &lt;chr&gt;, african &lt;lgl&gt;,
+## #   asian &lt;lgl&gt;, latin_american &lt;lgl&gt;, native_american &lt;lgl&gt;, bipoc &lt;lgl&gt;,
+## #   lgbt &lt;lgl&gt;, personality_type &lt;chr&gt;, occupation &lt;chr&gt;, collar &lt;chr&gt;,
+## #   three_words &lt;chr&gt;, hobbies &lt;chr&gt;, pet_peeves &lt;chr&gt;, race &lt;chr&gt;,
+## #   ethnicity &lt;chr&gt;</code></pre>
+<pre class="r"><code>castaway_scores</code></pre>
+<pre><code>## # A tibble: 1,274 × 57
+##    version version_season season castaway_id castaway score_overall score_outwit
+##    &lt;fct&gt;   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;            &lt;dbl&gt;        &lt;dbl&gt;
+##  1 US      US02                2 US0031      Colby            0.992        0.978
+##  2 US      US30               30 US0460      Mike             0.982        0.950
+##  3 US      US22               22 US0055      Boston …         0.977        0.996
+##  4 US      US24               24 US0371      Kim              0.968        0.932
+##  5 US      US47               47 US0707      Rachel           0.966        0.954
+##  6 US      US01                1 US0015      Kelly            0.965        0.957
+##  7 US      US10               10 US0150      Tom              0.963        0.914
+##  8 US      US05                5 US0080      Brian            0.961        0.919
+##  9 US      US40               40 US0424      Tony             0.959        0.975
+## 10 US      US08                8 US0055      Boston …         0.952        0.888
+## # ℹ 1,264 more rows
+## # ℹ 50 more variables: score_outplay &lt;dbl&gt;, score_outlast &lt;dbl&gt;,
+## #   score_result &lt;dbl&gt;, score_jury &lt;dbl&gt;, score_challenge &lt;dbl&gt;,
+## #   score_vote &lt;dbl&gt;, score_adv &lt;dbl&gt;, score_inf &lt;dbl&gt;, threat_challenge &lt;dbl&gt;,
+## #   threat_challenge_cat &lt;chr&gt;, threat_strategic &lt;dbl&gt;,
+## #   threat_strategic_cat &lt;chr&gt;, r_score_result &lt;dbl&gt;, r_score_jury &lt;dbl&gt;,
+## #   r_score_chal_all &lt;dbl&gt;, r_score_chal_immunity &lt;dbl&gt;, …</code></pre>
+<pre class="r"><code>challenge_results</code></pre>
+<pre><code>## # A tibble: 22,103 × 27
+##    version version_season season episode n_boots castaway_id castaway  tribe
+##    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt;   &lt;dbl&gt;   &lt;int&gt; &lt;chr&gt;       &lt;chr&gt;     &lt;chr&gt;
+##  1 US      US50               50       1       0 US0550      Christian Cila 
+##  2 US      US50               50       1       0 US0179      Cirie     Cila 
+##  3 US      US50               50       1       0 US0668      Emily     Cila 
+##  4 US      US50               50       1       0 US0009      Jenna     Cila 
+##  5 US      US50               50       1       0 US0722      Joe       Cila 
+##  6 US      US50               50       1       0 US0747      Savannah  Cila 
+##  7 US      US50               50       1       0 US0201      Ozzy      Cila 
+##  8 US      US50               50       1       0 US0560      Rick      Cila 
+##  9 US      US50               50       1       0 US0682      Charlie   Kalo 
+## 10 US      US50               50       1       0 US0515      Chrissy   Kalo 
+## # ℹ 22,093 more rows
+## # ℹ 19 more variables: tribe_status &lt;chr&gt;, challenge_type &lt;chr&gt;,
+## #   outcome_type &lt;chr&gt;, team &lt;chr&gt;, result &lt;chr&gt;, result_notes &lt;chr&gt;,
+## #   chosen_for_reward &lt;lgl&gt;, challenge_id &lt;dbl&gt;, sit_out &lt;lgl&gt;,
+## #   order_of_finish &lt;dbl&gt;, sog_id &lt;dbl&gt;, won &lt;dbl&gt;, won_tribal_reward &lt;dbl&gt;,
+## #   won_tribal_immunity &lt;dbl&gt;, won_team_reward &lt;dbl&gt;, won_team_immunity &lt;dbl&gt;,
+## #   won_individual_reward &lt;dbl&gt;, won_individual_immunity &lt;dbl&gt;, …</code></pre>
+<pre class="r"><code>challenge_description</code></pre>
+<pre><code>## # A tibble: 1,955 × 47
+##    version version_season season episode challenge_id challenge_number
+##    &lt;fct&gt;   &lt;chr&gt;           &lt;dbl&gt;   &lt;dbl&gt;        &lt;dbl&gt;            &lt;dbl&gt;
+##  1 US      US50               50       1            1                1
+##  2 US      US50               50       1            2                2
+##  3 US      US50               50       1            3                3
+##  4 US      US50               50       2            4                1
+##  5 US      US50               50       2            5                2
+##  6 US      US50               50       3            6                1
+##  7 US      US50               50       4            7                1
+##  8 US      US50               50       5            8                1
+##  9 US      US50               50       6            9                1
+## 10 US      US50               50       7           10                1
+## # ℹ 1,945 more rows
+## # ℹ 41 more variables: challenge_type &lt;chr&gt;, name &lt;chr&gt;, recurring_name &lt;chr&gt;,
+## #   all_names &lt;chr&gt;, description &lt;chr&gt;, reward &lt;chr&gt;,
+## #   additional_stipulation &lt;chr&gt;, balance &lt;lgl&gt;, balance_ball &lt;lgl&gt;,
+## #   balance_beam &lt;lgl&gt;, endurance &lt;lgl&gt;, fire &lt;lgl&gt;, food &lt;lgl&gt;,
+## #   knowledge &lt;lgl&gt;, memory &lt;lgl&gt;, mud &lt;lgl&gt;, obstacle_blindfolded &lt;lgl&gt;,
+## #   obstacle_cargo_net &lt;lgl&gt;, obstacle_chopping &lt;lgl&gt;, …</code></pre>
+<pre class="r"><code>challenge_summary</code></pre>
+<pre><code>## # A tibble: 93,305 × 15
+##    category version version_season season episode castaway_id castaway  tribe
+##    &lt;chr&gt;    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt;   &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;     &lt;chr&gt;
+##  1 All      US      US50               50       1 US0009      Jenna     Cila 
+##  2 All      US      US50               50       1 US0179      Cirie     Cila 
+##  3 All      US      US50               50       1 US0201      Ozzy      Cila 
+##  4 All      US      US50               50       1 US0550      Christian Cila 
+##  5 All      US      US50               50       1 US0560      Rick      Cila 
+##  6 All      US      US50               50       1 US0668      Emily     Cila 
+##  7 All      US      US50               50       1 US0722      Joe       Cila 
+##  8 All      US      US50               50       1 US0747      Savannah  Cila 
+##  9 All      US      US50               50       1 US0277      Coach     Kalo 
+## 10 All      US      US50               50       1 US0515      Chrissy   Kalo 
+## # ℹ 93,295 more rows
+## # ℹ 7 more variables: challenge_type &lt;chr&gt;, outcome_type &lt;chr&gt;,
+## #   challenge_id &lt;dbl&gt;, sog_id &lt;dbl&gt;, won &lt;dbl&gt;, n_entities &lt;int&gt;,
+## #   n_winners &lt;int&gt;</code></pre>
+<pre class="r"><code>boot_order</code></pre>
+<pre><code>## # A tibble: 1,473 × 9
+##    version version_season season castaway_id castaway episode   day order result
+##    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;      &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; 
+##  1 US      US50               50 US0009      Jenna          1     3     1 1st v…
+##  2 US      US50               50 US0726      Kyle           1     4     2 Medic…
+##  3 US      US50               50 US0747      Savannah       2     6     3 2nd v…
+##  4 US      US50               50 US0691      Q              3     8     4 3rd v…
+##  5 US      US50               50 US0555      Mike           4     9     5 4th v…
+##  6 US      US50               50 US0554      Angelina       5    11     6 5th v…
+##  7 US      US50               50 US0682      Charlie        5    11     7 6th v…
+##  8 US      US50               50 US0724      Kamilla        6    13     8 7th v…
+##  9 US      US50               50 US0703      Genevie…       6    13     9 8th v…
+## 10 US      US50               50 US0031      Colby          6    13    10 9th v…
+## # ℹ 1,463 more rows</code></pre>
+<pre class="r"><code>vote_history</code></pre>
+<pre><code>## # A tibble: 9,741 × 23
+##    version version_season season episode   day tribe_status tribe castaway 
+##    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;        &lt;chr&gt; &lt;chr&gt;    
+##  1 US      US50               50       1     3 Original     Cila  Christian
+##  2 US      US50               50       1     3 Original     Cila  Cirie    
+##  3 US      US50               50       1     3 Original     Cila  Emily    
+##  4 US      US50               50       1     3 Original     Cila  Jenna    
+##  5 US      US50               50       1     3 Original     Cila  Joe      
+##  6 US      US50               50       1     3 Original     Cila  Savannah 
+##  7 US      US50               50       1     3 Original     Cila  Ozzy     
+##  8 US      US50               50       1     3 Original     Cila  Rick     
+##  9 US      US50               50       2     6 Original     Cila  Christian
+## 10 US      US50               50       2     6 Original     Cila  Cirie    
+## # ℹ 9,731 more rows
+## # ℹ 15 more variables: immunity &lt;chr&gt;, vote &lt;chr&gt;, vote_event &lt;chr&gt;,
+## #   vote_event_outcome &lt;chr&gt;, split_vote &lt;chr&gt;, nullified &lt;lgl&gt;, tie &lt;lgl&gt;,
+## #   voted_out &lt;chr&gt;, order &lt;dbl&gt;, vote_order &lt;dbl&gt;, castaway_id &lt;chr&gt;,
+## #   vote_id &lt;chr&gt;, voted_out_id &lt;chr&gt;, sog_id &lt;dbl&gt;, challenge_id &lt;dbl&gt;</code></pre>
+<pre class="r"><code>jury_votes</code></pre>
+<pre><code>## # A tibble: 1,652 × 8
+##    version version_season season castaway finalist  vote castaway_id finalist_id
+##    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt;    &lt;chr&gt;    &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;      
+##  1 US      US50               50 Dee      Joe          0 US0666      US0722     
+##  2 US      US50               50 Chrissy  Joe          0 US0515      US0722     
+##  3 US      US50               50 Coach    Joe          0 US0277      US0722     
+##  4 US      US50               50 Christi… Joe          0 US0550      US0722     
+##  5 US      US50               50 Stephen… Joe          0 US0144      US0722     
+##  6 US      US50               50 Emily    Joe          0 US0668      US0722     
+##  7 US      US50               50 Ozzy     Joe          0 US0201      US0722     
+##  8 US      US50               50 Rick     Joe          0 US0560      US0722     
+##  9 US      US50               50 Cirie    Joe          0 US0179      US0722     
+## 10 US      US50               50 Tiffany  Joe          0 US0695      US0722     
+## # ℹ 1,642 more rows</code></pre>
+<pre class="r"><code>seasons_df =
+  season_summary |&gt; 
+  filter(season %in% 41:50)
+
+castaways_df =
+  castaways |&gt; 
+  filter(season %in% 41:50)</code></pre>
 
 
 
