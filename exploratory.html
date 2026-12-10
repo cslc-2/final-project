@@ -11,7 +11,7 @@
 
 
 
-<title>Exploratory</title>
+<title>Exploratory Data Analysis</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -268,12 +268,21 @@ $(document).ready(function () {
 
 
 
-<h1 class="title toc-ignore">Exploratory</h1>
+<h1 class="title toc-ignore">Exploratory Data Analysis</h1>
 
 </div>
 
+<div id="TOC">
+<ul>
+<li><a href="#data-cleaning" id="toc-data-cleaning">Data
+cleaning</a></li>
+</ul>
+</div>
 
-<p>Loading in datasets:</p>
+<div id="data-cleaning" class="section level1">
+<h1>Data cleaning</h1>
+<p>Loading in all potential datasets from the <code>survivoR</code>
+package:</p>
 <pre class="r"><code>data(&quot;castaways&quot;)
 data(&quot;castaway_details&quot;)
 data(&quot;castaway_scores&quot;)
@@ -472,12 +481,8 @@ castaways</code></pre>
 ## 10 US      US50               50       1     3 US0515      Chrissy   Kalo 
 ## # ℹ 15,454 more rows
 ## # ℹ 1 more variable: tribe_status &lt;chr&gt;</code></pre>
-<p>Cleaning datasets:</p>
-<pre class="r"><code>seasons_df =
-  season_summary |&gt; 
-  filter(season %in% 41:50)
-
-merge_df =
+<p>Cleaning and combining datasets:</p>
+<pre class="r"><code>merge_df =
   tribe_mapping |&gt;
   filter(season %in% 41:50) |&gt; 
   group_by(version_season, castaway_id) |&gt;
@@ -504,6 +509,18 @@ details_df =
 final_df =
   left_join(castaways_df, details_df, by = &quot;castaway_id&quot;, relationship = &quot;many-to-one&quot;) |&gt; 
   left_join(merge_df, by = c(&quot;version_season&quot;, &quot;castaway_id&quot;))</code></pre>
+<p>We chose to use only seasons 41-50. These are the post-Covid seasons
+which represent the “New Era” of Survivors. We used the
+<code>tribe_mapping</code>, <code>castaways</code>, and
+<code>castaway_details</code> datasets.</p>
+<ul>
+<li><code>tribe_mapping</code> was used to locate whether casataways
+made it to the merge in each season</li>
+<li><code>castaways</code> and <code>castaway_details</code> contain
+information about the casataways, their place in the season, and their
+demographics, which are important for our analysis.</li>
+</ul>
+</div>
 
 
 

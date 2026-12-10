@@ -1,10 +1,12 @@
 ---
-title: "Exploratory"
+title: "Exploratory Data Analysis"
 output: 
   html_document:
           toc: true
           toc_flaot: true
 ---
+
+# Data cleaning
 
 ```{r setup, include=FALSE}
 library(tidyverse)
@@ -29,7 +31,7 @@ scale_colour_discrete = scale_color_viridis_d
 scale_fill_discrete = scale_fill_viridis_d
 ```
 
-Loading in datasets:
+Loading in all potential datasets from the `survivoR` package:
 ```{r}
 data("castaways")
 data("castaway_details")
@@ -55,12 +57,8 @@ jury_votes
 tribe_mapping
 ```
 
-Cleaning datasets:
+Cleaning and combining datasets:
 ```{r}
-seasons_df =
-  season_summary |> 
-  filter(season %in% 41:50)
-
 merge_df =
   tribe_mapping |>
   filter(season %in% 41:50) |> 
@@ -84,4 +82,11 @@ final_df =
   left_join(castaways_df, details_df, by = "castaway_id", relationship = "many-to-one") |> 
   left_join(merge_df, by = c("version_season", "castaway_id"))
 ```
+We chose to use only seasons 41-50. These are the post-Covid seasons which represent the "New Era" of Survivors. We used the `tribe_mapping`, `castaways`, and `castaway_details` datasets.
+
+* `tribe_mapping` was used to locate whether casataways made it to the merge in each season
+* `castaways` and `castaway_details` contain information about the casataways, their place in the season, and their demographics, which are important for our analysis.
+
+
+
 
