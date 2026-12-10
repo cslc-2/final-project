@@ -37,27 +37,28 @@ data("castaways")
 data("castaway_details")
 data("castaway_scores")
 data("challenge_results")
-data("challenge_description")
 data("challenge_summary")
-data("boot_order")
 data("vote_history")
-data("jury_votes")
-data("season_summary")
 data("tribe_mapping")
 
 castaways
 castaway_details
 castaway_scores
 challenge_results
-challenge_description
 challenge_summary
-boot_order
 vote_history
-jury_votes
 tribe_mapping
 ```
 
 Cleaning and combining datasets:
+```{r}
+  castaways |> 
+  group_by(castaway_id) |>
+  filter(n() > 1) |>
+  arrange(castaway_id, version_season)
+```
+Some castaways participated in multiple seasons in the New Era. Since returning castaways are a common thing in Survivor, we decided to count each occurrence separately. There are some advantages to being a returnee, such as prior knowledge and connections. 
+
 ```{r}
 merge_df =
   tribe_mapping |>
@@ -84,9 +85,32 @@ final_df =
 ```
 We chose to use only seasons 41-50. These are the post-Covid seasons which represent the "New Era" of Survivors. We used the `tribe_mapping`, `castaways`, and `castaway_details` datasets.
 
-* `tribe_mapping` was used to locate whether casataways made it to the merge in each season
-* `castaways` and `castaway_details` contain information about the casataways, their place in the season, and their demographics, which are important for our analysis.
+* `tribe_mapping` was used to locate whether casataways made it to the merge in each season. If they were missing this information, we excluded them because it was essential for our analyses. 
+* `castaways` and `castaway_details` contain information about the casataways, their place in the season, and their demographics, which are important for our analyses.
 
+## Summary of Data
+
+```{r}
+missing_summary =
+  final_df |>
+  summarise(across(everything(), ~ sum(is.na(.)))) |>
+  pivot_longer(
+    cols = everything(),
+    names_to = "variable name",
+    values_to = "n_missing"
+  ) |>
+  mutate(
+    n_total = nrow(final_df),
+    pct_missing = round(100 * (n_missing / n_total), 1)
+  ) |>
+  arrange(desc(n_missing)) |> 
+  filter(n_missing > 0)
+
+missing_summary
+```
+Only two variables in our dataset have missing data here: `jury_status` and `personality_type`. `jury_status` makes sense, as not everyone ends up on the jury due to either being eliminated from the season before the merge or being one of the finalists that were assessed by the jury. Thus, they were marked as 'NA' not out of true missingness but as an indicator for the `jury_status` variable not applying to them. Around 10.8%, or n = 20, of the castaways also had missing data for `personality_type`. While this can be a significant level of missingness, the variable is not essential for our later analyses. Otherwise, there is no missing data in our dataset, especially not for our key variables, so missingness is not an issue. 
+
+### Demographics
 
 
 

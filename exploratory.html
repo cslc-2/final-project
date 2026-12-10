@@ -274,8 +274,14 @@ $(document).ready(function () {
 
 <div id="TOC">
 <ul>
-<li><a href="#data-cleaning" id="toc-data-cleaning">Data
-cleaning</a></li>
+<li><a href="#data-cleaning" id="toc-data-cleaning">Data cleaning</a>
+<ul>
+<li><a href="#summary-of-data" id="toc-summary-of-data">Summary of
+Data</a>
+<ul>
+<li><a href="#demographics" id="toc-demographics">Demographics</a></li>
+</ul></li>
+</ul></li>
 </ul>
 </div>
 
@@ -287,12 +293,8 @@ package:</p>
 data(&quot;castaway_details&quot;)
 data(&quot;castaway_scores&quot;)
 data(&quot;challenge_results&quot;)
-data(&quot;challenge_description&quot;)
 data(&quot;challenge_summary&quot;)
-data(&quot;boot_order&quot;)
 data(&quot;vote_history&quot;)
-data(&quot;jury_votes&quot;)
-data(&quot;season_summary&quot;)
 data(&quot;tribe_mapping&quot;)
 
 castaways</code></pre>
@@ -377,27 +379,6 @@ castaways</code></pre>
 ## #   order_of_finish &lt;dbl&gt;, sog_id &lt;dbl&gt;, won &lt;dbl&gt;, won_tribal_reward &lt;dbl&gt;,
 ## #   won_tribal_immunity &lt;dbl&gt;, won_team_reward &lt;dbl&gt;, won_team_immunity &lt;dbl&gt;,
 ## #   won_individual_reward &lt;dbl&gt;, won_individual_immunity &lt;dbl&gt;, …</code></pre>
-<pre class="r"><code>challenge_description</code></pre>
-<pre><code>## # A tibble: 1,955 × 47
-##    version version_season season episode challenge_id challenge_number
-##    &lt;fct&gt;   &lt;chr&gt;           &lt;dbl&gt;   &lt;dbl&gt;        &lt;dbl&gt;            &lt;dbl&gt;
-##  1 US      US50               50       1            1                1
-##  2 US      US50               50       1            2                2
-##  3 US      US50               50       1            3                3
-##  4 US      US50               50       2            4                1
-##  5 US      US50               50       2            5                2
-##  6 US      US50               50       3            6                1
-##  7 US      US50               50       4            7                1
-##  8 US      US50               50       5            8                1
-##  9 US      US50               50       6            9                1
-## 10 US      US50               50       7           10                1
-## # ℹ 1,945 more rows
-## # ℹ 41 more variables: challenge_type &lt;chr&gt;, name &lt;chr&gt;, recurring_name &lt;chr&gt;,
-## #   all_names &lt;chr&gt;, description &lt;chr&gt;, reward &lt;chr&gt;,
-## #   additional_stipulation &lt;chr&gt;, balance &lt;lgl&gt;, balance_ball &lt;lgl&gt;,
-## #   balance_beam &lt;lgl&gt;, endurance &lt;lgl&gt;, fire &lt;lgl&gt;, food &lt;lgl&gt;,
-## #   knowledge &lt;lgl&gt;, memory &lt;lgl&gt;, mud &lt;lgl&gt;, obstacle_blindfolded &lt;lgl&gt;,
-## #   obstacle_cargo_net &lt;lgl&gt;, obstacle_chopping &lt;lgl&gt;, …</code></pre>
 <pre class="r"><code>challenge_summary</code></pre>
 <pre><code>## # A tibble: 93,305 × 15
 ##    category version version_season season episode castaway_id castaway  tribe
@@ -416,21 +397,6 @@ castaways</code></pre>
 ## # ℹ 7 more variables: challenge_type &lt;chr&gt;, outcome_type &lt;chr&gt;,
 ## #   challenge_id &lt;dbl&gt;, sog_id &lt;dbl&gt;, won &lt;dbl&gt;, n_entities &lt;int&gt;,
 ## #   n_winners &lt;int&gt;</code></pre>
-<pre class="r"><code>boot_order</code></pre>
-<pre><code>## # A tibble: 1,473 × 9
-##    version version_season season castaway_id castaway episode   day order result
-##    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;      &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; 
-##  1 US      US50               50 US0009      Jenna          1     3     1 1st v…
-##  2 US      US50               50 US0726      Kyle           1     4     2 Medic…
-##  3 US      US50               50 US0747      Savannah       2     6     3 2nd v…
-##  4 US      US50               50 US0691      Q              3     8     4 3rd v…
-##  5 US      US50               50 US0555      Mike           4     9     5 4th v…
-##  6 US      US50               50 US0554      Angelina       5    11     6 5th v…
-##  7 US      US50               50 US0682      Charlie        5    11     7 6th v…
-##  8 US      US50               50 US0724      Kamilla        6    13     8 7th v…
-##  9 US      US50               50 US0703      Genevie…       6    13     9 8th v…
-## 10 US      US50               50 US0031      Colby          6    13    10 9th v…
-## # ℹ 1,463 more rows</code></pre>
 <pre class="r"><code>vote_history</code></pre>
 <pre><code>## # A tibble: 9,741 × 23
 ##    version version_season season episode   day tribe_status tribe castaway 
@@ -450,21 +416,6 @@ castaways</code></pre>
 ## #   vote_event_outcome &lt;chr&gt;, split_vote &lt;chr&gt;, nullified &lt;lgl&gt;, tie &lt;lgl&gt;,
 ## #   voted_out &lt;chr&gt;, order &lt;dbl&gt;, vote_order &lt;dbl&gt;, castaway_id &lt;chr&gt;,
 ## #   vote_id &lt;chr&gt;, voted_out_id &lt;chr&gt;, sog_id &lt;dbl&gt;, challenge_id &lt;dbl&gt;</code></pre>
-<pre class="r"><code>jury_votes</code></pre>
-<pre><code>## # A tibble: 1,652 × 8
-##    version version_season season castaway finalist  vote castaway_id finalist_id
-##    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt;    &lt;chr&gt;    &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;      
-##  1 US      US50               50 Dee      Joe          0 US0666      US0722     
-##  2 US      US50               50 Chrissy  Joe          0 US0515      US0722     
-##  3 US      US50               50 Coach    Joe          0 US0277      US0722     
-##  4 US      US50               50 Christi… Joe          0 US0550      US0722     
-##  5 US      US50               50 Stephen… Joe          0 US0144      US0722     
-##  6 US      US50               50 Emily    Joe          0 US0668      US0722     
-##  7 US      US50               50 Ozzy     Joe          0 US0201      US0722     
-##  8 US      US50               50 Rick     Joe          0 US0560      US0722     
-##  9 US      US50               50 Cirie    Joe          0 US0179      US0722     
-## 10 US      US50               50 Tiffany  Joe          0 US0695      US0722     
-## # ℹ 1,642 more rows</code></pre>
 <pre class="r"><code>tribe_mapping</code></pre>
 <pre><code>## # A tibble: 15,464 × 9
 ##    version version_season season episode   day castaway_id castaway  tribe
@@ -482,6 +433,34 @@ castaways</code></pre>
 ## # ℹ 15,454 more rows
 ## # ℹ 1 more variable: tribe_status &lt;chr&gt;</code></pre>
 <p>Cleaning and combining datasets:</p>
+<pre class="r"><code>  castaways |&gt; 
+  group_by(castaway_id) |&gt;
+  filter(n() &gt; 1) |&gt;
+  arrange(castaway_id, version_season)</code></pre>
+<pre><code>## # A tibble: 428 × 26
+## # Groups:   castaway_id [185]
+##    version version_season season full_name      castaway_id castaway   age city 
+##    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt;          &lt;chr&gt;       &lt;chr&gt;    &lt;dbl&gt; &lt;chr&gt;
+##  1 AU      AU01                1 Phoebe Timmins AU0011      Phoebe      27 Sydn…
+##  2 AU      AU05                5 Phoebe Timmins AU0011      Phoebe      30 Melb…
+##  3 AU      AU01                1 Nick Iadanza   AU0014      Nick        28 Adel…
+##  4 AU      AU05                5 Nick Iadanza   AU0014      Nick        31 Adel…
+##  5 AU      AU01                1 Brooke Jowett  AU0018      Brooke      23 Melb…
+##  6 AU      AU05                5 Brooke Jowett  AU0018      Brooke      26 Melb…
+##  7 AU      AU12               12 Brooke Jowett  AU0018      Brooke      32 Melb…
+##  8 AU      AU01                1 Sam Webb       AU0019      Sam         28 Sydn…
+##  9 AU      AU08                8 Sam Webb       AU0019      Sam         34 Sydn…
+## 10 AU      AU01                1 Felicity Eggi… AU0021      Flick       23 Gold…
+## # ℹ 418 more rows
+## # ℹ 18 more variables: state &lt;chr&gt;, episode &lt;dbl&gt;, day &lt;dbl&gt;, order &lt;dbl&gt;,
+## #   result &lt;chr&gt;, jury_status &lt;chr&gt;, place &lt;int&gt;, original_tribe &lt;chr&gt;,
+## #   jury &lt;lgl&gt;, finalist &lt;lgl&gt;, winner &lt;lgl&gt;, acknowledge &lt;lgl&gt;,
+## #   ack_look &lt;lgl&gt;, ack_speak &lt;lgl&gt;, ack_gesture &lt;lgl&gt;, ack_smile &lt;lgl&gt;,
+## #   ack_quote &lt;chr&gt;, ack_score &lt;int&gt;</code></pre>
+<p>Some castaways participated in multiple seasons in the New Era. Since
+returning castaways are a common thing in Survivor, we decided to count
+each occurrence separately. There are some advantages to being a
+returnee, such as prior knowledge and connections.</p>
 <pre class="r"><code>merge_df =
   tribe_mapping |&gt;
   filter(season %in% 41:50) |&gt; 
@@ -515,11 +494,52 @@ which represent the “New Era” of Survivors. We used the
 <code>castaway_details</code> datasets.</p>
 <ul>
 <li><code>tribe_mapping</code> was used to locate whether casataways
-made it to the merge in each season</li>
+made it to the merge in each season. If they were missing this
+information, we excluded them because it was essential for our
+analyses.</li>
 <li><code>castaways</code> and <code>castaway_details</code> contain
 information about the casataways, their place in the season, and their
-demographics, which are important for our analysis.</li>
+demographics, which are important for our analyses.</li>
 </ul>
+<div id="summary-of-data" class="section level2">
+<h2>Summary of Data</h2>
+<pre class="r"><code>missing_summary =
+  final_df |&gt;
+  summarise(across(everything(), ~ sum(is.na(.)))) |&gt;
+  pivot_longer(
+    cols = everything(),
+    names_to = &quot;variable name&quot;,
+    values_to = &quot;n_missing&quot;
+  ) |&gt;
+  mutate(
+    n_total = nrow(final_df),
+    pct_missing = round(100 * (n_missing / n_total), 1)
+  ) |&gt;
+  arrange(desc(n_missing)) |&gt; 
+  filter(n_missing &gt; 0)
+
+missing_summary</code></pre>
+<pre><code>## # A tibble: 2 × 4
+##   `variable name`  n_missing n_total pct_missing
+##   &lt;chr&gt;                &lt;int&gt;   &lt;int&gt;       &lt;dbl&gt;
+## 1 jury_status            103     186        55.4
+## 2 personality_type        20     186        10.8</code></pre>
+<p>Only two variables in our dataset have missing data here:
+<code>jury_status</code> and <code>personality_type</code>.
+<code>jury_status</code> makes sense, as not everyone ends up on the
+jury due to either being eliminated from the season before the merge or
+being one of the finalists that were assessed by the jury. Thus, they
+were marked as ‘NA’ not out of true missingness but as an indicator for
+the <code>jury_status</code> variable not applying to them. Around
+10.8%, or n = 20, of the castaways also had missing data for
+<code>personality_type</code>. While this can be a significant level of
+missingness, the variable is not essential for our later analyses.
+Otherwise, there is no missing data in our dataset, especially not for
+our key variables, so missingness is not an issue.</p>
+<div id="demographics" class="section level3">
+<h3>Demographics</h3>
+</div>
+</div>
 </div>
 
 
