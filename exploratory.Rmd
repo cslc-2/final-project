@@ -3,7 +3,8 @@ title: "Exploratory Data Analysis"
 output: 
   html_document:
           toc: true
-          toc_flaot: true
+          toc_float: true
+          code_folding: hide
 ---
 
 # Data cleaning
@@ -31,7 +32,7 @@ scale_colour_discrete = scale_color_viridis_d
 scale_fill_discrete = scale_fill_viridis_d
 ```
 
-Loading in all potential datasets from the `survivoR` package:
+We loaded in in all potentially useful datasets from the `survivoR` package.
 ```{r results = F}
 data("castaways")
 data("castaway_details")
@@ -50,48 +51,77 @@ vote_history
 tribe_mapping
 ```
 
-Cleaning and combining datasets:
-```{r}
-  castaways |> 
-  group_by(castaway_id) |>
-  filter(n() > 1) |>
-  arrange(castaway_id, version_season)
-```
-Some castaways participated in multiple seasons in the New Era. Since returning castaways are a common thing in Survivor, we decided to count each occurrence separately. There are some advantages to being a returnee, such as prior knowledge and connections. 
+Then we proceeded with data cleaning and manipulation.
+```{r results = F}
+castaways |> 
+group_by(castaway_id) |>
+filter(n() > 1) |>
+arrange(castaway_id, version_season)
 
-```{r}
+returning_df =
+  castaways |>
+  filter(version == "US") |>
+  arrange(season, castaway_id, desc(order)) |>
+  distinct(season, castaway_id, .keep_all = TRUE) |>
+  arrange(castaway_id, season) |>
+  group_by(castaway_id) |>
+  mutate(
+    appearance = row_number(),
+    n_seasons = n(),
+    returning = if_else(n_seasons > 1, TRUE, FALSE)
+  ) |>
+  ungroup()
+```
+Some castaways participated in multiple seasons throughout the US version of Survivor. We checked to see that there were several such castaways. Since returning castaways are a common thing in Survivor, we decided to count each occurrence separately. Additionally, the dataset sometimes puts multiple rows for castaways that were voted out multiple times in the same season due to being brought back and then voted back out. We wanted to save one appearance per season, so we removed these duplicate rows. 
+
+There are some advantages to being a returnee in a later season, such as prior knowledge and connections, so we had an indicator variable `appearance` for the appearance order (1 for their first season, 2 for their second, and so on). We also had an indicator variable `returning` that is TRUE if the person is a returning player or FALSE if they are not. 
+
+```{r results = F, message = F}
+# Creating flag for castaways that made it to the merge in their season appearance
 merge_df =
   tribe_mapping |>
-  filter(season %in% 41:50) |> 
-  group_by(version_season, castaway_id) |>
+  filter(version == "US", season %in% 41:50) |> 
+  group_by(season, castaway_id) |>
   summarise(
     merge_flag = any(tribe_status == "Merged", na.rm = TRUE)
   )
 
+# Limiting the cleaned castaways dataset to just seasons 41-50
 castaways_df =
-  castaways |> 
+  returning_df |> 
   filter(season %in% 41:50) |> 
-  arrange(version_season, castaway_id, desc(order)) |>
-  distinct(version_season, castaway_id, .keep_all = TRUE) |> 
-  select(-c(version, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
+  select(-c(version, version_season, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
 
+# Adding in demographic details of castaways
 details_df =
   castaway_details |> 
   select(castaway_id, gender, bipoc, lgbt, personality_type, occupation, collar)
 
+# Joining the datasets
 final_df =
   left_join(castaways_df, details_df, by = "castaway_id", relationship = "many-to-one") |> 
-  left_join(merge_df, by = c("version_season", "castaway_id"))
+  left_join(merge_df, by = c("season", "castaway_id"))
+
+# Checking that the above data cleaning was done correctly:
+final_df |>
+  count(season, castaway_id) |>
+  filter(n > 1)
+
+final_df |>
+  filter(returning == TRUE) |>
+  select(season, castaway_id, returning, appearance) |>
+  arrange(season, castaway_id) |> 
+  print(n = 40)
 ```
 We chose to use only seasons 41-50. These are the post-Covid seasons which represent the "New Era" of Survivors. We used the `tribe_mapping`, `castaways`, and `castaway_details` datasets.
 
-* `tribe_mapping` was used to locate whether casataways made it to the merge in each season. If they were missing this information, we excluded them because it was essential for our analyses. 
+* `tribe_mapping` was used to locate whether castaways made it to the merge in each season. If they were missing this information, we excluded them because it was essential for our analyses. 
 * `castaways` and `castaway_details` contain information about the casataways, their place in the season, and their demographics, which are important for our analyses.
 
 ## Summary of Data
 
-```{r}
-missing_summary =
+```{r results = F}
+missing =
   final_df |>
   summarise(across(everything(), ~ sum(is.na(.)))) |>
   pivot_longer(
@@ -106,11 +136,11 @@ missing_summary =
   arrange(desc(n_missing)) |> 
   filter(n_missing > 0)
 
-missing_summary
+missing
 ```
 Only two variables in our dataset have missing data here: `jury_status` and `personality_type`. `jury_status` makes sense, as not everyone ends up on the jury due to either being eliminated from the season before the merge or being one of the finalists that were assessed by the jury. Thus, they were marked as 'NA' not out of true missingness but as an indicator for the `jury_status` variable not applying to them. Around 10.8%, or n = 20, of the castaways also had missing data for `personality_type`. While this can be a significant level of missingness, the variable is not essential for our later analyses. Otherwise, there is no missing data in our dataset, especially not for our key variables, so missingness is not an issue. 
 
-### Demographics
+# Demographics
 
 
 

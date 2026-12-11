@@ -29,7 +29,11 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 
@@ -216,7 +220,73 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
 
 
 
@@ -226,6 +296,16 @@ $(document).ready(function () {
 
 
 <div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
 
@@ -266,29 +346,25 @@ $(document).ready(function () {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">Exploratory Data Analysis</h1>
 
 </div>
 
-<div id="TOC">
-<ul>
-<li><a href="#data-cleaning" id="toc-data-cleaning">Data cleaning</a>
-<ul>
-<li><a href="#summary-of-data" id="toc-summary-of-data">Summary of
-Data</a>
-<ul>
-<li><a href="#demographics" id="toc-demographics">Demographics</a></li>
-</ul></li>
-</ul></li>
-</ul>
-</div>
 
 <div id="data-cleaning" class="section level1">
 <h1>Data cleaning</h1>
-<p>Loading in all potential datasets from the <code>survivoR</code>
-package:</p>
+<p>We loaded in in all potentially useful datasets from the
+<code>survivoR</code> package.</p>
 <pre class="r"><code>data(&quot;castaways&quot;)
 data(&quot;castaway_details&quot;)
 data(&quot;castaway_scores&quot;)
@@ -304,78 +380,89 @@ challenge_results
 challenge_summary
 vote_history
 tribe_mapping</code></pre>
-<p>Cleaning and combining datasets:</p>
-<pre class="r"><code>  castaways |&gt; 
+<p>Then we proceeded with data cleaning and manipulation.</p>
+<pre class="r"><code>castaways |&gt; 
+group_by(castaway_id) |&gt;
+filter(n() &gt; 1) |&gt;
+arrange(castaway_id, version_season)
+
+returning_df =
+  castaways |&gt;
+  filter(version == &quot;US&quot;) |&gt;
+  arrange(season, castaway_id, desc(order)) |&gt;
+  distinct(season, castaway_id, .keep_all = TRUE) |&gt;
+  arrange(castaway_id, season) |&gt;
   group_by(castaway_id) |&gt;
-  filter(n() &gt; 1) |&gt;
-  arrange(castaway_id, version_season)</code></pre>
-<pre><code>## # A tibble: 428 × 26
-## # Groups:   castaway_id [185]
-##    version version_season season full_name      castaway_id castaway   age city 
-##    &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt;          &lt;chr&gt;       &lt;chr&gt;    &lt;dbl&gt; &lt;chr&gt;
-##  1 AU      AU01                1 Phoebe Timmins AU0011      Phoebe      27 Sydn…
-##  2 AU      AU05                5 Phoebe Timmins AU0011      Phoebe      30 Melb…
-##  3 AU      AU01                1 Nick Iadanza   AU0014      Nick        28 Adel…
-##  4 AU      AU05                5 Nick Iadanza   AU0014      Nick        31 Adel…
-##  5 AU      AU01                1 Brooke Jowett  AU0018      Brooke      23 Melb…
-##  6 AU      AU05                5 Brooke Jowett  AU0018      Brooke      26 Melb…
-##  7 AU      AU12               12 Brooke Jowett  AU0018      Brooke      32 Melb…
-##  8 AU      AU01                1 Sam Webb       AU0019      Sam         28 Sydn…
-##  9 AU      AU08                8 Sam Webb       AU0019      Sam         34 Sydn…
-## 10 AU      AU01                1 Felicity Eggi… AU0021      Flick       23 Gold…
-## # ℹ 418 more rows
-## # ℹ 18 more variables: state &lt;chr&gt;, episode &lt;dbl&gt;, day &lt;dbl&gt;, order &lt;dbl&gt;,
-## #   result &lt;chr&gt;, jury_status &lt;chr&gt;, place &lt;int&gt;, original_tribe &lt;chr&gt;,
-## #   jury &lt;lgl&gt;, finalist &lt;lgl&gt;, winner &lt;lgl&gt;, acknowledge &lt;lgl&gt;,
-## #   ack_look &lt;lgl&gt;, ack_speak &lt;lgl&gt;, ack_gesture &lt;lgl&gt;, ack_smile &lt;lgl&gt;,
-## #   ack_quote &lt;chr&gt;, ack_score &lt;int&gt;</code></pre>
-<p>Some castaways participated in multiple seasons in the New Era. Since
-returning castaways are a common thing in Survivor, we decided to count
-each occurrence separately. There are some advantages to being a
-returnee, such as prior knowledge and connections.</p>
-<pre class="r"><code>merge_df =
+  mutate(
+    appearance = row_number(),
+    n_seasons = n(),
+    returning = if_else(n_seasons &gt; 1, TRUE, FALSE)
+  ) |&gt;
+  ungroup()</code></pre>
+<p>Some castaways participated in multiple seasons throughout the US
+version of Survivor. We checked to see that there were several such
+castaways. Since returning castaways are a common thing in Survivor, we
+decided to count each occurrence separately. Additionally, the dataset
+sometimes puts multiple rows for castaways that were voted out multiple
+times in the same season due to being brought back and then voted back
+out. We wanted to save one appearance per season, so we removed these
+duplicate rows.</p>
+<p>There are some advantages to being a returnee in a later season, such
+as prior knowledge and connections, so we had an indicator variable
+<code>appearance</code> for the appearance order (1 for their first
+season, 2 for their second, and so on). We also had an indicator
+variable <code>returning</code> that is TRUE if the person is a
+returning player or FALSE if they are not.</p>
+<pre class="r"><code># Creating flag for castaways that made it to the merge in their season appearance
+merge_df =
   tribe_mapping |&gt;
-  filter(season %in% 41:50) |&gt; 
-  group_by(version_season, castaway_id) |&gt;
+  filter(version == &quot;US&quot;, season %in% 41:50) |&gt; 
+  group_by(season, castaway_id) |&gt;
   summarise(
     merge_flag = any(tribe_status == &quot;Merged&quot;, na.rm = TRUE)
-  )</code></pre>
-<pre><code>## `summarise()` has regrouped the output.
-## ℹ Summaries were computed grouped by version_season and castaway_id.
-## ℹ Output is grouped by version_season.
-## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
-## ℹ Use `summarise(.by = c(version_season, castaway_id))` for per-operation
-##   grouping (`?dplyr::dplyr_by`) instead.</code></pre>
-<pre class="r"><code>castaways_df =
-  castaways |&gt; 
-  filter(season %in% 41:50) |&gt; 
-  arrange(version_season, castaway_id, desc(order)) |&gt;
-  distinct(version_season, castaway_id, .keep_all = TRUE) |&gt; 
-  select(-c(version, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
+  )
 
+# Limiting the cleaned castaways dataset to just seasons 41-50
+castaways_df =
+  returning_df |&gt; 
+  filter(season %in% 41:50) |&gt; 
+  select(-c(version, version_season, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
+
+# Adding in demographic details of castaways
 details_df =
   castaway_details |&gt; 
   select(castaway_id, gender, bipoc, lgbt, personality_type, occupation, collar)
 
+# Joining the datasets
 final_df =
   left_join(castaways_df, details_df, by = &quot;castaway_id&quot;, relationship = &quot;many-to-one&quot;) |&gt; 
-  left_join(merge_df, by = c(&quot;version_season&quot;, &quot;castaway_id&quot;))</code></pre>
+  left_join(merge_df, by = c(&quot;season&quot;, &quot;castaway_id&quot;))
+
+# Checking that the above data cleaning was done correctly:
+final_df |&gt;
+  count(season, castaway_id) |&gt;
+  filter(n &gt; 1)
+
+final_df |&gt;
+  filter(returning == TRUE) |&gt;
+  select(season, castaway_id, returning, appearance) |&gt;
+  arrange(season, castaway_id) |&gt; 
+  print(n = 40)</code></pre>
 <p>We chose to use only seasons 41-50. These are the post-Covid seasons
 which represent the “New Era” of Survivors. We used the
 <code>tribe_mapping</code>, <code>castaways</code>, and
 <code>castaway_details</code> datasets.</p>
 <ul>
-<li><code>tribe_mapping</code> was used to locate whether casataways
-made it to the merge in each season. If they were missing this
-information, we excluded them because it was essential for our
-analyses.</li>
+<li><code>tribe_mapping</code> was used to locate whether castaways made
+it to the merge in each season. If they were missing this information,
+we excluded them because it was essential for our analyses.</li>
 <li><code>castaways</code> and <code>castaway_details</code> contain
 information about the casataways, their place in the season, and their
 demographics, which are important for our analyses.</li>
 </ul>
 <div id="summary-of-data" class="section level2">
 <h2>Summary of Data</h2>
-<pre class="r"><code>missing_summary =
+<pre class="r"><code>missing =
   final_df |&gt;
   summarise(across(everything(), ~ sum(is.na(.)))) |&gt;
   pivot_longer(
@@ -390,12 +477,7 @@ demographics, which are important for our analyses.</li>
   arrange(desc(n_missing)) |&gt; 
   filter(n_missing &gt; 0)
 
-missing_summary</code></pre>
-<pre><code>## # A tibble: 2 × 4
-##   `variable name`  n_missing n_total pct_missing
-##   &lt;chr&gt;                &lt;int&gt;   &lt;int&gt;       &lt;dbl&gt;
-## 1 jury_status            103     186        55.4
-## 2 personality_type        20     186        10.8</code></pre>
+missing</code></pre>
 <p>Only two variables in our dataset have missing data here:
 <code>jury_status</code> and <code>personality_type</code>.
 <code>jury_status</code> makes sense, as not everyone ends up on the
@@ -408,14 +490,16 @@ the <code>jury_status</code> variable not applying to them. Around
 missingness, the variable is not essential for our later analyses.
 Otherwise, there is no missing data in our dataset, especially not for
 our key variables, so missingness is not an issue.</p>
-<div id="demographics" class="section level3">
-<h3>Demographics</h3>
 </div>
 </div>
+<div id="demographics" class="section level1">
+<h1>Demographics</h1>
 </div>
 
 
 
+</div>
+</div>
 
 </div>
 
@@ -447,7 +531,41 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
 <script>
