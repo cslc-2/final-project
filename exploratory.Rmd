@@ -82,7 +82,7 @@ There are some advantages to being a returnee in a later season, such as prior k
 # Creating flag for castaways that made it to the merge in their season appearance
 merge_df =
   tribe_mapping |>
-  filter(version == "US", season %in% 41:50) |> 
+  filter(version == "US") |> 
   group_by(season, castaway_id) |>
   summarise(
     merge_flag = any(tribe_status == "Merged", na.rm = TRUE)
@@ -91,7 +91,6 @@ merge_df =
 # Limiting the cleaned castaways dataset to just seasons 41-50
 castaways_df =
   returning_df |> 
-  filter(season %in% 41:50) |> 
   select(-c(version, version_season, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
 
 # Adding in demographic details of castaways
@@ -102,12 +101,12 @@ details_df =
 # Looking at physical challenge results
 phys_challenge =
   challenge_results |> 
-  filter(version == "US", season %in% 41:50)
+  filter(version == "US")
 
 # Checking which challenges are physical
 challenge_description =
   challenge_description |> 
-  filter(version == "US", season %in% 41:50) |> 
+  filter(version == "US") |> 
   select(season, challenge_id, balance, endurance, race, strength, water)
 
 # Joining the datasets
@@ -129,7 +128,7 @@ final_df |>
   arrange(season, castaway_id) |> 
   print(n = 40)
 ```
-We chose to use only seasons 41-50. These are the post-Covid seasons which represent the "New Era" of Survivors. We used the `tribe_mapping`, `castaways`, and `castaway_details` datasets.
+We chose to use all the seasons of Survivor (1 through 50). We used the `tribe_mapping`, `castaways`, and `castaway_details` datasets.
 
 * `tribe_mapping` was used to locate whether castaways made it to the merge in each season. If they were missing this information, we excluded them because it was essential for our analyses. `merge_flag` was TRUE if they made it to the merge and FALSE if they did not. 
 * `castaways` and `castaway_details` contain information about the casataways, their place in the season, and their demographics, which are important for our analyses.

@@ -418,7 +418,7 @@ returning player or FALSE if they are not.</p>
 <pre class="r"><code># Creating flag for castaways that made it to the merge in their season appearance
 merge_df =
   tribe_mapping |&gt;
-  filter(version == &quot;US&quot;, season %in% 41:50) |&gt; 
+  filter(version == &quot;US&quot;) |&gt; 
   group_by(season, castaway_id) |&gt;
   summarise(
     merge_flag = any(tribe_status == &quot;Merged&quot;, na.rm = TRUE)
@@ -427,7 +427,6 @@ merge_df =
 # Limiting the cleaned castaways dataset to just seasons 41-50
 castaways_df =
   returning_df |&gt; 
-  filter(season %in% 41:50) |&gt; 
   select(-c(version, version_season, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
 
 # Adding in demographic details of castaways
@@ -438,12 +437,12 @@ details_df =
 # Looking at physical challenge results
 phys_challenge =
   challenge_results |&gt; 
-  filter(version == &quot;US&quot;, season %in% 41:50)
+  filter(version == &quot;US&quot;)
 
 # Checking which challenges are physical
 challenge_description =
   challenge_description |&gt; 
-  filter(version == &quot;US&quot;, season %in% 41:50) |&gt; 
+  filter(version == &quot;US&quot;) |&gt; 
   select(season, challenge_id, balance, endurance, race, strength, water)
 
 # Joining the datasets
@@ -464,9 +463,8 @@ final_df |&gt;
   select(season, castaway_id, returning, appearance) |&gt;
   arrange(season, castaway_id) |&gt; 
   print(n = 40)</code></pre>
-<p>We chose to use only seasons 41-50. These are the post-Covid seasons
-which represent the “New Era” of Survivors. We used the
-<code>tribe_mapping</code>, <code>castaways</code>, and
+<p>We chose to use all the seasons of Survivor (1 through 50). We used
+the <code>tribe_mapping</code>, <code>castaways</code>, and
 <code>castaway_details</code> datasets.</p>
 <ul>
 <li><code>tribe_mapping</code> was used to locate whether castaways made
@@ -512,7 +510,8 @@ our key variables, so missingness is not an issue.</p>
 </div>
 <div id="demographics" class="section level1">
 <h1>Demographics</h1>
-<pre class="r"><code>ggplot(final_df, aes(x = season, y = age)) +
+<pre class="r"><code>final_df |&gt; 
+  ggplot(aes(x = season, y = age)) +
   geom_boxplot() +
   labs(
     title = &quot;Castaway Age by Season&quot;,
