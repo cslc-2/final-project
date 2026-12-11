@@ -32,7 +32,7 @@ scale_fill_discrete = scale_fill_viridis_d
 ```
 
 Loading in all potential datasets from the `survivoR` package:
-```{r}
+```{r results = F}
 data("castaways")
 data("castaway_details")
 data("castaway_scores")
