@@ -113,7 +113,10 @@ challenge_description =
 # Joining the datasets
 final_df =
   left_join(castaways_df, details_df, by = "castaway_id", relationship = "many-to-one") |> 
-  left_join(merge_df, by = c("season", "castaway_id"))
+  left_join(merge_df, by = c("season", "castaway_id")) |> 
+  mutate(
+    season = as.factor(season)
+  )
   
 # Checking that the above data cleaning was done correctly:
 final_df |>
@@ -160,8 +163,21 @@ Only two variables in our dataset have missing data here: `jury_status` and `per
 # Demographics
 
 ```{r}
+final_df |> 
+  ggplot(aes(x = season, y = age)) +
+  geom_boxplot() +
+  labs(
+    title = "Castaway Age by Season",
+    x     = "Season",
+    y     = "Age (Years)"
+  )
+```
+
+```{r}
 
 ```
+
+
 
 
 

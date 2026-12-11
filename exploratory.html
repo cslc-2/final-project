@@ -449,7 +449,10 @@ challenge_description =
 # Joining the datasets
 final_df =
   left_join(castaways_df, details_df, by = &quot;castaway_id&quot;, relationship = &quot;many-to-one&quot;) |&gt; 
-  left_join(merge_df, by = c(&quot;season&quot;, &quot;castaway_id&quot;))
+  left_join(merge_df, by = c(&quot;season&quot;, &quot;castaway_id&quot;)) |&gt; 
+  mutate(
+    season = as.factor(season)
+  )
   
 # Checking that the above data cleaning was done correctly:
 final_df |&gt;
@@ -509,6 +512,14 @@ our key variables, so missingness is not an issue.</p>
 </div>
 <div id="demographics" class="section level1">
 <h1>Demographics</h1>
+<pre class="r"><code>ggplot(final_df, aes(x = season, y = age)) +
+  geom_boxplot() +
+  labs(
+    title = &quot;Castaway Age by Season&quot;,
+    x     = &quot;Season&quot;,
+    y     = &quot;Age (Years)&quot;
+  )</code></pre>
+<p><img src="exploratory_files/figure-html/unnamed-chunk-6-1.png" alt="" width="90%" /></p>
 </div>
 
 
