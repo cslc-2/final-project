@@ -369,6 +369,7 @@ div.tocify {
 data(&quot;castaway_details&quot;)
 data(&quot;castaway_scores&quot;)
 data(&quot;challenge_results&quot;)
+data(&quot;challenge_description&quot;)
 data(&quot;challenge_summary&quot;)
 data(&quot;vote_history&quot;)
 data(&quot;tribe_mapping&quot;)
@@ -377,6 +378,7 @@ castaways
 castaway_details
 castaway_scores
 challenge_results
+challenge_description
 challenge_summary
 vote_history
 tribe_mapping</code></pre>
@@ -433,11 +435,22 @@ details_df =
   castaway_details |&gt; 
   select(castaway_id, gender, bipoc, lgbt, personality_type, occupation, collar)
 
+# Looking at physical challenge results
+phys_challenge =
+  challenge_results |&gt; 
+  filter(version == &quot;US&quot;, season %in% 41:50)
+
+# Checking which challenges are physical
+challenge_description =
+  challenge_description |&gt; 
+  filter(version == &quot;US&quot;, season %in% 41:50) |&gt; 
+  select(season, challenge_id, balance, endurance, race, strength, water)
+
 # Joining the datasets
 final_df =
   left_join(castaways_df, details_df, by = &quot;castaway_id&quot;, relationship = &quot;many-to-one&quot;) |&gt; 
   left_join(merge_df, by = c(&quot;season&quot;, &quot;castaway_id&quot;))
-
+  
 # Checking that the above data cleaning was done correctly:
 final_df |&gt;
   count(season, castaway_id) |&gt;
@@ -455,11 +468,15 @@ which represent the “New Era” of Survivors. We used the
 <ul>
 <li><code>tribe_mapping</code> was used to locate whether castaways made
 it to the merge in each season. If they were missing this information,
-we excluded them because it was essential for our analyses.</li>
+we excluded them because it was essential for our analyses.
+<code>merge_flag</code> was TRUE if they made it to the merge and FALSE
+if they did not.</li>
 <li><code>castaways</code> and <code>castaway_details</code> contain
 information about the casataways, their place in the season, and their
 demographics, which are important for our analyses.</li>
 </ul>
+<p>We saved the file in our data folder.</p>
+<pre class="r"><code>write.csv(final_df, file = &quot;data/final_df.csv&quot;)</code></pre>
 <div id="summary-of-data" class="section level2">
 <h2>Summary of Data</h2>
 <pre class="r"><code>missing =
@@ -475,9 +492,7 @@ demographics, which are important for our analyses.</li>
     pct_missing = round(100 * (n_missing / n_total), 1)
   ) |&gt;
   arrange(desc(n_missing)) |&gt; 
-  filter(n_missing &gt; 0)
-
-missing</code></pre>
+  filter(n_missing &gt; 0)</code></pre>
 <p>Only two variables in our dataset have missing data here:
 <code>jury_status</code> and <code>personality_type</code>.
 <code>jury_status</code> makes sense, as not everyone ends up on the
