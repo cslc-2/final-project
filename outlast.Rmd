@@ -11,6 +11,7 @@ library(tidyverse)
 library(ggridges)
 library(patchwork)
 library(survivoR)
+library(dplyr)
 
 knitr::opts_chunk$set(
   fig.width = 6,
@@ -28,4 +29,46 @@ options(
 scale_colour_discrete = scale_color_viridis_d
 scale_fill_discrete = scale_fill_viridis_d
 ```
+
+
+## Kaplan Meier 
+
+
+### Voting accuracy 
+```{r}
+data(vote_history) 
+
+vote_df = 
+ vote_history |> 
+  filter(version == "US") |>
+  mutate(
+    castaway_id_v = paste(castaway_id,version_season, sep = "_"), # creating new castaway variable to account for returning castaways, counted as a new castaway
+    vote_accurate = as.logical(vote_id ==voted_out_id)
+ ) 
+
+voting_summary = # creating voting accuracy frequency 
+vote_df |> 
+ count(castaway_id_v, vote_accurate)|> 
+  drop_na(vote_accurate) |> 
+  group_by(castaway_id_v) |> 
+  mutate(vote_accuracy = (n / sum(n))) |> # frequencies of voting accuracy
+  ungroup() |> 
+  filter(!(vote_accurate == FALSE & vote_accuracy !=1)) |> # frequencies of voting inaccuracies are removed
+  mutate(vote_accuracy = case_when(
+    vote_accurate == FALSE ~ 0, # those with 100% inaccuracy are converted to 0% accuracy
+    vote_accurate == TRUE ~  vote_accuracy 
+  ) )|> 
+  select(castaway_id_v, vote_accuracy) |> 
+  right_join(vote_df, by ="castaway_id_v") 
+
+
+
+
+( )
+=
+
+
+```
+
+
 
