@@ -37,11 +37,7 @@ final_df = read_csv("data/final_df.csv") |>
 ```
 
 
-
-
-
-### Voting accuracy 
-```{r}
+```{r Voting_accuracy, include=FALSE}
 data(vote_history) 
 
 vote_df = 
@@ -71,8 +67,8 @@ vote_df |>
 ```
 
 
-### Challenges
-```{r}
+```{r Challenges, include=FALSE}
+
 data(challenge_results)
 
 challenge_df= 
@@ -96,11 +92,10 @@ challenge_df |>
 
 ```
 
-### Advantages 
 
-```{r}
+```{r Advantages,include=FALSE}
+  
 data(advantage_movement)
-
 
 advantage_df= 
   advantage_movement |> 
@@ -133,8 +128,9 @@ mutate(event = recode_values(event,
 ```
 
 
-### finalists
-```{r}
+```{r include=FALSE}
+
+# creating finalist_df
 data(castaway_scores)
 castaway_scores_df = 
   castaway_scores |> 
@@ -168,16 +164,29 @@ final_df |>
   
 ```
 
+Once castaways make it the Final Tribal Council, who is the Jury drawn to vote for? Are the characteristics that helped the Finalists get to the end still advantageous in front of the Jury? Or does their game history make them a target to get voted off? In __Outlast__, we will take a look at the __social__ game coming into play, as the Finalists fight for votes from their former contenders.
+
+This analysis looks into the following variables, do they still matter to the Jury?: 
+
+__Voting Accuracy__ (Proportion): Out of all the votes casted by a castaway, how often did they vote off the leaving castaway? 
+
+__Challenges Won__(Proportion): Out of all the challenges a castaway competed in, how often did they win (and beat other castaways)? 
+
+__Advantages Found and Played__: Is finding or playing advangtages earlier in the game still advantageous at Final Tribal Council? 
+
 ### Comparing Distributions between Sole Survivors and Runner-Ups
 
-##### Stat Summary 
-```{r}
+#### Voting Accuracy and  Challenges Won
+```{r echo=FALSE}
 finalists_df |> 
   group_by(result_cat)|> 
   summarize(mean_voting = mean(vote_accuracy, na.rm = TRUE), 
             mean_wins = mean(challenge_wins, na.rm = TRUE), 
             ) |> 
-  knitr::kable()
+  knitr::kable(
+  col.names = c("Finalist", "Average Voting Accuracy", "Average Proportions of Challenges Won"),
+  row.names = TRUE
+)
 
 
 ```

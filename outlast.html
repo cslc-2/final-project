@@ -274,11 +274,6 @@ $(document).ready(function () {
 
 <div id="TOC">
 <ul>
-<li><a href="#voting-accuracy" id="toc-voting-accuracy">Voting
-accuracy</a></li>
-<li><a href="#challenges" id="toc-challenges">Challenges</a></li>
-<li><a href="#advantages" id="toc-advantages">Advantages</a></li>
-<li><a href="#finalists" id="toc-finalists">finalists</a></li>
 <li><a
 href="#comparing-distributions-between-sole-survivors-and-runner-ups"
 id="toc-comparing-distributions-between-sole-survivors-and-runner-ups">Comparing
@@ -286,166 +281,53 @@ Distributions between Sole Survivors and Runner-Ups</a></li>
 </ul>
 </div>
 
-<div id="voting-accuracy" class="section level3">
-<h3>Voting accuracy</h3>
-<pre class="r"><code>data(vote_history) 
-
-vote_df = 
- vote_history |&gt; 
-  filter(version == &quot;US&quot;) |&gt;
-  mutate(
-    castaway_id_v = paste(castaway_id,season, sep = &quot;_&quot;), # creating new castaway variable to account for returning castaways, counted as a new castaway
-    vote_accurate = as.logical(vote_id ==voted_out_id)
- ) 
-
-vote_summary = # creating voting accuracy frequency 
-vote_df |&gt; 
- count(castaway_id_v, vote_accurate)|&gt; 
-  drop_na(vote_accurate) |&gt; 
-  group_by(castaway_id_v) |&gt; 
-  mutate(vote_accuracy = (n / sum(n))) |&gt; # frequencies of voting accuracy
-  ungroup() |&gt; 
-  filter(!(vote_accurate == FALSE &amp; vote_accuracy !=1)) |&gt; # frequencies of voting inaccuracies are removed
-  mutate(vote_accuracy = case_when(
-    vote_accurate == FALSE ~ 0, # those with 100% inaccuracy are converted to 0% accuracy
-    vote_accurate == TRUE ~  vote_accuracy 
-  ) )|&gt; 
-  select(castaway_id_v, vote_accuracy) </code></pre>
-</div>
-<div id="challenges" class="section level3">
-<h3>Challenges</h3>
-<pre class="r"><code>data(challenge_results)
-
-challenge_df= 
-challenge_results |&gt; 
-  filter(version == &quot;US&quot;) |&gt;
-  mutate(
-    castaway_id_v = paste(castaway_id,season, sep = &quot;_&quot;)) # creating new castaway variable to account for returning castaways, counted as a new castaway
-    
-challenge_summary = # creating winning proportion 
-challenge_df |&gt; 
- count(castaway_id_v, won)|&gt; 
-  group_by(castaway_id_v) |&gt; 
-  mutate(challenge_wins = (n / sum(n))) |&gt; # frequencies of winning proportions
-  ungroup() |&gt; 
-      filter(!(won == 0 &amp; challenge_wins !=1)) |&gt; # frequencies of losses are removed
-  mutate(challenge_wins = case_when(
-    won == FALSE ~ 0, # those with 100% losses are converted to 0% wins
-    won == TRUE ~  challenge_wins 
-  ) )|&gt; 
-  select(castaway_id_v, challenge_wins) </code></pre>
-</div>
-<div id="advantages" class="section level3">
-<h3>Advantages</h3>
-<pre class="r"><code>data(advantage_movement)
-
-
-advantage_df= 
-  advantage_movement |&gt; 
-  filter(version == &quot;US&quot;) |&gt;
-  mutate(
-    castaway_id_v = paste(castaway_id,season, sep = &quot;_&quot;)) |&gt; # creating new castaway variable to account for returning castaways, counted as a new castaway
-  select(castaway_id_v,advantage_id, event )
-
-# types of advantages and frequences
-advantage_df|&gt; 
-  count(event)</code></pre>
-<pre><code>## # A tibble: 18 × 2
-##    event                                  n
-##    &lt;chr&gt;                              &lt;int&gt;
-##  1 Absorbed                               4
-##  2 Activated                              4
-##  3 Banked                                 2
-##  4 Became hidden immunity idol            2
-##  5 Became steal a vote                    4
-##  6 Destroyed                              1
-##  7 Discarded                              1
-##  8 Expired                               21
-##  9 Found                                258
-## 10 Found (beware)                        26
-## 11 Gave                                   6
-## 12 Holding                                1
-## 13 Left game with advantage               2
-## 14 Medically evacuated with advantage     1
-## 15 Played                               175
-## 16 Quit with advantage                    1
-## 17 Received                              67
-## 18 Voted out with advantage              49</code></pre>
-<pre class="r"><code>#we will just consider found and played situations 
-advantage_summary = 
-advantage_df |&gt; 
-mutate(event = recode_values(event, 
-    &quot;Found (beware)&quot; ~ &quot;Found&quot;, # combine found with found(beware)
-   default = event
-  )) |&gt; 
-  filter(event %in% c(&quot;Found&quot;,&quot;Played&quot;)) |&gt; 
-  count(castaway_id_v, event) |&gt; 
-  select(-n) |&gt; # we are only considering if the player found or played an advantage at least once
-  mutate( event_true = TRUE) |&gt; 
-  pivot_wider(
-  names_from = &quot;event&quot;, 
-  values_from = &quot;event_true&quot;, 
-  names_prefix = &quot;advantage_&quot;) </code></pre>
-</div>
-<div id="finalists" class="section level3">
-<h3>finalists</h3>
-<pre class="r"><code>data(castaway_scores)
-castaway_scores_df = 
-  castaway_scores |&gt; 
-  select(version:score_survivability)|&gt;
-  filter(version == &quot;US&quot;) |&gt;
-  mutate(
-    castaway_id_v = paste(castaway_id,season, sep = &quot;_&quot;))# creating new castaway variable to account for returning castaways, counted as a new castaway
-
-finalists_df =
-final_df |&gt; 
-  filter(finalist==TRUE) |&gt; 
-  select(castaway_id_v,finalist, winner) |&gt;
-  mutate(
- result_cat = recode_values(
-      winner,
-      TRUE ~ &quot;Sole Survivor&quot;,
-      FALSE ~ &quot;Runner Up&quot;
-    )) |&gt;
-  left_join(castaway_scores_df, by= &quot;castaway_id_v&quot;) |&gt; 
-  left_join(advantage_summary, by= &quot;castaway_id_v&quot;) |&gt; 
-    mutate( 
-      advantage_Found = recode_values( advantage_Found , 
-       NA ~ FALSE, # no found or used advantages
-       default = advantage_Found), 
-      advantage_Played = recode_values( advantage_Played , 
-       NA ~ FALSE, # no found or used advantages
-       default = advantage_Played 
-      )) |&gt; 
-  left_join(challenge_summary, by= &quot;castaway_id_v&quot;) |&gt; 
-   left_join(vote_summary, by= &quot;castaway_id_v&quot;) </code></pre>
-</div>
+<p>Once castaways make it the Final Tribal Council, who is the Jury
+drawn to vote for? Are the characteristics that helped the Finalists get
+to the end still advantageous in front of the Jury? Or does their game
+history make them a target to get voted off? In
+<strong>Outlast</strong>, we will take a look at the
+<strong>social</strong> game coming into play, as the Finalists fight
+for votes from their former contenders.</p>
+<p>This analysis looks into the following variables, do they still
+matter to the Jury?:</p>
+<p><strong>Voting Accuracy</strong> (Proportion): Out of all the votes
+casted by a castaway, how often did they vote off the leaving
+castaway?</p>
+<p><strong>Challenges Won</strong>(Proportion): Out of all the
+challenges a castaway competed in, how often did they win (and beat
+other castaways)?</p>
+<p><strong>Advantages Found and Played</strong>: Is finding or playing
+advangtages earlier in the game still advantageous at Final Tribal
+Council?</p>
 <div id="comparing-distributions-between-sole-survivors-and-runner-ups"
 class="section level3">
 <h3>Comparing Distributions between Sole Survivors and Runner-Ups</h3>
-<div id="stat-summary" class="section level5">
-<h5>Stat Summary</h5>
-<pre class="r"><code>finalists_df |&gt; 
-  group_by(result_cat)|&gt; 
-  summarize(mean_voting = mean(vote_accuracy, na.rm = TRUE), 
-            mean_wins = mean(challenge_wins, na.rm = TRUE), 
-            ) |&gt; 
-  knitr::kable()</code></pre>
+<div id="voting-accuracy-and-challenges-won" class="section level4">
+<h4>Voting Accuracy and Challenges Won</h4>
 <table>
+<colgroup>
+<col width="3%" />
+<col width="17%" />
+<col width="30%" />
+<col width="48%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th align="left">result_cat</th>
-<th align="right">mean_voting</th>
-<th align="right">mean_wins</th>
+<th align="left"></th>
+<th align="left">Finalist</th>
+<th align="right">Average Voting Accuracy</th>
+<th align="right">Average Proportions of Challenges Won</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
+<td align="left">1</td>
 <td align="left">Runner Up</td>
 <td align="right">0.8016151</td>
 <td align="right">0.3761829</td>
 </tr>
 <tr class="even">
+<td align="left">2</td>
 <td align="left">Sole Survivor</td>
 <td align="right">0.8277233</td>
 <td align="right">0.4068212</td>
@@ -502,8 +384,8 @@ finalists_df |&gt;
 ## (`geom_segment()`).
 ## Removed 2 rows containing missing values or values outside the scale range
 ## (`geom_segment()`).</code></pre>
-<p><img src="outlast_files/figure-html/unnamed-chunk-7-1.png" alt="" width="90%" /></p>
-<div id="advantages-1" class="section level5">
+<p><img src="outlast_files/figure-html/unnamed-chunk-4-1.png" alt="" width="90%" /></p>
+<div id="advantages" class="section level5">
 <h5>Advantages</h5>
 <pre class="r"><code># proportion of advantages found 
 advantages_found = 
@@ -616,7 +498,7 @@ ggplot( aes(x =result_cat, y= prop )) +
        fill = &quot;Played Advantage&quot;) 
 
 advantages_fplot+advantages_pplot</code></pre>
-<p><img src="outlast_files/figure-html/unnamed-chunk-8-1.png" alt="" width="90%" /></p>
+<p><img src="outlast_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" /></p>
 </div>
 </div>
 </div>
