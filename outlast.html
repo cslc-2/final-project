@@ -272,8 +272,97 @@ $(document).ready(function () {
 
 </div>
 
+<div id="TOC">
+<ul>
+<li><a href="#kaplan-meier" id="toc-kaplan-meier">Kaplan Meier</a>
+<ul>
+<li><a href="#voting-accuracy" id="toc-voting-accuracy">Voting
+accuracy</a></li>
+<li><a href="#challenges" id="toc-challenges">Challenges</a></li>
+<li><a href="#section" id="toc-section"></a></li>
+</ul></li>
+</ul>
+</div>
+
+<div id="kaplan-meier" class="section level2">
+<h2>Kaplan Meier</h2>
+<div id="voting-accuracy" class="section level3">
+<h3>Voting accuracy</h3>
+<pre class="r"><code>data(vote_history) 
+
+vote_df = 
+ vote_history |&gt; 
+  filter(version == &quot;US&quot;) |&gt;
+  mutate(
+    castaway_id_v = paste(castaway_id,season, sep = &quot;_&quot;), # creating new castaway variable to account for returning castaways, counted as a new castaway
+    vote_accurate = as.logical(vote_id ==voted_out_id)
+ ) 
+
+vote_summary = # creating voting accuracy frequency 
+vote_df |&gt; 
+ count(castaway_id_v, vote_accurate)|&gt; 
+  drop_na(vote_accurate) |&gt; 
+  group_by(castaway_id_v) |&gt; 
+  mutate(vote_accuracy = (n / sum(n))) |&gt; # frequencies of voting accuracy
+  ungroup() |&gt; 
+  filter(!(vote_accurate == FALSE &amp; vote_accuracy !=1)) |&gt; # frequencies of voting inaccuracies are removed
+  mutate(vote_accuracy = case_when(
+    vote_accurate == FALSE ~ 0, # those with 100% inaccuracy are converted to 0% accuracy
+    vote_accurate == TRUE ~  vote_accuracy 
+  ) )|&gt; 
+  select(castaway_id_v, vote_accuracy) 
 
 
+final_df|&gt; 
+  left_join(vote_summary, by =&quot;castaway_id_v&quot;) </code></pre>
+<pre><code>## # A tibble: 917 × 30
+##       x1 season full_name   castaway_id castaway   age city  state episode   day
+##    &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;       &lt;chr&gt;    &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt;
+##  1     1      1 Sonja Chri… US0001      Sonja       63 Waln… Cali…       1     3
+##  2     2      1 B.B. Ander… US0002      B.B.        64 Miss… Kans…       2     6
+##  3     3      1 Stacey Sti… US0003      Stacey      27 San … Cali…       3     9
+##  4     4      1 Ramona Gray US0004      Ramona      29 Edis… New …       4    12
+##  5     5      1 Dirk Been   US0005      Dirk        23 Spri… Wisc…       5    15
+##  6     6      1 Joel Klug   US0006      Joel        27 Sher… Arka…       6    18
+##  7     7      1 Gretchen C… US0007      Gretchen    38 Clar… Tenn…       7    21
+##  8     8      1 Greg Buis   US0008      Greg        24 Gold… Colo…       8    24
+##  9     9      1 Jenna Lewis US0009      Jenna       22 Fran… New …       9    27
+## 10    10      8 Jenna Lewis US0009      Jenna L.    26 Burb… Cali…      16    38
+## # ℹ 907 more rows
+## # ℹ 20 more variables: order &lt;dbl&gt;, result &lt;chr&gt;, jury_status &lt;chr&gt;,
+## #   place &lt;dbl&gt;, original_tribe &lt;chr&gt;, jury &lt;lgl&gt;, finalist &lt;lgl&gt;,
+## #   winner &lt;lgl&gt;, appearance &lt;dbl&gt;, n_seasons &lt;dbl&gt;, returning &lt;lgl&gt;,
+## #   gender &lt;chr&gt;, bipoc &lt;lgl&gt;, lgbt &lt;lgl&gt;, personality_type &lt;chr&gt;,
+## #   occupation &lt;chr&gt;, collar &lt;chr&gt;, merge_flag &lt;lgl&gt;, castaway_id_v &lt;chr&gt;,
+## #   vote_accuracy &lt;dbl&gt;</code></pre>
+</div>
+<div id="challenges" class="section level3">
+<h3>Challenges</h3>
+<pre class="r"><code>data(challenge_results)
+
+challenge_df= 
+challenge_results |&gt; 
+  filter(version == &quot;US&quot;) |&gt;
+  mutate(
+    castaway_id_v = paste(castaway_id,season, sep = &quot;_&quot;)) # creating new castaway variable to account for returning castaways, counted as a new castaway
+    
+challenge_summary = # creating winning proportion 
+challenge_df |&gt; 
+ count(castaway_id_v, won)|&gt; 
+  group_by(castaway_id_v) |&gt; 
+  mutate(win_prop = (n / sum(n))) |&gt; # frequencies of winning proportions
+  ungroup() |&gt; 
+      filter(!(won == 0 &amp; win_prop !=1)) |&gt; # frequencies of losses are removed
+  mutate(win_prop = case_when(
+    won == FALSE ~ 0, # those with 100% losses are converted to 0% wins
+    won == TRUE ~  win_prop 
+  ) )|&gt; 
+  select(castaway_id_v, win_prop) </code></pre>
+</div>
+<div id="section" class="section level3">
+<h3></h3>
+</div>
+</div>
 
 
 
