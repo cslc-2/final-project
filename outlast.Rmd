@@ -179,19 +179,6 @@ finalists_df |>
             ) |> 
   knitr::kable()
 
-# proportion of advantages found 
-finalists_df |> 
-  count(result_cat, advantage_Found) |> 
-    group_by(result_cat)|>
-  mutate(prop = n / sum(n))|> 
-  knitr::kable()
-
-# proportion of advantages played
-finalists_df |> 
-  count(result_cat,advantage_Played) |> 
-  group_by(result_cat)|>
-  mutate(prop = n / sum(n))|> 
-  knitr::kable()
 
 ```
 
@@ -201,7 +188,8 @@ finalists_df |>
 
 library(ggplot2)
 
-#plot
+# vote_accuracy plot
+vote_plot = 
 finalists_df |> 
  ggplot(aes(x = result_cat, y = vote_accuracy)) + 
   geom_boxplot(aes(fill = result_cat), alpha = .5) + 
@@ -219,11 +207,72 @@ finalists_df |>
 # testing for significant difference 
 t.test(vote_accuracy ~ winner, data = finalists_df)
 
+
+
+# challenges won plot
+challenges_plot = 
+finalists_df |> 
+ ggplot(aes(x = result_cat, y = challenge_wins)) + 
+  geom_boxplot(aes(fill = result_cat), alpha = .5) + 
+  stat_summary(fun = "median", color = "blue") +
+  coord_cartesian(ylim = c(0, 1))+
+  labs(title= "Challenge Winnings Distributions between Sole Survivors and Runner-Ups", 
+       y = "Proportion of Challenges Won", 
+       x = "Finalist", 
+       fill = "Finalist") 
+
+
 ```
-
-
 
 ```{r}
-
+vote_plot + challenges_plot 
 ```
+
+
+##### Advantages 
+```{r}
+
+# proportion of advantages found 
+advantages_found = 
+  finalists_df |> 
+  count(result_cat, advantage_Found) |> 
+    group_by(result_cat)|>
+  mutate(prop = n / sum(n))
+
+advantages_found|> 
+  knitr::kable()
+
+# proportion of advantages played
+advantages_played = 
+  finalists_df |> 
+  count(result_cat,advantage_Played) |> 
+  group_by(result_cat)|>
+  mutate(prop = n / sum(n))
+
+advantages_played|> 
+  knitr::kable()
+
+# advantages found bar graph 
+advantages_fplot= 
+advantages_found |>
+ggplot( aes(x =result_cat, y= prop )) +
+  geom_col(aes(fill = advantage_Found), alpha = .5, position = "dodge")+ 
+    labs(title= "Proportions of Finalists with Found Advantages", 
+       y = "Proportion of Found Advantages", 
+       x = "Finalist", 
+       fill = "Found Advantage") 
+
+# advantages played bar graph 
+advantages_pplot = 
+advantages_played |>
+ggplot( aes(x =result_cat, y= prop )) +
+  geom_col(aes(fill = advantage_Played), alpha = .5, position = "dodge")+ 
+    labs(title= "Proportions of Finalists with Played Advantages", 
+       y = "Proportion of Played Advantages", 
+       x = "Finalist", 
+       fill = "Played Advantage") 
+
+advantages_fplot+advantages_pplot
+```
+
 

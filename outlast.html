@@ -423,7 +423,8 @@ final_df |&gt;
 <div id="comparing-distributions-between-sole-survivors-and-runner-ups"
 class="section level3">
 <h3>Comparing Distributions between Sole Survivors and Runner-Ups</h3>
-<p>Stat Summary</p>
+<div id="stat-summary" class="section level5">
+<h5>Stat Summary</h5>
 <pre class="r"><code>finalists_df |&gt; 
   group_by(result_cat)|&gt; 
   summarize(mean_voting = mean(vote_accuracy, na.rm = TRUE), 
@@ -451,11 +452,67 @@ class="section level3">
 </tr>
 </tbody>
 </table>
-<pre class="r"><code># proportion of advantages found 
+</div>
+<div id="plots" class="section level4">
+<h4>Plots</h4>
+<pre class="r"><code>library(ggplot2)
+
+# vote_accuracy plot
+vote_plot = 
 finalists_df |&gt; 
+ ggplot(aes(x = result_cat, y = vote_accuracy)) + 
+  geom_boxplot(aes(fill = result_cat), alpha = .5) + 
+  stat_summary(fun = &quot;median&quot;, color = &quot;blue&quot;) +
+  coord_cartesian(ylim = c(0, 1))+
+  scale_fill_discrete(labels = c(
+    &quot;FALSE&quot; = &quot;Runner Up&quot;,
+    &quot;TRUE&quot; = &quot;Sole Survivor&quot;
+  ))+
+  labs(title= &quot;Voting Accuracy Distributions between Sole Survivors and Runner-Ups&quot;, 
+       y = &quot;Voting Accuracy&quot;, 
+       x = &quot;Finalist&quot;, 
+       fill = &quot;Finalist&quot;) 
+
+# testing for significant difference 
+t.test(vote_accuracy ~ winner, data = finalists_df)</code></pre>
+<pre><code>## 
+##  Welch Two Sample t-test
+## 
+## data:  vote_accuracy by winner
+## t = -1.0871, df = 119.18, p-value = 0.2792
+## alternative hypothesis: true difference in means between group FALSE and group TRUE is not equal to 0
+## 95 percent confidence interval:
+##  -0.07366240  0.02144604
+## sample estimates:
+## mean in group FALSE  mean in group TRUE 
+##           0.8016151           0.8277233</code></pre>
+<pre class="r"><code># challenges won plot
+challenges_plot = 
+finalists_df |&gt; 
+ ggplot(aes(x = result_cat, y = challenge_wins)) + 
+  geom_boxplot(aes(fill = result_cat), alpha = .5) + 
+  stat_summary(fun = &quot;median&quot;, color = &quot;blue&quot;) +
+  coord_cartesian(ylim = c(0, 1))+
+  labs(title= &quot;Challenge Winnings Distributions between Sole Survivors and Runner-Ups&quot;, 
+       y = &quot;Proportion of Challenges Won&quot;, 
+       x = &quot;Finalist&quot;, 
+       fill = &quot;Finalist&quot;) </code></pre>
+<pre class="r"><code>vote_plot + challenges_plot </code></pre>
+<pre><code>## Warning: Removed 2 rows containing missing values or values outside the scale range
+## (`geom_segment()`).
+## Removed 2 rows containing missing values or values outside the scale range
+## (`geom_segment()`).</code></pre>
+<p><img src="outlast_files/figure-html/unnamed-chunk-7-1.png" alt="" width="90%" /></p>
+<div id="advantages-1" class="section level5">
+<h5>Advantages</h5>
+<pre class="r"><code># proportion of advantages found 
+advantages_found = 
+  finalists_df |&gt; 
   count(result_cat, advantage_Found) |&gt; 
     group_by(result_cat)|&gt;
-  mutate(prop = n / sum(n))|&gt; 
+  mutate(prop = n / sum(n))
+
+advantages_found|&gt; 
   knitr::kable()</code></pre>
 <table>
 <thead>
@@ -494,10 +551,13 @@ finalists_df |&gt;
 </tbody>
 </table>
 <pre class="r"><code># proportion of advantages played
-finalists_df |&gt; 
+advantages_played = 
+  finalists_df |&gt; 
   count(result_cat,advantage_Played) |&gt; 
   group_by(result_cat)|&gt;
-  mutate(prop = n / sum(n))|&gt; 
+  mutate(prop = n / sum(n))
+
+advantages_played|&gt; 
   knitr::kable()</code></pre>
 <table>
 <thead>
@@ -535,38 +595,30 @@ finalists_df |&gt;
 </tr>
 </tbody>
 </table>
-<pre class="r"><code>library(ggplot2)
-
-#plot
-finalists_df |&gt; 
- ggplot(aes(x = result_cat, y = vote_accuracy)) + 
-  geom_boxplot(aes(fill = result_cat), alpha = .5) + 
-  stat_summary(fun = &quot;median&quot;, color = &quot;blue&quot;) +
-  coord_cartesian(ylim = c(0, 1))+
-  scale_fill_discrete(labels = c(
-    &quot;FALSE&quot; = &quot;Runner Up&quot;,
-    &quot;TRUE&quot; = &quot;Sole Survivor&quot;
-  ))+
-  labs(title= &quot;Voting Accuracy Distributions between Sole Survivors and Runner-Ups&quot;, 
-       y = &quot;Voting Accuracy&quot;, 
+<pre class="r"><code># advantages found bar graph 
+advantages_fplot= 
+advantages_found |&gt;
+ggplot( aes(x =result_cat, y= prop )) +
+  geom_col(aes(fill = advantage_Found), alpha = .5, position = &quot;dodge&quot;)+ 
+    labs(title= &quot;Proportions of Finalists with Found Advantages&quot;, 
+       y = &quot;Proportion of Found Advantages&quot;, 
        x = &quot;Finalist&quot;, 
-       fill = &quot;Finalist&quot;) </code></pre>
-<pre><code>## Warning: Removed 2 rows containing missing values or values outside the scale range
-## (`geom_segment()`).</code></pre>
-<p><img src="outlast_files/figure-html/unnamed-chunk-6-1.png" alt="" width="90%" /></p>
-<pre class="r"><code># testing for significant difference 
-t.test(vote_accuracy ~ winner, data = finalists_df)</code></pre>
-<pre><code>## 
-##  Welch Two Sample t-test
-## 
-## data:  vote_accuracy by winner
-## t = -1.0871, df = 119.18, p-value = 0.2792
-## alternative hypothesis: true difference in means between group FALSE and group TRUE is not equal to 0
-## 95 percent confidence interval:
-##  -0.07366240  0.02144604
-## sample estimates:
-## mean in group FALSE  mean in group TRUE 
-##           0.8016151           0.8277233</code></pre>
+       fill = &quot;Found Advantage&quot;) 
+
+# advantages played bar graph 
+advantages_pplot = 
+advantages_played |&gt;
+ggplot( aes(x =result_cat, y= prop )) +
+  geom_col(aes(fill = advantage_Played), alpha = .5, position = &quot;dodge&quot;)+ 
+    labs(title= &quot;Proportions of Finalists with Played Advantages&quot;, 
+       y = &quot;Proportion of Played Advantages&quot;, 
+       x = &quot;Finalist&quot;, 
+       fill = &quot;Played Advantage&quot;) 
+
+advantages_fplot+advantages_pplot</code></pre>
+<p><img src="outlast_files/figure-html/unnamed-chunk-8-1.png" alt="" width="90%" /></p>
+</div>
+</div>
 </div>
 
 
