@@ -37,7 +37,7 @@ final_df = read_csv("data/final_df.csv") |>
 ```
 
 
-## Kaplan Meier 
+
 
 
 ### Voting accuracy 
@@ -100,4 +100,24 @@ challenge_df |>
 
 ```
 
-### 
+### Advantages 
+
+```{r}
+data(advantage_movement)
+
+advantage_df= 
+advantage_movement |> 
+  filter(version == "US") |>
+  mutate(
+    castaway_id_v = paste(castaway_id,season, sep = "_")) |> # creating new castaway variable to account for returning castaways, counted as a new castaway
+  select(castaway_id_v,advantage_id, event )|> 
+  mutate(event_no = "event")|>
+  pivot_wider( 
+    names_from = event_no,
+    values_from = event
+  )
+    
+
+
+```
+
