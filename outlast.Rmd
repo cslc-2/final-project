@@ -16,8 +16,10 @@ library(dplyr)
 knitr::opts_chunk$set(
   fig.width = 6,
   fig.asp = .6,
-  out.width = "90%"
+  out.width = "90%", 
+  warning = FALSE
 )
+
 
 theme_set(theme_minimal() + theme(legend.position = "bottom"))
 
@@ -170,7 +172,7 @@ This analysis looks into the following variables, do they still matter to the Ju
 
 __Voting Accuracy__ (Proportion): Out of all the votes casted by a castaway, how often did they vote off the leaving castaway? 
 
-__Challenges Won__(Proportion): Out of all the challenges a castaway competed in, how often did they win (and beat other castaways)? 
+__Challenges Won__ (Proportion): Out of all the challenges a castaway competed in, how often did they win (and beat other castaways)? 
 
 __Advantages Found and Played__: Is finding or playing advangtages earlier in the game still advantageous at Final Tribal Council? 
 
@@ -180,20 +182,15 @@ __Advantages Found and Played__: Is finding or playing advangtages earlier in th
 ```{r echo=FALSE}
 finalists_df |> 
   group_by(result_cat)|> 
-  summarize(mean_voting = mean(vote_accuracy, na.rm = TRUE), 
-            mean_wins = mean(challenge_wins, na.rm = TRUE), 
+  summarize(mean_voting = round(mean(vote_accuracy, na.rm = TRUE), 4), 
+            mean_wins = round(mean(challenge_wins, na.rm = TRUE), 4)
             ) |> 
   knitr::kable(
-  col.names = c("Finalist", "Average Voting Accuracy", "Average Proportions of Challenges Won"),
-  row.names = TRUE
+  col.names = c("Finalist Type", "Average Voting Accuracy", "Average Proportions of Challenges Won")
 )
-
-
 ```
 
-
-#### Plots
-```{r}
+```{r echo=FALSE}
 
 library(ggplot2)
 
@@ -208,15 +205,10 @@ finalists_df |>
     "FALSE" = "Runner Up",
     "TRUE" = "Sole Survivor"
   ))+
-  labs(title= "Voting Accuracy Distributions between Sole Survivors and Runner-Ups", 
+  labs(title= "Voting Accuracy", 
        y = "Voting Accuracy", 
        x = "Finalist", 
        fill = "Finalist") 
-
-# testing for significant difference 
-t.test(vote_accuracy ~ winner, data = finalists_df)
-
-
 
 # challenges won plot
 challenges_plot = 
@@ -225,21 +217,27 @@ finalists_df |>
   geom_boxplot(aes(fill = result_cat), alpha = .5) + 
   stat_summary(fun = "median", color = "blue") +
   coord_cartesian(ylim = c(0, 1))+
-  labs(title= "Challenge Winnings Distributions between Sole Survivors and Runner-Ups", 
+  labs(title= "Challenge Winnings", 
        y = "Proportion of Challenges Won", 
        x = "Finalist", 
        fill = "Finalist") 
 
-
-```
-
-```{r}
 vote_plot + challenges_plot 
+
+```
+
+```{r eval=FALSE, include = FALSE}
+
+# testing for significant difference 
+t.test(vote_accuracy ~ winner, data = finalists_df)
+
+
 ```
 
 
-##### Advantages 
-```{r}
+
+#### Advantages Found and Played
+```{r echo=FALSE}
 
 # proportion of advantages found 
 advantages_found = 
@@ -249,7 +247,8 @@ advantages_found =
   mutate(prop = n / sum(n))
 
 advantages_found|> 
-  knitr::kable()
+ knitr::kable(
+  col.names = c("Finalist Type", "Found Advantage", "Number of Finalists", "Proportion"))
 
 # proportion of advantages played
 advantages_played = 
@@ -259,14 +258,15 @@ advantages_played =
   mutate(prop = n / sum(n))
 
 advantages_played|> 
-  knitr::kable()
+  knitr::kable(
+  col.names = c("Finalist Type", "Played Advantage", "Number of Finalists", "Proportion"))
 
 # advantages found bar graph 
 advantages_fplot= 
 advantages_found |>
 ggplot( aes(x =result_cat, y= prop )) +
   geom_col(aes(fill = advantage_Found), alpha = .5, position = "dodge")+ 
-    labs(title= "Proportions of Finalists with Found Advantages", 
+    labs(title= "Found Advantage", 
        y = "Proportion of Found Advantages", 
        x = "Finalist", 
        fill = "Found Advantage") 
@@ -276,7 +276,7 @@ advantages_pplot =
 advantages_played |>
 ggplot( aes(x =result_cat, y= prop )) +
   geom_col(aes(fill = advantage_Played), alpha = .5, position = "dodge")+ 
-    labs(title= "Proportions of Finalists with Played Advantages", 
+    labs(title= "Played Advantage", 
        y = "Proportion of Played Advantages", 
        x = "Finalist", 
        fill = "Played Advantage") 

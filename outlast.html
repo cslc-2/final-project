@@ -293,7 +293,7 @@ matter to the Jury?:</p>
 <p><strong>Voting Accuracy</strong> (Proportion): Out of all the votes
 casted by a castaway, how often did they vote off the leaving
 castaway?</p>
-<p><strong>Challenges Won</strong>(Proportion): Out of all the
+<p><strong>Challenges Won</strong> (Proportion): Out of all the
 challenges a castaway competed in, how often did they win (and beat
 other castaways)?</p>
 <p><strong>Advantages Found and Played</strong>: Is finding or playing
@@ -306,103 +306,41 @@ class="section level3">
 <h4>Voting Accuracy and Challenges Won</h4>
 <table>
 <colgroup>
-<col width="3%" />
-<col width="17%" />
-<col width="30%" />
-<col width="48%" />
+<col width="18%" />
+<col width="31%" />
+<col width="50%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th align="left"></th>
-<th align="left">Finalist</th>
+<th align="left">Finalist Type</th>
 <th align="right">Average Voting Accuracy</th>
 <th align="right">Average Proportions of Challenges Won</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left">1</td>
 <td align="left">Runner Up</td>
-<td align="right">0.8016151</td>
-<td align="right">0.3761829</td>
+<td align="right">0.8016</td>
+<td align="right">0.3762</td>
 </tr>
 <tr class="even">
-<td align="left">2</td>
 <td align="left">Sole Survivor</td>
-<td align="right">0.8277233</td>
-<td align="right">0.4068212</td>
+<td align="right">0.8277</td>
+<td align="right">0.4068</td>
 </tr>
 </tbody>
 </table>
+<p><img src="outlast_files/figure-html/unnamed-chunk-3-1.png" alt="" width="90%" /></p>
 </div>
-<div id="plots" class="section level4">
-<h4>Plots</h4>
-<pre class="r"><code>library(ggplot2)
-
-# vote_accuracy plot
-vote_plot = 
-finalists_df |&gt; 
- ggplot(aes(x = result_cat, y = vote_accuracy)) + 
-  geom_boxplot(aes(fill = result_cat), alpha = .5) + 
-  stat_summary(fun = &quot;median&quot;, color = &quot;blue&quot;) +
-  coord_cartesian(ylim = c(0, 1))+
-  scale_fill_discrete(labels = c(
-    &quot;FALSE&quot; = &quot;Runner Up&quot;,
-    &quot;TRUE&quot; = &quot;Sole Survivor&quot;
-  ))+
-  labs(title= &quot;Voting Accuracy Distributions between Sole Survivors and Runner-Ups&quot;, 
-       y = &quot;Voting Accuracy&quot;, 
-       x = &quot;Finalist&quot;, 
-       fill = &quot;Finalist&quot;) 
-
-# testing for significant difference 
-t.test(vote_accuracy ~ winner, data = finalists_df)</code></pre>
-<pre><code>## 
-##  Welch Two Sample t-test
-## 
-## data:  vote_accuracy by winner
-## t = -1.0871, df = 119.18, p-value = 0.2792
-## alternative hypothesis: true difference in means between group FALSE and group TRUE is not equal to 0
-## 95 percent confidence interval:
-##  -0.07366240  0.02144604
-## sample estimates:
-## mean in group FALSE  mean in group TRUE 
-##           0.8016151           0.8277233</code></pre>
-<pre class="r"><code># challenges won plot
-challenges_plot = 
-finalists_df |&gt; 
- ggplot(aes(x = result_cat, y = challenge_wins)) + 
-  geom_boxplot(aes(fill = result_cat), alpha = .5) + 
-  stat_summary(fun = &quot;median&quot;, color = &quot;blue&quot;) +
-  coord_cartesian(ylim = c(0, 1))+
-  labs(title= &quot;Challenge Winnings Distributions between Sole Survivors and Runner-Ups&quot;, 
-       y = &quot;Proportion of Challenges Won&quot;, 
-       x = &quot;Finalist&quot;, 
-       fill = &quot;Finalist&quot;) </code></pre>
-<pre class="r"><code>vote_plot + challenges_plot </code></pre>
-<pre><code>## Warning: Removed 2 rows containing missing values or values outside the scale range
-## (`geom_segment()`).
-## Removed 2 rows containing missing values or values outside the scale range
-## (`geom_segment()`).</code></pre>
-<p><img src="outlast_files/figure-html/unnamed-chunk-4-1.png" alt="" width="90%" /></p>
-<div id="advantages" class="section level5">
-<h5>Advantages</h5>
-<pre class="r"><code># proportion of advantages found 
-advantages_found = 
-  finalists_df |&gt; 
-  count(result_cat, advantage_Found) |&gt; 
-    group_by(result_cat)|&gt;
-  mutate(prop = n / sum(n))
-
-advantages_found|&gt; 
-  knitr::kable()</code></pre>
+<div id="advantages-found-and-played" class="section level4">
+<h4>Advantages Found and Played</h4>
 <table>
 <thead>
 <tr class="header">
-<th align="left">result_cat</th>
-<th align="left">advantage_Found</th>
-<th align="right">n</th>
-<th align="right">prop</th>
+<th align="left">Finalist Type</th>
+<th align="left">Found Advantage</th>
+<th align="right">Number of Finalists</th>
+<th align="right">Proportion</th>
 </tr>
 </thead>
 <tbody>
@@ -432,22 +370,13 @@ advantages_found|&gt;
 </tr>
 </tbody>
 </table>
-<pre class="r"><code># proportion of advantages played
-advantages_played = 
-  finalists_df |&gt; 
-  count(result_cat,advantage_Played) |&gt; 
-  group_by(result_cat)|&gt;
-  mutate(prop = n / sum(n))
-
-advantages_played|&gt; 
-  knitr::kable()</code></pre>
 <table>
 <thead>
 <tr class="header">
-<th align="left">result_cat</th>
-<th align="left">advantage_Played</th>
-<th align="right">n</th>
-<th align="right">prop</th>
+<th align="left">Finalist Type</th>
+<th align="left">Played Advantage</th>
+<th align="right">Number of Finalists</th>
+<th align="right">Proportion</th>
 </tr>
 </thead>
 <tbody>
@@ -477,29 +406,7 @@ advantages_played|&gt;
 </tr>
 </tbody>
 </table>
-<pre class="r"><code># advantages found bar graph 
-advantages_fplot= 
-advantages_found |&gt;
-ggplot( aes(x =result_cat, y= prop )) +
-  geom_col(aes(fill = advantage_Found), alpha = .5, position = &quot;dodge&quot;)+ 
-    labs(title= &quot;Proportions of Finalists with Found Advantages&quot;, 
-       y = &quot;Proportion of Found Advantages&quot;, 
-       x = &quot;Finalist&quot;, 
-       fill = &quot;Found Advantage&quot;) 
-
-# advantages played bar graph 
-advantages_pplot = 
-advantages_played |&gt;
-ggplot( aes(x =result_cat, y= prop )) +
-  geom_col(aes(fill = advantage_Played), alpha = .5, position = &quot;dodge&quot;)+ 
-    labs(title= &quot;Proportions of Finalists with Played Advantages&quot;, 
-       y = &quot;Proportion of Played Advantages&quot;, 
-       x = &quot;Finalist&quot;, 
-       fill = &quot;Played Advantage&quot;) 
-
-advantages_fplot+advantages_pplot</code></pre>
 <p><img src="outlast_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" /></p>
-</div>
 </div>
 </div>
 
