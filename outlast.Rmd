@@ -124,7 +124,7 @@ mutate(event = recode_values(event,
   filter(event %in% c("Found","Played")) |> 
   count(castaway_id_v, event) |> 
   select(-n) |> # we are only considering if the player found or played an advantage at least once
-  mutate( event_true = 1) |> 
+  mutate( event_true = TRUE) |> 
   pivot_wider(
   names_from = "event", 
   values_from = "event_true", 
@@ -141,33 +141,89 @@ castaway_scores_df =
   select(version:score_survivability)|>
   filter(version == "US") |>
   mutate(
-    castaway_id_v = paste(castaway_id,season, sep = "_")) |># creating new castaway variable to account for returning castaways, counted as a new castaway
+    castaway_id_v = paste(castaway_id,season, sep = "_"))# creating new castaway variable to account for returning castaways, counted as a new castaway
 
-finalists =
+finalists_df =
 final_df |> 
   filter(finalist==TRUE) |> 
   select(castaway_id_v,finalist, winner) |>
+  mutate(
+ result_cat = recode_values(
+      winner,
+      TRUE ~ "Sole Survivor",
+      FALSE ~ "Runner Up"
+    )) |>
   left_join(castaway_scores_df, by= "castaway_id_v") |> 
   left_join(advantage_summary, by= "castaway_id_v") |> 
     mutate( 
       advantage_Found = recode_values( advantage_Found , 
-       NA ~ 0, # no found or used advantages
+       NA ~ FALSE, # no found or used advantages
        default = advantage_Found), 
       advantage_Played = recode_values( advantage_Played , 
-       NA ~ 0, # no found or used advantages
+       NA ~ FALSE, # no found or used advantages
        default = advantage_Played 
       )) |> 
   left_join(challenge_summary, by= "castaway_id_v") |> 
    left_join(vote_summary, by= "castaway_id_v") 
   
-  
+```
 
+### Comparing Distributions between Sole Survivors and Runner-Ups
 
+##### Stat Summary 
+```{r}
+finalists_df |> 
+  group_by(result_cat)|> 
+  summarize(mean_voting = mean(vote_accuracy, na.rm = TRUE), 
+            mean_wins = mean(challenge_wins, na.rm = TRUE), 
+            ) |> 
+  knitr::kable()
 
+# proportion of advantages found 
+finalists_df |> 
+  count(result_cat, advantage_Found) |> 
+    group_by(result_cat)|>
+  mutate(prop = n / sum(n))|> 
+  knitr::kable()
 
-data(	castaways)
-	castaways |> filter ( place == 1) |> view()
+# proportion of advantages played
+finalists_df |> 
+  count(result_cat,advantage_Played) |> 
+  group_by(result_cat)|>
+  mutate(prop = n / sum(n))|> 
+  knitr::kable()
 
 ```
 
+
+#### Plots
+```{r}
+
+library(ggplot2)
+
+#plot
+finalists_df |> 
+ ggplot(aes(x = result_cat, y = vote_accuracy)) + 
+  geom_boxplot(aes(fill = result_cat), alpha = .5) + 
+  stat_summary(fun = "median", color = "blue") +
+  coord_cartesian(ylim = c(0, 1))+
+  scale_fill_discrete(labels = c(
+    "FALSE" = "Runner Up",
+    "TRUE" = "Sole Survivor"
+  ))+
+  labs(title= "Voting Accuracy Distributions between Sole Survivors and Runner-Ups", 
+       y = "Voting Accuracy", 
+       x = "Finalist", 
+       fill = "Finalist") 
+
+# testing for significant difference 
+t.test(vote_accuracy ~ winner, data = finalists_df)
+
+```
+
+
+
+```{r}
+
+```
 
