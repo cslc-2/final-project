@@ -11,7 +11,7 @@
 
 
 
-<title>Exploratory</title>
+<title>Exploratory Data Analysis</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -29,7 +29,11 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 
@@ -216,7 +220,73 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
 
 
 
@@ -226,6 +296,16 @@ $(document).ready(function () {
 
 
 <div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
 
@@ -266,17 +346,185 @@ $(document).ready(function () {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
 
 
-<h1 class="title toc-ignore">Exploratory</h1>
+
+<h1 class="title toc-ignore">Exploratory Data Analysis</h1>
 
 </div>
 
 
-<p>This will be the one for exploratory data analysis</p>
+<div id="data-cleaning" class="section level1">
+<h1>Data cleaning</h1>
+<p>We loaded in in all potentially useful datasets from the
+<code>survivoR</code> package.</p>
+<pre class="r"><code>data(&quot;castaways&quot;)
+data(&quot;castaway_details&quot;)
+data(&quot;castaway_scores&quot;)
+data(&quot;challenge_results&quot;)
+data(&quot;challenge_description&quot;)
+data(&quot;challenge_summary&quot;)
+data(&quot;vote_history&quot;)
+data(&quot;tribe_mapping&quot;)
+
+castaways
+castaway_details
+castaway_scores
+challenge_results
+challenge_description
+challenge_summary
+vote_history
+tribe_mapping</code></pre>
+<p>Then we proceeded with data cleaning and manipulation.</p>
+<pre class="r"><code>castaways |&gt; 
+group_by(castaway_id) |&gt;
+filter(n() &gt; 1) |&gt;
+arrange(castaway_id, version_season)
+
+returning_df =
+  castaways |&gt;
+  filter(version == &quot;US&quot;) |&gt;
+  arrange(season, castaway_id, desc(order)) |&gt;
+  distinct(season, castaway_id, .keep_all = TRUE) |&gt;
+  arrange(castaway_id, season) |&gt;
+  group_by(castaway_id) |&gt;
+  mutate(
+    appearance = row_number(),
+    n_seasons = n(),
+    returning = if_else(n_seasons &gt; 1, TRUE, FALSE)
+  ) |&gt;
+  ungroup()</code></pre>
+<p>Some castaways participated in multiple seasons throughout the US
+version of Survivor. We checked to see that there were several such
+castaways. Since returning castaways are a common thing in Survivor, we
+decided to count each occurrence separately. Additionally, the dataset
+sometimes puts multiple rows for castaways that were voted out multiple
+times in the same season due to being brought back and then voted back
+out. We wanted to save one appearance per season, so we removed these
+duplicate rows.</p>
+<p>There are some advantages to being a returnee in a later season, such
+as prior knowledge and connections, so we had an indicator variable
+<code>appearance</code> for the appearance order (1 for their first
+season, 2 for their second, and so on). We also had an indicator
+variable <code>returning</code> that is TRUE if the person is a
+returning player or FALSE if they are not.</p>
+<pre class="r"><code># Creating flag for castaways that made it to the merge in their season appearance
+merge_df =
+  tribe_mapping |&gt;
+  filter(version == &quot;US&quot;) |&gt; 
+  group_by(season, castaway_id) |&gt;
+  summarise(
+    merge_flag = any(tribe_status == &quot;Merged&quot;, na.rm = TRUE)
+  )
+
+# Limiting the cleaned castaways dataset to just seasons 41-50
+castaways_df =
+  returning_df |&gt; 
+  select(-c(version, version_season, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
+
+# Adding in demographic details of castaways
+details_df =
+  castaway_details |&gt; 
+  select(castaway_id, gender, bipoc, lgbt, personality_type, occupation, collar)
+
+# Looking at physical challenge results
+phys_challenge =
+  challenge_results |&gt; 
+  filter(version == &quot;US&quot;)
+
+# Checking which challenges are physical
+challenge_description =
+  challenge_description |&gt; 
+  filter(version == &quot;US&quot;) |&gt; 
+  select(season, challenge_id, balance, endurance, race, strength, water)
+
+# Joining the datasets
+final_df =
+  left_join(castaways_df, details_df, by = &quot;castaway_id&quot;, relationship = &quot;many-to-one&quot;) |&gt; 
+  left_join(merge_df, by = c(&quot;season&quot;, &quot;castaway_id&quot;)) |&gt; 
+  mutate(
+    season = as.factor(season)
+  )
+  
+# Checking that the above data cleaning was done correctly:
+final_df |&gt;
+  count(season, castaway_id) |&gt;
+  filter(n &gt; 1)
+
+final_df |&gt;
+  filter(returning == TRUE) |&gt;
+  select(season, castaway_id, returning, appearance) |&gt;
+  arrange(season, castaway_id) |&gt; 
+  print(n = 40)</code></pre>
+<p>We chose to use all the seasons of Survivor (1 through 50). We used
+the <code>tribe_mapping</code>, <code>castaways</code>, and
+<code>castaway_details</code> datasets.</p>
+<ul>
+<li><code>tribe_mapping</code> was used to locate whether castaways made
+it to the merge in each season. If they were missing this information,
+we excluded them because it was essential for our analyses.
+<code>merge_flag</code> was TRUE if they made it to the merge and FALSE
+if they did not.</li>
+<li><code>castaways</code> and <code>castaway_details</code> contain
+information about the casataways, their place in the season, and their
+demographics, which are important for our analyses.</li>
+</ul>
+<p>We saved the file in our data folder.</p>
+<pre class="r"><code>write.csv(final_df, file = &quot;data/final_df.csv&quot;)</code></pre>
+<div id="summary-of-data" class="section level2">
+<h2>Summary of Data</h2>
+<pre class="r"><code>missing =
+  final_df |&gt;
+  summarise(across(everything(), ~ sum(is.na(.)))) |&gt;
+  pivot_longer(
+    cols = everything(),
+    names_to = &quot;variable name&quot;,
+    values_to = &quot;n_missing&quot;
+  ) |&gt;
+  mutate(
+    n_total = nrow(final_df),
+    pct_missing = round(100 * (n_missing / n_total), 1)
+  ) |&gt;
+  arrange(desc(n_missing)) |&gt; 
+  filter(n_missing &gt; 0)</code></pre>
+<p>Only two variables in our dataset have missing data here:
+<code>jury_status</code> and <code>personality_type</code>.
+<code>jury_status</code> makes sense, as not everyone ends up on the
+jury due to either being eliminated from the season before the merge or
+being one of the finalists that were assessed by the jury. Thus, they
+were marked as ‘NA’ not out of true missingness but as an indicator for
+the <code>jury_status</code> variable not applying to them. Around
+10.8%, or n = 20, of the castaways also had missing data for
+<code>personality_type</code>. While this can be a significant level of
+missingness, the variable is not essential for our later analyses.
+Otherwise, there is no missing data in our dataset, especially not for
+our key variables, so missingness is not an issue.</p>
+</div>
+</div>
+<div id="demographics" class="section level1">
+<h1>Demographics</h1>
+<pre class="r"><code>final_df |&gt; 
+  ggplot(aes(x = season, y = age)) +
+  geom_boxplot() +
+  labs(
+    title = &quot;Castaway Age by Season&quot;,
+    x     = &quot;Season&quot;,
+    y     = &quot;Age (Years)&quot;
+  )</code></pre>
+<p><img src="exploratory_files/figure-html/unnamed-chunk-6-1.png" alt="" width="90%" /></p>
+</div>
 
 
 
+</div>
+</div>
 
 </div>
 
@@ -308,7 +556,41 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
 <script>

@@ -2,8 +2,403 @@
 title: "Outlast"
 output: 
   html_document:
-          toc: true
-          toc_flaot: true
+          toc: false
+          toc_float: false
+          code_folding: hide
 ---
+Once castaways make it the Final Tribal Council, who is the Jury drawn to vote for? Are the characteristics that helped the Finalists get to the end still advantageous in front of the Jury? Or does their game history make them a target to get voted off? In __Outlast__, we will take a look at the __social game__ coming into play, as the Finalists fight for votes from their former contenders.
 
-This will be the one for outlast
+
+##### This analysis looks into the following variables: 
+Do these still matter to the Jury?
+
+__Voting Accuracy__ (Proportion): Out of all the votes casted by a finalist during the season, how often did they vote off the leaving castaway? 
+
+__Challenges Won__ (Proportion): Out of all the challenges a finalist competed in during the season, how often did they win (and beat the other castaways)? 
+
+__Advantages Found and Played__: Is finding or playing Advantages earlier in the game still advantageous at Final Tribal Council? 
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(patchwork)
+library(survivoR)
+library(dplyr)
+library(broom)
+library(knitr)
+
+knitr::opts_chunk$set(
+  fig.width = 6,
+  fig.asp = .6,
+  out.width = "90%", 
+  warning = FALSE
+)
+
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+
+options(
+  ggplot2.continuous.colour = "viridis",
+  ggplot2.continuous.fill = "viridis"
+)
+
+scale_colour_discrete = scale_color_viridis_d
+scale_fill_discrete = scale_fill_viridis_d
+
+final_df = read_csv("data/final_df.csv") |> 
+  janitor::clean_names()|> 
+    mutate(
+    castaway_id_v = paste(castaway_id,season, sep = "_")) # creating new castaway variable to account for returning castaways, counted as a new castaway
+
+```
+
+
+```{r Voting_accuracy, include=FALSE}
+data(vote_history) 
+
+vote_df = 
+ vote_history |> 
+  filter(version == "US") |>
+  mutate(
+    castaway_id_v = paste(castaway_id,season, sep = "_"), # creating new castaway variable to account for returning castaways, counted as a new castaway
+    vote_accurate = as.logical(vote_id ==voted_out_id)
+ ) 
+
+vote_summary = # creating voting accuracy frequency 
+vote_df |> 
+ count(castaway_id_v, vote_accurate)|> 
+  drop_na(vote_accurate) |> 
+  group_by(castaway_id_v) |> 
+  mutate(vote_accuracy = (n / sum(n))) |> # frequencies of voting accuracy
+  ungroup() |> 
+  filter(!(vote_accurate == FALSE & vote_accuracy !=1)) |> # frequencies of voting inaccuracies are removed
+  mutate(vote_accuracy = case_when(
+    vote_accurate == FALSE ~ 0, # those with 100% inaccuracy are converted to 0% accuracy
+    vote_accurate == TRUE ~  vote_accuracy 
+  ) )|> 
+  select(castaway_id_v, vote_accuracy) 
+
+
+
+```
+
+
+```{r Challenges, include=FALSE}
+
+data(challenge_results)
+
+challenge_df= 
+challenge_results |> 
+  filter(version == "US") |>
+  mutate(
+    castaway_id_v = paste(castaway_id,season, sep = "_")) # creating new castaway variable to account for returning castaways, counted as a new castaway
+    
+challenge_summary = # creating winning proportion 
+challenge_df |> 
+ count(castaway_id_v, won)|> 
+  group_by(castaway_id_v) |> 
+  mutate(challenge_wins = (n / sum(n))) |> # frequencies of winning proportions
+  ungroup() |> 
+      filter(!(won == 0 & challenge_wins !=1)) |> # frequencies of losses are removed
+  mutate(challenge_wins = case_when(
+    won == FALSE ~ 0, # those with 100% losses are converted to 0% wins
+    won == TRUE ~  challenge_wins 
+  ) )|> 
+  select(castaway_id_v, challenge_wins) 
+
+```
+
+
+```{r Advantages,include=FALSE}
+  
+data(advantage_movement)
+
+advantage_df= 
+  advantage_movement |> 
+  filter(version == "US") |>
+  mutate(
+    castaway_id_v = paste(castaway_id,season, sep = "_")) |> # creating new castaway variable to account for returning castaways, counted as a new castaway
+  select(castaway_id_v,advantage_id, event )
+
+# types of advantages and frequences
+advantage_df|> 
+  count(event)
+
+
+#we will just consider found and played situations 
+advantage_summary = 
+advantage_df |> 
+mutate(event = recode_values(event, 
+    "Found (beware)" ~ "Found", # combine found with found(beware)
+   default = event
+  )) |> 
+  filter(event %in% c("Found","Played")) |> 
+  count(castaway_id_v, event) |> 
+  select(-n) |> # we are only considering if the player found or played an advantage at least once
+  mutate( event_true = TRUE) |> 
+  pivot_wider(
+  names_from = "event", 
+  values_from = "event_true", 
+  names_prefix = "advantage_") 
+  
+```
+
+
+```{r include=FALSE}
+
+# creating finalist_df
+data(castaway_scores)
+castaway_scores_df = 
+  castaway_scores |> 
+  select(version:score_survivability)|>
+  filter(version == "US") |>
+  mutate(
+    castaway_id_v = paste(castaway_id,season, sep = "_"))# creating new castaway variable to account for returning castaways, counted as a new castaway
+
+finalists_df =
+final_df |> 
+  filter(finalist==TRUE) |> 
+  select(castaway_id_v,finalist, winner) |>
+  mutate(
+ result_cat = recode_values(
+      winner,
+      TRUE ~ "Sole Survivor",
+      FALSE ~ "Runner Up"
+    )) |>
+  left_join(castaway_scores_df, by= "castaway_id_v") |> 
+  left_join(advantage_summary, by= "castaway_id_v") |> 
+    mutate( 
+      advantage_Found = recode_values( advantage_Found , 
+       NA ~ FALSE, # no found or used advantages
+       default = advantage_Found), 
+      advantage_Played = recode_values( advantage_Played , 
+       NA ~ FALSE, # no found or used advantages
+       default = advantage_Played 
+      )) |> 
+  left_join(challenge_summary, by= "castaway_id_v") |> 
+   left_join(vote_summary, by= "castaway_id_v") 
+  
+```
+
+
+
+### Comparing Distributions between Sole Survivors and Runner-Ups 
+
+#### Voting Accuracy and  Challenges Won
+```{r echo=FALSE}
+finalists_df |> 
+  group_by(result_cat)|> 
+  summarize(mean_voting = round(mean(vote_accuracy, na.rm = TRUE), 4), 
+            median_voting = round(median(vote_accuracy, na.rm = TRUE), 4), 
+            mean_wins = round(mean(challenge_wins, na.rm = TRUE), 4), 
+            median_wins = round(median(challenge_wins, na.rm = TRUE), 4)
+            ) |> 
+  knitr::kable(
+  col.names = c("Finalist Type", "Average Voting Accuracy","Median Voting Accuracy", "Average Proportion of Challenges Won", "Median Proportion of Challenges Won")
+)
+```
+
+```{r echo=FALSE}
+
+library(ggplot2)
+
+# vote_accuracy plot
+vote_plot = 
+finalists_df |> 
+ ggplot(aes(x = result_cat, y = vote_accuracy)) + 
+  geom_boxplot(aes(fill = result_cat), alpha = .5) + 
+  stat_summary(fun = "median", color = "blue") +
+  coord_cartesian(ylim = c(0, 1))+
+  scale_fill_discrete(labels = c(
+    "FALSE" = "Runner Up",
+    "TRUE" = "Sole Survivor"
+  ))+
+  labs(title= "Voting Accuracy", 
+       y = "Voting Accuracy", 
+       x = "Finalist", 
+       fill = "Finalist") 
+
+# challenges won plot
+challenges_plot = 
+finalists_df |> 
+ ggplot(aes(x = result_cat, y = challenge_wins)) + 
+  geom_boxplot(aes(fill = result_cat), alpha = .5) + 
+  stat_summary(fun = "median", color = "blue") +
+  coord_cartesian(ylim = c(0, 1))+
+  labs(title= "Challenge Winnings", 
+       y = "Proportion of Challenges Won", 
+       x = "Finalist", 
+       fill = "Finalist") 
+
+vote_plot + challenges_plot 
+
+```
+
+
+##### Statistical Test Results
+*Are the differences statistically different?*
+```{r}
+
+t.test(challenge_wins ~  result_cat, data = finalists_df) |> 
+  broom::tidy() |> 
+   select(-parameter, -method) |> 
+    kable(digits = 4, caption = "Two-Sample T-Test Results for Mean Proportion of Challenges Won", 
+      col.names = c("Mean Difference", "Runner Ups' Mean Prop of Challenges Won", "Sole Survivors' Mean Prop of Challenges Won", "Test Statistic", "P-Value", "Lower CI", "Higer CI", "Test Type")
+)
+```
+
+##### Results Summary
+*Does voting accuracy and challenge winnings make a difference at Final Tribal Counsel?*
+
+For __Voting Accuracy__ on average, Runner Ups and Sole Survivors are comparable. The Runner Ups' distribution is a bit wider, with more castaways of lower Voting Accuracy. On average, Finalists voted off leaving castaways `r ((0.8016+0.8277)/2) *100`% of the time throughout the season. 
+
+For __Challenge Winnings__ on average, Runner Ups and Sole Survivors are also similar, with Sole Survivors slighting winning more challenges, but not statistically significantly different. On average, Finalists only won challenges `r ((0.3762+0.4068)/2) *100`% of the time throughout the season.
+
+
+
+#### Advantages Found and Played
+```{r echo=FALSE}
+
+# proportion of advantages found 
+advantages_found = 
+  finalists_df |> 
+  count(result_cat, advantage_Found) |> 
+    group_by(result_cat)|>
+  mutate(prop = n / sum(n))
+
+advantages_found|> 
+ knitr::kable(digits = 4,
+  col.names = c("Finalist Type", "Found Advantage", "Number of Finalists", "Proportion"))
+
+# proportion of advantages played
+advantages_played = 
+  finalists_df |> 
+  count(result_cat,advantage_Played) |> 
+  group_by(result_cat)|>
+  mutate(prop = n / sum(n))
+
+advantages_played|> 
+  knitr::kable(digits = 4,
+  col.names = c("Finalist Type", "Played Advantage", "Number of Finalists", "Proportion"))
+
+# advantages found bar graph 
+advantages_fplot= 
+advantages_found |>
+ggplot( aes(x =result_cat, y= prop )) +
+  geom_col(aes(fill = advantage_Found), alpha = .5, position = "dodge")+ 
+    labs(title= "Found Advantage", 
+       y = "Proportion of Found Advantages", 
+       x = "Finalist", 
+       fill = "Found Advantage") 
+
+# advantages played bar graph 
+advantages_pplot = 
+advantages_played |>
+ggplot( aes(x =result_cat, y= prop )) +
+  geom_col(aes(fill = advantage_Played), alpha = .5, position = "dodge")+ 
+    labs(title= "Played Advantage", 
+       y = "Proportion of Played Advantages", 
+       x = "Finalist", 
+       fill = "Played Advantage") 
+
+advantages_fplot+advantages_pplot
+```
+
+##### Statistical Test Results
+*Are the differences statistically different?*
+```{r}
+#two-proportion z-test for Found Advantage
+advantages_foundt = 
+advantages_found|> 
+  group_by(result_cat)|> 
+  mutate (total_n = sum(n)
+            ) |> 
+  filter(advantage_Found==TRUE)
+
+  prop.test(
+  x = pull(advantages_foundt,n),
+  n = pull(advantages_foundt,total_n), 
+  alternative = c("two.sided"),
+  conf.level = 0.95,
+  correct = FALSE
+) |>
+   broom::tidy() |> 
+  select(-parameter, -method) |> 
+    kable(digits = 4, caption = "Two-Sample T-Test Results for Found Advantage", 
+      col.names = c("Prop of Runner Ups who found Advantages", "Prop of Sole Survivors who found Advantages", "Test Statistic", "P-Value", "Lower CI", "Higer CI", "Test Type")
+)
+  
+#two-proportion z-test for Played Advantage
+advantages_playedt = 
+advantages_played|> 
+  group_by(result_cat)|> 
+  mutate (total_n = sum(n)
+            ) |> 
+  filter(advantage_Played==TRUE)
+
+  prop.test(
+  x = pull(advantages_playedt,n),
+  n = pull(advantages_playedt,total_n), 
+  alternative = c("two.sided"),
+  conf.level = 0.95,
+  correct = FALSE
+) |>
+   broom::tidy() |> 
+  select(-parameter, -method) |> 
+    kable(digits = 4, caption = "Two-Sample T-Test Results for Played Advantage", 
+      col.names = c("Prop of Runner Ups who played Advantages", "Prop of Sole Survivors who played Advantages", "Test Statistic", "P-Value", "Lower CI", "Higer CI", "Test Type")
+)
+  
+  
+```
+##### Results Summary
+
+Given insignificant 2-Proportions T-Tests, once a finalist, we don't have statistically evidence that there is an advantage of having found or played an Advantage . Statistically, the proportion of Runner Ups who found or played an Advantage is no significantly different than of Sole Survivors.
+
+Overall, the majority of Sole Survivors and Runner Ups neither found nor played an Advantage. 
+
+
+### Verdict
+The secret to making it as Sole Survivor still remains a mystery. Even though voting accuracy, winning challenges and Advantages may help castaways survive a night and make it to Final Tribal Counsel, they serve no advantage in appealing to the Jury and securing one's spot as Sole Survivor. We will keep watching to see the secret social strategies behind outlasting Survivor for seasons to come. 
+
+
+
+```{r echo=FALSE}
+library(knitr)
+library(kableExtra)
+unanimous = 
+finalists_df |> 
+  filter(score_jury==1)|> 
+  select(-season)|>
+  left_join(final_df, by = "castaway_id_v")|> 
+  select(full_name, season, age, city, state,gender, personality_type,occupation, advantage_Found, advantage_Played, challenge_wins, vote_accuracy) |> 
+  mutate(
+         hometown = paste0(city,", ",state)) |> 
+  select(-city, -state, -gender)
+
+
+photo_df = data.frame(
+  full_name = c("Earl Cole", "James Thomas Jr.","John Cochran","Jeremy Collins", "Adam Klein"),
+  photo = c(
+
+    '<img src="images/Cole.jpeg" width="100">',
+    '<img src="images/Thomas.jpeg" width="100">',
+    '<img src="images/Cochran.jpeg" width="100">', 
+    '<img src="images/Collins.jpeg" width="100">', 
+    '<img src="images/Klein.jpeg" width="100">'
+  )
+)
+unanimous_df = 
+  unanimous |> 
+  left_join(photo_df, by = "full_name" )|> 
+  select(full_name,photo, season, age, hometown, everything() ) 
+  
+
+kable(digits = 2, unanimous_df, format = "html", escape = FALSE, 
+      caption = "Unanimously-voted Sole Survivors", 
+      col.names = c("Name", "Photo", "Season", "Age", "Hometown", "Personality", "Occupation","Found Advantage", "Played Advantage", "Proportion of Challenges Won", "Voting Accuracy"))|> 
+  kable_styling(full_width = FALSE)|>
+  column_spec(2, width = "160px") 
+
+```
+
+
