@@ -3,7 +3,91 @@ title: "Outwit"
 output: 
   html_document:
           toc: true
-          toc_flaot: true
+          toc_float: true
 ---
 
 This will be the one for outwit
+
+
+
+```{r}
+library(tidyverse)
+library(survivoR)
+```
+
+#Cleaning vote history 
+```{r}
+last_round = vote_history |>
+  filter(version == "US", season >= 41, season <= 50) |>
+  filter(!is.na(castaway_id), !is.na(vote_id), !is.na(voted_out_id)) |>
+  group_by(season, episode, day, tribe) |>
+  filter(vote_order == max(vote_order)) |>
+  ungroup()
+```
+
+#Who did people target the most
+```{r}
+vote_counts = last_round |>
+  filter(!nullified) |>
+  count(season, episode, day, tribe, vote_id, name = "n_against") |>
+  group_by(season, episode, day, tribe) |>
+  mutate(is_top = n_against == max(n_against), n_top = sum(is_top)) |>
+  ungroup()
+
+majority_votes = vote_counts |>
+  filter(is_top, n_top ==1) |>
+  select(season, episode, day, tribe, majority_id = vote_id)
+```
+
+# Voting with majority and surviving that night
+```{r}
+voting = last_round |>
+  inner_join(majority_votes,
+              by = c("season", "episode", "day", "tribe")) |>
+  mutate(
+      voted_with_majority = as.integer(vote_id == majority_id),
+      surviving_night = as.integer(castaway_id != voted_out_id)
+        )
+```
+
+#Does voting with majority predict if contestant survive the vote night
+
+```{r}
+surviving = voting |>
+  arrange(season, castaway_id, day) |>
+  group_by(season, castaway_id) |>
+  mutate(survived_next = lead(surviving_night)) |>
+  ungroup() |>
+  filter(surviving_night == 1, !is.na(survived_next))
+```
+
+```{r}
+alive = surviving |>
+  group_by(voted_with_majority) |>
+  summarise(n = n(), 
+            pct_survived_next = mean(survived_next), 
+            .groups = "drop")
+
+live = glm(survived_next ~ voted_with_majority + tribe_status,
+           data = surviving, family = binomial)
+```
+
+## Ploting?
+```{r}
+surviving |>
+  group_by(voted_with_majority) |>
+  summarize(pct = mean(survived_next)) |>
+  mutate(group = factor(voted_with_majority,
+                        levels = c(0, 1),
+                        labels = c("Minority", "Majority"))) |>
+  ggplot(aes(x = group, y = pct, fill = group)) +
+  geom_col(width = 0.6) +
+  scale_fill_manual(values = c("Minority" = "#00BA38",
+                               "Majority" = "#619CFF")) +
+  labs(
+    title = "Surviving the next tribal council, by tonight's vote",
+    x = "Voted tonight",
+    y = "Proportion surviving next tribal"
+  )
+```
+
