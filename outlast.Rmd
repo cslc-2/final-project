@@ -2,16 +2,29 @@
 title: "Outlast"
 output: 
   html_document:
-          toc: true
-          toc_flaot: true
+          toc: false
+          toc_float: false
+          code_folding: hide
 ---
+Once castaways make it the Final Tribal Council, who is the Jury drawn to vote for? Are the characteristics that helped the Finalists get to the end still advantageous in front of the Jury? Or does their game history make them a target to get voted off? In __Outlast__, we will take a look at the __social__ game coming into play, as the Finalists fight for votes from their former contenders.
+
+
+##### This analysis looks into the following variables: 
+Do these still matter to the Jury?
+
+__Voting Accuracy__ (Proportion): Out of all the votes casted by a finalist during the game, how often did they vote off the leaving castaway? 
+
+__Challenges Won__ (Proportion): Out of all the challenges a castaway competed in, how often did they win (and beat the other castaways)? 
+
+__Advantages Found and Played__: Is finding or playing Advantages earlier in the game still advantageous at Final Tribal Council? 
 
 ```{r setup, include=FALSE}
 library(tidyverse)
-library(ggridges)
 library(patchwork)
 library(survivoR)
 library(dplyr)
+library(broom)
+library(knitr)
 
 knitr::opts_chunk$set(
   fig.width = 6,
@@ -166,27 +179,21 @@ final_df |>
   
 ```
 
-Once castaways make it the Final Tribal Council, who is the Jury drawn to vote for? Are the characteristics that helped the Finalists get to the end still advantageous in front of the Jury? Or does their game history make them a target to get voted off? In __Outlast__, we will take a look at the __social__ game coming into play, as the Finalists fight for votes from their former contenders.
 
-This analysis looks into the following variables, do they still matter to the Jury?: 
 
-__Voting Accuracy__ (Proportion): Out of all the votes casted by a castaway, how often did they vote off the leaving castaway? 
-
-__Challenges Won__ (Proportion): Out of all the challenges a castaway competed in, how often did they win (and beat other castaways)? 
-
-__Advantages Found and Played__: Is finding or playing advangtages earlier in the game still advantageous at Final Tribal Council? 
-
-### Comparing Distributions between Sole Survivors and Runner-Ups
+### Comparing Distributions between Sole Survivors and Runner-Ups 
 
 #### Voting Accuracy and  Challenges Won
 ```{r echo=FALSE}
 finalists_df |> 
   group_by(result_cat)|> 
   summarize(mean_voting = round(mean(vote_accuracy, na.rm = TRUE), 4), 
-            mean_wins = round(mean(challenge_wins, na.rm = TRUE), 4)
+            median_voting = round(median(vote_accuracy, na.rm = TRUE), 4), 
+            mean_wins = round(mean(challenge_wins, na.rm = TRUE), 4), 
+            median_wins = round(median(challenge_wins, na.rm = TRUE), 4)
             ) |> 
   knitr::kable(
-  col.names = c("Finalist Type", "Average Voting Accuracy", "Average Proportions of Challenges Won")
+  col.names = c("Finalist Type", "Average Voting Accuracy","Median Voting Accuracy", "Average Proportion of Challenges Won", "Median Proportion of Challenges Won")
 )
 ```
 
@@ -226,13 +233,25 @@ vote_plot + challenges_plot
 
 ```
 
-```{r eval=FALSE, include = FALSE}
 
-# testing for significant difference 
-t.test(vote_accuracy ~ winner, data = finalists_df)
+##### Statistical Test Results
+*Are the differences statistically different?*
+```{r}
 
-
+t.test(challenge_wins ~  result_cat, data = finalists_df) |> 
+  broom::tidy() |> 
+   select(-parameter, -method) |> 
+    kable(digits = 4, caption = "Two-Sample T-Test Results for Mean Proportion of Challenges Won", 
+      col.names = c("Mean Difference", "Runner Ups' Mean Prop of Challenges Won", "Sole Survivors' Mean Prop of Challenges Won", "Test Statistic", "P-Value", "Lower CI", "Higer CI", "Test Type")
+)
 ```
+
+##### Results Summary
+*Does voting accuracy and challenge winnings make a difference at Final Tribal Counsel?*
+
+For __Voting Accuracy__ on average, Runner Ups and Sole Survivors are comparable. The Runner Ups' distribution is a bit wider, with more castaways with lower Voting Accuracy. 
+
+For __Challenge Winnings__ on average, Runner Ups and Sole Survivors are also similar, with Sole Survivors slighting winning more challenges, but not significantly different. 
 
 
 
@@ -247,7 +266,7 @@ advantages_found =
   mutate(prop = n / sum(n))
 
 advantages_found|> 
- knitr::kable(
+ knitr::kable(digits = 4,
   col.names = c("Finalist Type", "Found Advantage", "Number of Finalists", "Proportion"))
 
 # proportion of advantages played
@@ -258,7 +277,7 @@ advantages_played =
   mutate(prop = n / sum(n))
 
 advantages_played|> 
-  knitr::kable(
+  knitr::kable(digits = 4,
   col.names = c("Finalist Type", "Played Advantage", "Number of Finalists", "Proportion"))
 
 # advantages found bar graph 
@@ -284,4 +303,55 @@ ggplot( aes(x =result_cat, y= prop )) +
 advantages_fplot+advantages_pplot
 ```
 
+##### Statistical Test Results
+*Are the differences statistically different?*
+```{r}
+#two-proportion z-test for Found Advantage
+advantages_foundt = 
+advantages_found|> 
+  group_by(result_cat)|> 
+  mutate (total_n = sum(n)
+            ) |> 
+  filter(advantage_Found==TRUE)
 
+  prop.test(
+  x = pull(advantages_foundt,n),
+  n = pull(advantages_foundt,total_n), 
+  alternative = c("two.sided"),
+  conf.level = 0.95,
+  correct = FALSE
+) |>
+   broom::tidy() |> 
+  select(-parameter, -method) |> 
+    kable(digits = 4, caption = "Two-Sample T-Test Results for Found Advantage", 
+      col.names = c("Prop of Runner Ups who found Advantages", "Prop of Sole Survivors who found Advantages", "Test Statistic", "P-Value", "Lower CI", "Higer CI", "Test Type")
+)
+  
+#two-proportion z-test for Played Advantage
+advantages_playedt = 
+advantages_played|> 
+  group_by(result_cat)|> 
+  mutate (total_n = sum(n)
+            ) |> 
+  filter(advantage_Played==TRUE)
+
+  prop.test(
+  x = pull(advantages_playedt,n),
+  n = pull(advantages_playedt,total_n), 
+  alternative = c("two.sided"),
+  conf.level = 0.95,
+  correct = FALSE
+) |>
+   broom::tidy() |> 
+  select(-parameter, -method) |> 
+    kable(digits = 4, caption = "Two-Sample T-Test Results for Played Advantage", 
+      col.names = c("Prop of Runner Ups who played Advantages", "Prop of Sole Survivors who played Advantages", "Test Statistic", "P-Value", "Lower CI", "Higer CI", "Test Type")
+)
+  
+  
+```
+##### Results Summary
+
+Given insignificant 2-Proportions T-Tests, we don't have statistically evidence that there is an advantage of having found or played an Advantage once a finalist. Statistically, the proportion of runner ups who found or played an Advantage is no significantly different than of Sole Survivors.
+
+Overall, the majority of Sole Survivors and Runner Ups neither found nor played an Advantage. 
