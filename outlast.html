@@ -33,6 +33,8 @@
 <script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<script src="site_libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="site_libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
 
 <style type="text/css">
   code{white-space: pre-wrap;}
@@ -617,40 +619,12 @@ castaways survive a night and make it to Final Tribal Counsel, they
 serve no advantage in appealing to the Jury and securing one’s spot as
 Sole Survivor. We will keep watching to see the secret social strategies
 behind outlasting Survivor for seasons to come.</p>
-<pre class="r"><code>library(knitr)
-
-unanimous = 
-finalists_df |&gt; 
-  filter(score_jury==1)|&gt; 
-  select(-season)|&gt;
-  left_join(final_df, by = &quot;castaway_id_v&quot;)|&gt; 
-  select(full_name, season, age, city, state,gender, personality_type,occupation, advantage_Found, advantage_Played, challenge_wins, vote_accuracy) |&gt; 
-  mutate(
-         hometown = paste0(city,&quot;, &quot;,state)) |&gt; 
-  select(-city, -state, -gender)
-
-
-photo_df = data.frame(
-  full_name = c(&quot;Earl Cole&quot;, &quot;James Thomas Jr.&quot;,&quot;John Cochran&quot;,&quot;Jeremy Collins&quot;, &quot;Adam Klein&quot;),
-  photo = c(
-
-    &#39;&lt;img src=&quot;images/Cole.jpeg&quot; height=&quot;100&quot;&gt;&#39;,
-    &#39;&lt;img src=&quot;images/Thomas.jpeg&quot; height=&quot;100&quot;&gt;&#39;,
-    &#39;&lt;img src=&quot;images/Cochran.jpeg&quot; height=&quot;100&quot;&gt;&#39;, 
-    &#39;&lt;img src=&quot;images/Collins.jpeg&quot; height=&quot;100&quot;&gt;&#39;, 
-    &#39;&lt;img src=&quot;images/Klein.jpeg&quot; height=&quot;100&quot;&gt;&#39;
-  )
-)
-unanimous_df = 
-  unanimous |&gt; 
-  left_join(photo_df, by = &quot;full_name&quot; )|&gt; 
-  select(full_name,photo, season, age, hometown, everything() ) 
-  
-
-kable(digits = 2, unanimous_df, format = &quot;html&quot;, escape = FALSE, 
-      caption = &quot;Unanimously-voted Sole Survivors&quot;, 
-      col.names = c(&quot;Name&quot;, &quot;Photo&quot;, &quot;Season&quot;, &quot;Age&quot;, &quot;Hometown&quot;, &quot;Personality&quot;, &quot;Occupation&quot;,&quot;Found Advantage&quot;, &quot;Played Advantage&quot;, &quot;Prop Challenges Won&quot;, &quot;Voting Accuracy&quot;))</code></pre>
-<table>
+<pre><code>## 
+## Attaching package: &#39;kableExtra&#39;</code></pre>
+<pre><code>## The following object is masked from &#39;package:dplyr&#39;:
+## 
+##     group_rows</code></pre>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
 <caption>
 Unanimously-voted Sole Survivors
 </caption>
@@ -684,7 +658,7 @@ Found Advantage
 Played Advantage
 </th>
 <th style="text-align:right;">
-Prop Challenges Won
+Proportion of Challenges Won
 </th>
 <th style="text-align:right;">
 Voting Accuracy
@@ -696,8 +670,8 @@ Voting Accuracy
 <td style="text-align:left;">
 Earl Cole
 </td>
-<td style="text-align:left;">
-<img src="images/Cole.jpeg" height="100">
+<td style="text-align:left;width: 160px; ">
+<img src="images/Cole.jpeg" width="100">
 </td>
 <td style="text-align:right;">
 14
@@ -731,8 +705,8 @@ TRUE
 <td style="text-align:left;">
 James Thomas Jr. 
 </td>
-<td style="text-align:left;">
-<img src="images/Thomas.jpeg" height="100">
+<td style="text-align:left;width: 160px; ">
+<img src="images/Thomas.jpeg" width="100">
 </td>
 <td style="text-align:right;">
 18
@@ -766,8 +740,8 @@ FALSE
 <td style="text-align:left;">
 John Cochran
 </td>
-<td style="text-align:left;">
-<img src="images/Cochran.jpeg" height="100">
+<td style="text-align:left;width: 160px; ">
+<img src="images/Cochran.jpeg" width="100">
 </td>
 <td style="text-align:right;">
 26
@@ -801,8 +775,8 @@ FALSE
 <td style="text-align:left;">
 Jeremy Collins
 </td>
-<td style="text-align:left;">
-<img src="images/Collins.jpeg" height="100">
+<td style="text-align:left;width: 160px; ">
+<img src="images/Collins.jpeg" width="100">
 </td>
 <td style="text-align:right;">
 31
@@ -836,8 +810,8 @@ TRUE
 <td style="text-align:left;">
 Adam Klein
 </td>
-<td style="text-align:left;">
-<img src="images/Klein.jpeg" height="100">
+<td style="text-align:left;width: 160px; ">
+<img src="images/Klein.jpeg" width="100">
 </td>
 <td style="text-align:right;">
 33

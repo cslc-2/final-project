@@ -362,9 +362,9 @@ The secret to making it as Sole Survivor still remains a mystery. Even though vo
 
 
 
-```{r}
+```{r echo=FALSE}
 library(knitr)
-
+library(kableExtra)
 unanimous = 
 finalists_df |> 
   filter(score_jury==1)|> 
@@ -380,11 +380,11 @@ photo_df = data.frame(
   full_name = c("Earl Cole", "James Thomas Jr.","John Cochran","Jeremy Collins", "Adam Klein"),
   photo = c(
 
-    '<img src="images/Cole.jpeg" height="100">',
-    '<img src="images/Thomas.jpeg" height="100">',
-    '<img src="images/Cochran.jpeg" height="100">', 
-    '<img src="images/Collins.jpeg" height="100">', 
-    '<img src="images/Klein.jpeg" height="100">'
+    '<img src="images/Cole.jpeg" width="100">',
+    '<img src="images/Thomas.jpeg" width="100">',
+    '<img src="images/Cochran.jpeg" width="100">', 
+    '<img src="images/Collins.jpeg" width="100">', 
+    '<img src="images/Klein.jpeg" width="100">'
   )
 )
 unanimous_df = 
@@ -395,7 +395,9 @@ unanimous_df =
 
 kable(digits = 2, unanimous_df, format = "html", escape = FALSE, 
       caption = "Unanimously-voted Sole Survivors", 
-      col.names = c("Name", "Photo", "Season", "Age", "Hometown", "Personality", "Occupation","Found Advantage", "Played Advantage", "Prop Challenges Won", "Voting Accuracy"))
+      col.names = c("Name", "Photo", "Season", "Age", "Hometown", "Personality", "Occupation","Found Advantage", "Played Advantage", "Proportion of Challenges Won", "Voting Accuracy"))|> 
+  kable_styling(full_width = FALSE)|>
+  column_spec(2, width = "160px") 
 
 ```
 
