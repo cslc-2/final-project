@@ -6,15 +6,15 @@ output:
           toc_float: false
           code_folding: hide
 ---
-Once castaways make it the Final Tribal Council, who is the Jury drawn to vote for? Are the characteristics that helped the Finalists get to the end still advantageous in front of the Jury? Or does their game history make them a target to get voted off? In __Outlast__, we will take a look at the __social__ game coming into play, as the Finalists fight for votes from their former contenders.
+Once castaways make it the Final Tribal Council, who is the Jury drawn to vote for? Are the characteristics that helped the Finalists get to the end still advantageous in front of the Jury? Or does their game history make them a target to get voted off? In __Outlast__, we will take a look at the __social game__ coming into play, as the Finalists fight for votes from their former contenders.
 
 
 ##### This analysis looks into the following variables: 
 Do these still matter to the Jury?
 
-__Voting Accuracy__ (Proportion): Out of all the votes casted by a finalist during the game, how often did they vote off the leaving castaway? 
+__Voting Accuracy__ (Proportion): Out of all the votes casted by a finalist during the season, how often did they vote off the leaving castaway? 
 
-__Challenges Won__ (Proportion): Out of all the challenges a castaway competed in, how often did they win (and beat the other castaways)? 
+__Challenges Won__ (Proportion): Out of all the challenges a finalist competed in during the season, how often did they win (and beat the other castaways)? 
 
 __Advantages Found and Played__: Is finding or playing Advantages earlier in the game still advantageous at Final Tribal Council? 
 
@@ -249,9 +249,9 @@ t.test(challenge_wins ~  result_cat, data = finalists_df) |>
 ##### Results Summary
 *Does voting accuracy and challenge winnings make a difference at Final Tribal Counsel?*
 
-For __Voting Accuracy__ on average, Runner Ups and Sole Survivors are comparable. The Runner Ups' distribution is a bit wider, with more castaways with lower Voting Accuracy. 
+For __Voting Accuracy__ on average, Runner Ups and Sole Survivors are comparable. The Runner Ups' distribution is a bit wider, with more castaways of lower Voting Accuracy. On average, Finalists voted off leaving castaways `r ((0.8016+0.8277)/2) *100`% of the time throughout the season. 
 
-For __Challenge Winnings__ on average, Runner Ups and Sole Survivors are also similar, with Sole Survivors slighting winning more challenges, but not significantly different. 
+For __Challenge Winnings__ on average, Runner Ups and Sole Survivors are also similar, with Sole Survivors slighting winning more challenges, but not statistically significantly different. On average, Finalists only won challenges `r ((0.3762+0.4068)/2) *100`% of the time throughout the season.
 
 
 
@@ -352,6 +352,10 @@ advantages_played|>
 ```
 ##### Results Summary
 
-Given insignificant 2-Proportions T-Tests, we don't have statistically evidence that there is an advantage of having found or played an Advantage once a finalist. Statistically, the proportion of runner ups who found or played an Advantage is no significantly different than of Sole Survivors.
+Given insignificant 2-Proportions T-Tests, once a finalist, we don't have statistically evidence that there is an advantage of having found or played an Advantage . Statistically, the proportion of Runner Ups who found or played an Advantage is no significantly different than of Sole Survivors.
 
 Overall, the majority of Sole Survivors and Runner Ups neither found nor played an Advantage. 
+
+
+### Verdict
+The secret to making it as Sole Survivor still remains a mystery. Even though voting accuracy, winning challenges and Advantages may help castaways survive a night and make it to Final Tribal Counsel, they serve no advantage in appealing to the Jury and securing one's spot as Sole Survivor. We will keep watching to see the secret social strategies behind outlasting Survivor for seasons to come. 
