@@ -617,6 +617,258 @@ castaways survive a night and make it to Final Tribal Counsel, they
 serve no advantage in appealing to the Jury and securing one’s spot as
 Sole Survivor. We will keep watching to see the secret social strategies
 behind outlasting Survivor for seasons to come.</p>
+<pre class="r"><code>library(knitr)
+
+unanimous = 
+finalists_df |&gt; 
+  filter(score_jury==1)|&gt; 
+  select(-season)|&gt;
+  left_join(final_df, by = &quot;castaway_id_v&quot;)|&gt; 
+  select(full_name, season, age, city, state,gender, personality_type,occupation, advantage_Found, advantage_Played, challenge_wins, vote_accuracy) |&gt; 
+  mutate(
+         hometown = paste0(city,&quot;, &quot;,state)) |&gt; 
+  select(-city, -state, -gender)
+
+
+photo_df = data.frame(
+  full_name = c(&quot;Earl Cole&quot;, &quot;James Thomas Jr.&quot;,&quot;John Cochran&quot;,&quot;Jeremy Collins&quot;, &quot;Adam Klein&quot;),
+  photo = c(
+
+    &#39;&lt;img src=&quot;images/Cole.jpeg&quot; height=&quot;100&quot;&gt;&#39;,
+    &#39;&lt;img src=&quot;images/Thomas.jpeg&quot; height=&quot;100&quot;&gt;&#39;,
+    &#39;&lt;img src=&quot;images/Cochran.jpeg&quot; height=&quot;100&quot;&gt;&#39;, 
+    &#39;&lt;img src=&quot;images/Collins.jpeg&quot; height=&quot;100&quot;&gt;&#39;, 
+    &#39;&lt;img src=&quot;images/Klein.jpeg&quot; height=&quot;100&quot;&gt;&#39;
+  )
+)
+unanimous_df = 
+  unanimous |&gt; 
+  left_join(photo_df, by = &quot;full_name&quot; )|&gt; 
+  select(full_name,photo, season, age, hometown, everything() ) 
+  
+
+kable(digits = 2, unanimous_df, format = &quot;html&quot;, escape = FALSE, 
+      caption = &quot;Unanimously-voted Sole Survivors&quot;, 
+      col.names = c(&quot;Name&quot;, &quot;Photo&quot;, &quot;Season&quot;, &quot;Age&quot;, &quot;Hometown&quot;, &quot;Personality&quot;, &quot;Occupation&quot;,&quot;Found Advantage&quot;, &quot;Played Advantage&quot;, &quot;Prop Challenges Won&quot;, &quot;Voting Accuracy&quot;))</code></pre>
+<table>
+<caption>
+Unanimously-voted Sole Survivors
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Name
+</th>
+<th style="text-align:left;">
+Photo
+</th>
+<th style="text-align:right;">
+Season
+</th>
+<th style="text-align:right;">
+Age
+</th>
+<th style="text-align:left;">
+Hometown
+</th>
+<th style="text-align:left;">
+Personality
+</th>
+<th style="text-align:left;">
+Occupation
+</th>
+<th style="text-align:left;">
+Found Advantage
+</th>
+<th style="text-align:left;">
+Played Advantage
+</th>
+<th style="text-align:right;">
+Prop Challenges Won
+</th>
+<th style="text-align:right;">
+Voting Accuracy
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+Earl Cole
+</td>
+<td style="text-align:left;">
+<img src="images/Cole.jpeg" height="100">
+</td>
+<td style="text-align:right;">
+14
+</td>
+<td style="text-align:right;">
+35
+</td>
+<td style="text-align:left;">
+Santa Monica, California
+</td>
+<td style="text-align:left;">
+INFJ
+</td>
+<td style="text-align:left;">
+Ad Executive
+</td>
+<td style="text-align:left;">
+TRUE
+</td>
+<td style="text-align:left;">
+TRUE
+</td>
+<td style="text-align:right;">
+0.25
+</td>
+<td style="text-align:right;">
+0.89
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+James Thomas Jr. 
+</td>
+<td style="text-align:left;">
+<img src="images/Thomas.jpeg" height="100">
+</td>
+<td style="text-align:right;">
+18
+</td>
+<td style="text-align:right;">
+24
+</td>
+<td style="text-align:left;">
+Mobile, Alabama
+</td>
+<td style="text-align:left;">
+ESTP
+</td>
+<td style="text-align:left;">
+Cattle Rancher
+</td>
+<td style="text-align:left;">
+FALSE
+</td>
+<td style="text-align:left;">
+FALSE
+</td>
+<td style="text-align:right;">
+0.50
+</td>
+<td style="text-align:right;">
+0.82
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+John Cochran
+</td>
+<td style="text-align:left;">
+<img src="images/Cochran.jpeg" height="100">
+</td>
+<td style="text-align:right;">
+26
+</td>
+<td style="text-align:right;">
+25
+</td>
+<td style="text-align:left;">
+Washington, D.C.
+</td>
+<td style="text-align:left;">
+INTP
+</td>
+<td style="text-align:left;">
+Harvard Law Student
+</td>
+<td style="text-align:left;">
+FALSE
+</td>
+<td style="text-align:left;">
+FALSE
+</td>
+<td style="text-align:right;">
+0.52
+</td>
+<td style="text-align:right;">
+0.71
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Jeremy Collins
+</td>
+<td style="text-align:left;">
+<img src="images/Collins.jpeg" height="100">
+</td>
+<td style="text-align:right;">
+31
+</td>
+<td style="text-align:right;">
+37
+</td>
+<td style="text-align:left;">
+Foxboro, Massachusetts
+</td>
+<td style="text-align:left;">
+ESTJ
+</td>
+<td style="text-align:left;">
+Cambridge Firefighter
+</td>
+<td style="text-align:left;">
+TRUE
+</td>
+<td style="text-align:left;">
+TRUE
+</td>
+<td style="text-align:right;">
+0.23
+</td>
+<td style="text-align:right;">
+0.69
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Adam Klein
+</td>
+<td style="text-align:left;">
+<img src="images/Klein.jpeg" height="100">
+</td>
+<td style="text-align:right;">
+33
+</td>
+<td style="text-align:right;">
+25
+</td>
+<td style="text-align:left;">
+San Francisco, California
+</td>
+<td style="text-align:left;">
+ENTP
+</td>
+<td style="text-align:left;">
+Homeless Shelter Manager;Keynote Speaker and Host
+</td>
+<td style="text-align:left;">
+TRUE
+</td>
+<td style="text-align:left;">
+TRUE
+</td>
+<td style="text-align:right;">
+0.29
+</td>
+<td style="text-align:right;">
+0.69
+</td>
+</tr>
+</tbody>
+</table>
 </div>
 
 

@@ -359,3 +359,44 @@ Overall, the majority of Sole Survivors and Runner Ups neither found nor played 
 
 ### Verdict
 The secret to making it as Sole Survivor still remains a mystery. Even though voting accuracy, winning challenges and Advantages may help castaways survive a night and make it to Final Tribal Counsel, they serve no advantage in appealing to the Jury and securing one's spot as Sole Survivor. We will keep watching to see the secret social strategies behind outlasting Survivor for seasons to come. 
+
+
+
+```{r}
+library(knitr)
+
+unanimous = 
+finalists_df |> 
+  filter(score_jury==1)|> 
+  select(-season)|>
+  left_join(final_df, by = "castaway_id_v")|> 
+  select(full_name, season, age, city, state,gender, personality_type,occupation, advantage_Found, advantage_Played, challenge_wins, vote_accuracy) |> 
+  mutate(
+         hometown = paste0(city,", ",state)) |> 
+  select(-city, -state, -gender)
+
+
+photo_df = data.frame(
+  full_name = c("Earl Cole", "James Thomas Jr.","John Cochran","Jeremy Collins", "Adam Klein"),
+  photo = c(
+
+    '<img src="images/Cole.jpeg" height="100">',
+    '<img src="images/Thomas.jpeg" height="100">',
+    '<img src="images/Cochran.jpeg" height="100">', 
+    '<img src="images/Collins.jpeg" height="100">', 
+    '<img src="images/Klein.jpeg" height="100">'
+  )
+)
+unanimous_df = 
+  unanimous |> 
+  left_join(photo_df, by = "full_name" )|> 
+  select(full_name,photo, season, age, hometown, everything() ) 
+  
+
+kable(digits = 2, unanimous_df, format = "html", escape = FALSE, 
+      caption = "Unanimously-voted Sole Survivors", 
+      col.names = c("Name", "Photo", "Season", "Age", "Hometown", "Personality", "Occupation","Found Advantage", "Played Advantage", "Prop Challenges Won", "Voting Accuracy"))
+
+```
+
+
