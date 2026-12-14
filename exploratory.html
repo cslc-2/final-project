@@ -535,7 +535,7 @@ ggplot() +
     y = &quot;Age (Years)&quot;
   ) +
   scale_color_paletteer_d(&quot;rcartocolor::Antique&quot;)</code></pre>
-<p><img src="exploratory_files/figure-html/unnamed-chunk-6-1.png" alt="" width="90%" /></p>
+<p><img src="exploratory_files/figure-html/unnamed-chunk-6-1.png" alt="" width="672" /></p>
 <p>Castaway and sole survivor ages are extremely varied. The mean age
 per season falls usually between 25 years of age and 40 years of age.
 Sole sruvivors have been as young as early 20s and as old as late 50s,
@@ -551,27 +551,79 @@ although most sole survivors are younger than 40 years of age.</p>
   geom_col(show.legend = FALSE) +
   geom_text(aes(label = n, hjust = -0.5)) +
   labs(
-    title = &quot;Top Ten Most Common Castaway Occupations&quot;,
+    title = &quot;Top Ten Most Common Occupations Among All Castaways&quot;,
     x = &quot;Number of Castaway Appearances&quot;,
     y = &quot;Occupation&quot;) +
   scale_fill_scico_d(palette = &#39;batlow&#39;) </code></pre>
-<p><img src="exploratory_files/figure-html/unnamed-chunk-7-1.png" alt="" width="90%" /></p>
+<p><img src="exploratory_files/figure-html/unnamed-chunk-7-1.png" alt="" width="672" /></p>
+<pre class="r"><code>final_df |&gt;
+  filter(winner == TRUE) |&gt; 
+  # Getting just the top 5 most common occupations among winners
+  count(occupation, sort = TRUE) |&gt;
+  slice_max(n, n = 5, with_ties = FALSE) |&gt;
+  # Ordering the occupations by commonality
+  mutate(occupation = fct_reorder(occupation, n)) |&gt; 
+  # Making a horizontal bar chart
+  ggplot(aes(x = n, y = occupation, fill = occupation)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = n, hjust = -0.5)) +
+  labs(
+    title = &quot;Top Five Most Common Occupations Among Sole Survivors&quot;,
+    x = &quot;Number of Castaway Appearances&quot;,
+    y = &quot;Occupation&quot;) +
+  scale_fill_scico_d(palette = &#39;batlow&#39;) </code></pre>
+<p><img src="exploratory_files/figure-html/unnamed-chunk-7-2.png" alt="" width="672" /></p>
 <p>Most common castaway occupation is student (n = 21), followed by
-attorney (n = 18) and bartender (n = 17).</p>
-<pre class="r"><code>highlight =
+attorney (n = 18) and bartender (n = 17). Among solve survivors, the
+most common occupation was police officer (n = 3), followed by salon
+owner (n = 2) and office assistant;case manager (n = 2).</p>
+<pre class="r"><code>final_df |&gt;
+  group_by(season) |&gt;
+  # Calculate BIPOC and queer representation in percentage form
+  summarise(
+    n_total = n_distinct(castaway_id),
+    pct_bipoc = (mean(bipoc))*100,
+    pct_lgbtq = (mean(lgbt))*100
+    ) |&gt;
+  pivot_longer(
+    cols = c(pct_bipoc, pct_lgbtq),
+    names_to  = &quot;group&quot;,
+    values_to = &quot;pct&quot;
+  ) |&gt;
+  mutate(
+    group = recode(
+      group,
+      pct_bipoc = &quot;BIPOC Castaways&quot;,
+      pct_lgbtq = &quot;Queer Castaways&quot;
+    )
+  ) |&gt; 
+  ggplot(aes(x = season, y = pct, color = group)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    title    = &quot;BIPOC and LGBTQ+ Castaway Representation By Season&quot;,
+    x        = &quot;Season&quot;,
+    y        = &quot;Percentage of Castaways (%)&quot;
+  ) +
+  scale_color_paletteer_d(&quot;rcartocolor::Antique&quot;)</code></pre>
+<p><img src="exploratory_files/figure-html/unnamed-chunk-8-1.png" alt="" width="672" /></p>
+<p>Over time, there has been increased BIPOC representation in Survivor
+seasons. Queer representation has not increased quite as much.</p>
+<pre class="r"><code># Highlight who has ever won across all their season appearances
+highlight =
   final_df |&gt;
   group_by(castaway_id) |&gt;
   summarise(won = any(place == 1 | result %in% c(&quot;Sole Survivor&quot;, &quot;Winner&quot;))) |&gt; 
   ungroup()
 
 final_df |&gt;
+  # Keep only those who appeared in more than 3 seasons for simplicity
   filter(n_seasons &gt; 3) |&gt;
   distinct(castaway_id, full_name, n_seasons) |&gt;
+  # Add highlight column to final_df for the plot
   left_join(highlight, by = &quot;castaway_id&quot;) |&gt;
-  mutate(
-    won = if_else(is.na(won), FALSE, won),
-    full_name = fct_reorder(full_name, n_seasons)
-  ) |&gt; 
+  # Reorder by number of appeared seasons
+  mutate(full_name = fct_reorder(full_name, n_seasons)) |&gt; 
   ggplot(aes(x = n_seasons, y = full_name, fill = won)) +
   geom_col(width = 0.72) +
   labs(
@@ -580,7 +632,7 @@ final_df |&gt;
     y = &quot;Castaway Name&quot;
   ) +
   scale_fill_paletteer_d(&quot;rcartocolor::Antique&quot;)</code></pre>
-<p><img src="exploratory_files/figure-html/unnamed-chunk-8-1.png" alt="" width="90%" /></p>
+<p><img src="exploratory_files/figure-html/unnamed-chunk-9-1.png" alt="" width="672" /></p>
 <p>We would expect returning castaways to have some advantages and win,
 although not all castaways who have participated in more than three
 seasons have ended up as sole survivor, suggesting that there is more to
