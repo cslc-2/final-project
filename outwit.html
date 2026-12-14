@@ -281,6 +281,12 @@ div.tocify {
   border-radius: 0px;
 }
 
+.tocify-subheader {
+  display: inline;
+}
+.tocify-subheader .tocify-item {
+  font-size: 0.95em;
+}
 
 </style>
 
@@ -359,7 +365,7 @@ class="section level1">
 night</p>
 <div id="ploting" class="section level2">
 <h2>Ploting?</h2>
-<p><img src="outwit_files/figure-html/unnamed-chunk-7-1.png" alt="" width="672" /></p>
+<p><img src="outwit_files/figure-html/unnamed-chunk-8-1.png" alt="" width="672" /></p>
 <p>BRO I DONT EVEN KNOW</p>
 <p>Cleaning the vote history data and making it so each person has a row
 for each vote cast at tribal council</p>
@@ -382,7 +388,7 @@ status, so that it can be stratified.</p>
 </div>
 <div id="graphing-the-outcome" class="section level1">
 <h1>Graphing the outcome</h1>
-<p><img src="outwit_files/figure-html/unnamed-chunk-13-1.png" alt="" width="672" /></p>
+<p><img src="outwit_files/figure-html/unnamed-chunk-14-1.png" alt="" width="672" /></p>
 <p>The two medians are about the same for both groups, around 0.85. The
 Sole Survivor has a tighter spread, with most between about 0.75 to 0.95
 and none below 0.55. However, the other group of castaways ranged for 0
@@ -392,6 +398,46 @@ could have a 0 accuracy, which leads to a lower end of a boxplot.
 However, sole survivors cast many votes, so their accuracy is more
 concise.</p>
 <p>Is this significant</p>
+<table>
+<caption>Logistic Regression Results for Voting Accuracy and Becoming
+the Sole Survivor</caption>
+<colgroup>
+<col width="43%" />
+<col width="11%" />
+<col width="9%" />
+<col width="10%" />
+<col width="16%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Predictor</th>
+<th align="right">Odds Ratio</th>
+<th align="right">Lower CI</th>
+<th align="right">Higher CI</th>
+<th align="right">Test Statistic</th>
+<th align="right">P-Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Voting Accuracy (per 10-point increase)</td>
+<td align="right">1.290</td>
+<td align="right">1.052</td>
+<td align="right">1.614</td>
+<td align="right">2.339</td>
+<td align="right">0.019</td>
+</tr>
+<tr class="even">
+<td align="left">Number of Votes Cast</td>
+<td align="right">1.534</td>
+<td align="right">1.379</td>
+<td align="right">1.730</td>
+<td align="right">7.418</td>
+<td align="right">0.000</td>
+</tr>
+</tbody>
+</table>
 <p>The voting accuracy OR is 1.29 with the 95% confidence interval of
 (1.052, 1.614), which does not include 1 and the p- value is 0.019,
 which is less than 0.05, meaning that this is significant.</p>
@@ -401,7 +447,7 @@ Therefore, we restricted the data to the finalist which compares winner
 to the castaway who also made it to the end. Second, we stratified by
 season to compare castaways to others in the same season.</p>
 <p>#Finalists figure
-<img src="outwit_files/figure-html/unnamed-chunk-15-1.png" alt="" width="672" /></p>
+<img src="outwit_files/figure-html/unnamed-chunk-16-1.png" alt="" width="672" /></p>
 <table>
 <caption>Sensitivity Analyses for Voting Accuracy and Becoming the Sole
 Survivor</caption>
@@ -437,7 +483,13 @@ Survivor</caption>
 </div>
 <div id="stratified-by-season" class="section level1">
 <h1>stratified by season</h1>
-<p><img src="outwit_files/figure-html/unnamed-chunk-17-1.png" alt="" width="672" /></p>
+<p>Voting accuracy can differ from season to season. To compare castaway
+only to the people they played against, we standardized voting accuracy
+within each season. For each castaway, we subtracted the season’s mean
+accuracy and divided by the season’s SD (acc_z). A value of 0 means the
+castaway had an average accuracy for their season, and a value of 1
+means their accuracy was 1 SD above the season average.</p>
+<p><img src="outwit_files/figure-html/unnamed-chunk-18-1.png" alt="" width="672" /></p>
 <table>
 <caption>Voting Accuracy Relative to Others in the Same Season and
 Becoming the Sole Survivor</caption>
@@ -462,10 +514,46 @@ Becoming the Sole Survivor</caption>
 </tr>
 </tbody>
 </table>
-<p>#Before and After the merge</p>
+<p>After accounting for differences between seasons, castaway who voted
+more accurately than others in their season had higher odds of becoming
+the Sole Survivor, but the association was not statistically significant
+(OR = 1.43, 95% CI: 0.89, 2.31, p-value = 0.143). This is consistent
+with the finalists only analysis, which also showed a small positive but
+non-significant association.</p>
+<p>Voting accuracy can differ season to season. To compare each castaway
+to only people they played against, we standardized votin accuracy
+within each season.</p>
+<pre class="r"><code>seasoned_df |&gt;
+  filter(winner == 1) |&gt;
+  summarize(
+    n_winners = n(),
+    n_above_average = sum(acc_z &gt; 0),
+    prop_above_average = mean(acc_z &gt; 0)
+  )</code></pre>
+<pre><code>## # A tibble: 50 × 4
+##    season n_winners n_above_average prop_above_average
+##     &lt;dbl&gt;     &lt;int&gt;           &lt;int&gt;              &lt;dbl&gt;
+##  1      1         1               1                  1
+##  2      2         1               1                  1
+##  3      3         1               1                  1
+##  4      4         1               0                  0
+##  5      5         1               1                  1
+##  6      6         1               1                  1
+##  7      7         1               0                  0
+##  8      8         1               1                  1
+##  9      9         1               1                  1
+## 10     10         1               0                  0
+## # ℹ 40 more rows</code></pre>
+<p><img src="outwit_files/figure-html/unnamed-chunk-21-1.png" alt="" width="672" />
+Castaways who voted more accurately than other in their season had
+higher odds of becoming the sole survivor, but the association was not
+significant.</p>
+</div>
+<div id="before-and-after-the-merge" class="section level1">
+<h1>Before and After the merge</h1>
 <p>To see whether the relationship depends on the phase of the game, we
 calculated voting accuracy separately for pre-merge and post-merge.</p>
-<p><img src="outwit_files/figure-html/unnamed-chunk-21-1.png" alt="" width="672" /></p>
+<p><img src="outwit_files/figure-html/unnamed-chunk-24-1.png" alt="" width="672" /></p>
 <table>
 <caption>Voting Accuracy and Becoming the Sole Survivor, Before and
 After the Merge</caption>
@@ -506,6 +594,100 @@ After the Merge</caption>
 </tr>
 </tbody>
 </table>
+<p>Before the merge, voting accuracy was not associated with becoming
+the sole survivor with an OR of 1.0 and a 95% CI of 0.90, 1.11. P-value
+of 0.90. After the merge the association was stronger with an OR of 1.31
+and a 95% CI of 1.09, 1.58. P-value of 0.004.</p>
+</div>
+<div id="advantages" class="section level1">
+<h1>Advantages</h1>
+<p><img src="images/SecretAdvantage.png" /></p>
+<p>Advantages, such as hidden immunity idols, were not in earlier
+season, so we will only include those that have the advantages.</p>
+<pre><code>## # A tibble: 4 × 3
+##   winner any_advantage     n
+##    &lt;int&gt;         &lt;int&gt; &lt;int&gt;
+## 1      0             0   519
+## 2      0             1   190
+## 3      1             0    16
+## 4      1             1    24</code></pre>
+<table>
+<caption>Advantages and Becoming the Sole Survivor</caption>
+<thead>
+<tr class="header">
+<th align="right">winner</th>
+<th align="right">n</th>
+<th align="right">mean_advantages</th>
+<th align="right">pct_any_advantage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">709</td>
+<td align="right">0.37</td>
+<td align="right">26.8</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="right">40</td>
+<td align="right">0.92</td>
+<td align="right">60.0</td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col width="29%" />
+<col width="22%" />
+<col width="10%" />
+<col width="8%" />
+<col width="9%" />
+<col width="13%" />
+<col width="7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Model</th>
+<th align="left">Comparison</th>
+<th align="right">Odds Ratio</th>
+<th align="right">Lower CI</th>
+<th align="right">Higher CI</th>
+<th align="right">Test Statistic</th>
+<th align="right">P-Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Unadjusted</td>
+<td align="left">Per Additional Advantage</td>
+<td align="right">1.934</td>
+<td align="right">1.433</td>
+<td align="right">2.612</td>
+<td align="right">4.308</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Adjusted for Tribals and Season</td>
+<td align="left">Per Additional Advantage</td>
+<td align="right">1.358</td>
+<td align="right">0.947</td>
+<td align="right">1.947</td>
+<td align="right">1.663</td>
+<td align="right">0.096</td>
+</tr>
+<tr class="odd">
+<td align="left">Any Advantage (Yes/No)</td>
+<td align="left">Any Advantage vs. None</td>
+<td align="right">2.207</td>
+<td align="right">1.100</td>
+<td align="right">4.430</td>
+<td align="right">2.227</td>
+<td align="right">0.026</td>
+</tr>
+</tbody>
+</table>
+<p><img src="outwit_files/figure-html/unnamed-chunk-30-1.png" alt="" width="672" /></p>
 </div>
 
 
@@ -566,7 +748,7 @@ $(document).ready(function ()  {
       ignoreSelector: ".toc-ignore",
       scrollTo: 0
     };
-    options.showAndHide = true;
+    options.showAndHide = false;
     options.smoothScroll = true;
 
     // tocify
