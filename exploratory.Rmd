@@ -25,24 +25,18 @@ knitr::opts_chunk$set(
 theme_set(theme_minimal() + theme(legend.position = "bottom"))
 ```
 
-We loaded in in all potentially useful datasets from the `survivoR` package.
+We loaded in datasets from the `survivoR` package.
 ```{r results = F}
 data("castaways")
 data("castaway_details")
-data("castaway_scores")
 data("challenge_results")
 data("challenge_description")
-data("challenge_summary")
-data("vote_history")
 data("tribe_mapping")
 
 castaways
 castaway_details
-castaway_scores
 challenge_results
 challenge_description
-challenge_summary
-vote_history
 tribe_mapping
 ```
 
@@ -170,18 +164,29 @@ winner_age_df =
 
 ggplot() +
   geom_line(data = mean_age_df, aes(x = season, y = mean_age, color = "mean age")) +
-  geom_point(data = mean_age_df, aes(x = season, y = mean_age, color = "mean age")) +
+  geom_point(data = mean_age_df, aes(x = season, y = mean_age, color = "mean age"), size = 2, alpha = 0.8) +
   geom_point(data = winner_age_df, aes(x = season, y = winner_age, color = "winner age")) +
   labs(
-    title = "Season winner age vs. mean castaway age per season",
+    title = "Season Winner Age vs. Mean Castaway Age Per Season",
     x = "Season",
     y = "Age (Years)"
   ) +
-  scale_color_paletteer_d("nationalparkcolors::CraterLake")
+  scale_color_paletteer_d("rcartocolor::Antique")
 ```
 
 ```{r}
-
+final_df |>
+  count(occupation, sort = TRUE) |>
+  slice_max(n, n = 10, with_ties = FALSE) |>
+  mutate(occupation = fct_reorder(occupation, n)) |> 
+  ggplot(aes(x = n, y = occupation, fill = occupation)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = n, hjust = -0.5)) +
+  labs(
+    title = "Top Ten Most Common Castaway Occupations",
+    x = "Number of Castaway Appearances",
+    y = "Occupation") +
+  scale_fill_paletteer_d("NatParksPalettes::Torres")
 ```
 
 

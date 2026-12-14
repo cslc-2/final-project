@@ -363,24 +363,17 @@ div.tocify {
 
 <div id="data-cleaning" class="section level1">
 <h1>Data cleaning</h1>
-<p>We loaded in in all potentially useful datasets from the
-<code>survivoR</code> package.</p>
+<p>We loaded in datasets from the <code>survivoR</code> package.</p>
 <pre class="r"><code>data(&quot;castaways&quot;)
 data(&quot;castaway_details&quot;)
-data(&quot;castaway_scores&quot;)
 data(&quot;challenge_results&quot;)
 data(&quot;challenge_description&quot;)
-data(&quot;challenge_summary&quot;)
-data(&quot;vote_history&quot;)
 data(&quot;tribe_mapping&quot;)
 
 castaways
 castaway_details
-castaway_scores
 challenge_results
 challenge_description
-challenge_summary
-vote_history
 tribe_mapping</code></pre>
 <p>Then we proceeded with data cleaning and manipulation.</p>
 <pre class="r"><code>castaways |&gt; 
@@ -524,15 +517,28 @@ winner_age_df =
 
 ggplot() +
   geom_line(data = mean_age_df, aes(x = season, y = mean_age, color = &quot;mean age&quot;)) +
-  geom_point(data = mean_age_df, aes(x = season, y = mean_age, color = &quot;mean age&quot;)) +
+  geom_point(data = mean_age_df, aes(x = season, y = mean_age, color = &quot;mean age&quot;), size = 2, alpha = 0.8) +
   geom_point(data = winner_age_df, aes(x = season, y = winner_age, color = &quot;winner age&quot;)) +
   labs(
-    title = &quot;Season winner age vs. mean castaway age per season&quot;,
+    title = &quot;Season Winner Age vs. Mean Castaway Age Per Season&quot;,
     x = &quot;Season&quot;,
     y = &quot;Age (Years)&quot;
   ) +
-  scale_color_scico_d(palette = &quot;roma&quot;)</code></pre>
+  scale_color_paletteer_d(&quot;rcartocolor::Antique&quot;)</code></pre>
 <p><img src="exploratory_files/figure-html/unnamed-chunk-6-1.png" alt="" width="90%" /></p>
+<pre class="r"><code>final_df |&gt;
+  count(occupation, sort = TRUE) |&gt;
+  slice_max(n, n = 10, with_ties = FALSE) |&gt;
+  mutate(occupation = fct_reorder(occupation, n)) |&gt; 
+  ggplot(aes(x = n, y = occupation, fill = occupation)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = n, hjust = -0.5)) +
+  labs(
+    title = &quot;Top Ten Most Common Castaway Occupations&quot;,
+    x = &quot;Number of Castaway Appearances&quot;,
+    y = &quot;Occupation&quot;) +
+  scale_fill_paletteer_d(&quot;NatParksPalettes::Torres&quot;)</code></pre>
+<p><img src="exploratory_files/figure-html/unnamed-chunk-7-1.png" alt="" width="90%" /></p>
 </div>
 
 
