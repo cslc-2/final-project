@@ -11,10 +11,9 @@ output:
 
 ```{r setup, include=FALSE}
 library(tidyverse)
-library(ggridges)
-library(patchwork)
 library(survivoR)
 library(paletteer)
+library(scico)
 
 knitr::opts_chunk$set(
   fig.width = 6,
@@ -25,7 +24,7 @@ knitr::opts_chunk$set(
 theme_set(theme_minimal() + theme(legend.position = "bottom"))
 ```
 
-We loaded in datasets from the `survivoR` package.
+We loaded in datasets from the `survivoR` package, which is a fan-made package that contains data from all the seasons of Survivor.
 ```{r results = F}
 data("castaways")
 data("castaway_details")
@@ -59,7 +58,9 @@ returning_df =
     n_seasons = n(),
     returning = if_else(n_seasons > 1, TRUE, FALSE)
   ) |>
-  ungroup()
+  ungroup() |> 
+  # remove unnecessary columns
+  select(-c(version, version_season, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
 ```
 Some castaways participated in multiple seasons throughout the US version of Survivor. We checked to see that there were several such castaways. Since returning castaways are a common thing in Survivor, we decided to count each occurrence separately. Additionally, the dataset sometimes puts multiple rows for castaways that were voted out multiple times in the same season due to being brought back and then voted back out. We wanted to save one appearance per season, so we removed these duplicate rows. 
 
@@ -74,11 +75,6 @@ merge_df =
   summarise(
     merge_flag = any(tribe_status == "Merged", na.rm = TRUE)
   )
-
-# Limiting the cleaned castaways dataset to just seasons 41-50
-castaways_df =
-  returning_df |> 
-  select(-c(version, version_season, acknowledge, ack_look, ack_speak, ack_gesture, ack_smile, ack_quote, ack_score))
 
 # Adding in demographic details of castaways
 details_df =
@@ -98,7 +94,7 @@ challenge_description =
 
 # Joining the datasets
 final_df =
-  left_join(castaways_df, details_df, by = "castaway_id", relationship = "many-to-one") |> 
+  left_join(returning_df, details_df, by = "castaway_id", relationship = "many-to-one") |> 
   left_join(merge_df, by = c("season", "castaway_id")) |> 
   mutate(
     season = as.numeric(season)
@@ -128,6 +124,9 @@ write.csv(final_df, file = "data/final_df.csv")
 
 ## Summary of Data
 
+Our final base dataset for exploratory analysis has 27 variables. The main variables are `castaway_id` for identifying the castaways, their season (`season`), demographic variables, whether they made it to the merge (`merge_flag`), were a finalist (`finalist`) or were a winner (`winner`), and whether they were a returning player (and if so, what nth time they appeared) at the time of their appearance in the season (`returning`, `appearance`).
+
+
 ```{r results = F}
 missing =
   final_df |>
@@ -148,8 +147,8 @@ Only two variables in our dataset have missing data here: `jury_status` and `per
 
 # Demographics
 
-
 ```{r}
+# Creating variable and dataframe for the mean castaway age per season
 mean_age_df = 
   final_df |>
   group_by(season) |>
@@ -157,11 +156,13 @@ mean_age_df =
     mean_age = mean(age, na.rm = TRUE)) |> 
   ungroup()
 
+# Creating variable and dataframe for the season winner's age
 winner_age_df =
   final_df |>
   filter(winner == TRUE) |>
   select(season, castaway, winner_age = age)
 
+# Plotting the mean castaway age and winner age on one plot
 ggplot() +
   geom_line(data = mean_age_df, aes(x = season, y = mean_age, color = "mean age")) +
   geom_point(data = mean_age_df, aes(x = season, y = mean_age, color = "mean age"), size = 2, alpha = 0.8) +
@@ -174,11 +175,16 @@ ggplot() +
   scale_color_paletteer_d("rcartocolor::Antique")
 ```
 
+Castaway and sole survivor ages are extremely varied. The mean age per season falls usually between 25 years of age and 40 years of age. Sole sruvivors have been as young as early 20s and as old as late 50s, although most sole survivors are younger than 40 years of age. 
+
 ```{r}
 final_df |>
+  # Getting just the top 10 most common occupations
   count(occupation, sort = TRUE) |>
   slice_max(n, n = 10, with_ties = FALSE) |>
+  # Ordering the occupations by commonality
   mutate(occupation = fct_reorder(occupation, n)) |> 
+  # Making a horizontal bar chart
   ggplot(aes(x = n, y = occupation, fill = occupation)) +
   geom_col(show.legend = FALSE) +
   geom_text(aes(label = n, hjust = -0.5)) +
@@ -186,9 +192,37 @@ final_df |>
     title = "Top Ten Most Common Castaway Occupations",
     x = "Number of Castaway Appearances",
     y = "Occupation") +
-  scale_fill_paletteer_d("NatParksPalettes::Torres")
+  scale_fill_scico_d(palette = 'batlow') 
 ```
 
+Most common castaway occupation is student (n = 21), followed by attorney (n = 18) and bartender (n = 17).
+
+```{r}
+highlight =
+  final_df |>
+  group_by(castaway_id) |>
+  summarise(won = any(place == 1 | result %in% c("Sole Survivor", "Winner"))) |> 
+  ungroup()
+
+final_df |>
+  filter(n_seasons > 3) |>
+  distinct(castaway_id, full_name, n_seasons) |>
+  left_join(highlight, by = "castaway_id") |>
+  mutate(
+    won = if_else(is.na(won), FALSE, won),
+    full_name = fct_reorder(full_name, n_seasons)
+  ) |> 
+  ggplot(aes(x = n_seasons, y = full_name, fill = won)) +
+  geom_col(width = 0.72) +
+  labs(
+    title = "Returning Castaways (> 3 Seasons)",
+    x = "Number of Appearances",
+    y = "Castaway Name"
+  ) +
+  scale_fill_paletteer_d("rcartocolor::Antique")
+```
+
+We would expect returning castaways to have some advantages and win, although not all castaways who have participated in more than three seasons have ended up as sole survivor, suggesting that there is more to winning than just returning advantages. The horizontal bar chart here shows all castaways that have partciipated in more than three seasons. Yellow bars are the ones who have won in any of their participating seasons. Purple bars are castaways that have never won, despite appearing several times throughout the entire show.
 
 
 
