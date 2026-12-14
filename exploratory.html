@@ -450,7 +450,7 @@ final_df =
   left_join(castaways_df, details_df, by = &quot;castaway_id&quot;, relationship = &quot;many-to-one&quot;) |&gt; 
   left_join(merge_df, by = c(&quot;season&quot;, &quot;castaway_id&quot;)) |&gt; 
   mutate(
-    season = as.factor(season)
+    season = as.numeric(season)
   )
   
 # Checking that the above data cleaning was done correctly:
@@ -500,24 +500,38 @@ demographics, which are important for our analyses.</li>
 jury due to either being eliminated from the season before the merge or
 being one of the finalists that were assessed by the jury. Thus, they
 were marked as ‘NA’ not out of true missingness but as an indicator for
-the <code>jury_status</code> variable not applying to them. Around
-10.8%, or n = 20, of the castaways also had missing data for
-<code>personality_type</code>. While this can be a significant level of
-missingness, the variable is not essential for our later analyses.
-Otherwise, there is no missing data in our dataset, especially not for
-our key variables, so missingness is not an issue.</p>
+the <code>jury_status</code> variable not applying to them. Around 2.2%,
+or n = 20, of the castaways also had missing data for
+<code>personality_type</code>. This is not a significant level of
+missingness. Otherwise, there is no missing data in our dataset,
+especially not for our key variables, so missingness is not an
+issue.</p>
 </div>
 </div>
 <div id="demographics" class="section level1">
 <h1>Demographics</h1>
-<pre class="r"><code>final_df |&gt; 
-  ggplot(aes(x = season, y = age)) +
-  geom_boxplot() +
+<pre class="r"><code>mean_age_df = 
+  final_df |&gt;
+  group_by(season) |&gt;
+  summarise(
+    mean_age = mean(age, na.rm = TRUE)) |&gt; 
+  ungroup()
+
+winner_age_df =
+  final_df |&gt;
+  filter(winner == TRUE) |&gt;
+  select(season, castaway, winner_age = age)
+
+ggplot() +
+  geom_line(data = mean_age_df, aes(x = season, y = mean_age, color = &quot;mean age&quot;)) +
+  geom_point(data = mean_age_df, aes(x = season, y = mean_age, color = &quot;mean age&quot;)) +
+  geom_point(data = winner_age_df, aes(x = season, y = winner_age, color = &quot;winner age&quot;)) +
   labs(
-    title = &quot;Castaway Age by Season&quot;,
-    x     = &quot;Season&quot;,
-    y     = &quot;Age (Years)&quot;
-  )</code></pre>
+    title = &quot;Season winner age vs. mean castaway age per season&quot;,
+    x = &quot;Season&quot;,
+    y = &quot;Age (Years)&quot;
+  ) +
+  scale_color_scico_d(palette = &quot;roma&quot;)</code></pre>
 <p><img src="exploratory_files/figure-html/unnamed-chunk-6-1.png" alt="" width="90%" /></p>
 </div>
 

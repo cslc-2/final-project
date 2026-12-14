@@ -14,6 +14,7 @@ library(tidyverse)
 library(ggridges)
 library(patchwork)
 library(survivoR)
+library(paletteer)
 
 knitr::opts_chunk$set(
   fig.width = 6,
@@ -22,14 +23,6 @@ knitr::opts_chunk$set(
 )
 
 theme_set(theme_minimal() + theme(legend.position = "bottom"))
-
-options(
-  ggplot2.continuous.colour = "viridis",
-  ggplot2.continuous.fill = "viridis"
-)
-
-scale_colour_discrete = scale_color_viridis_d
-scale_fill_discrete = scale_fill_viridis_d
 ```
 
 We loaded in in all potentially useful datasets from the `survivoR` package.
@@ -114,7 +107,7 @@ final_df =
   left_join(castaways_df, details_df, by = "castaway_id", relationship = "many-to-one") |> 
   left_join(merge_df, by = c("season", "castaway_id")) |> 
   mutate(
-    season = as.factor(season)
+    season = as.numeric(season)
   )
   
 # Checking that the above data cleaning was done correctly:
@@ -157,19 +150,34 @@ missing =
   arrange(desc(n_missing)) |> 
   filter(n_missing > 0)
 ```
-Only two variables in our dataset have missing data here: `jury_status` and `personality_type`. `jury_status` makes sense, as not everyone ends up on the jury due to either being eliminated from the season before the merge or being one of the finalists that were assessed by the jury. Thus, they were marked as 'NA' not out of true missingness but as an indicator for the `jury_status` variable not applying to them. Around 10.8%, or n = 20, of the castaways also had missing data for `personality_type`. While this can be a significant level of missingness, the variable is not essential for our later analyses. Otherwise, there is no missing data in our dataset, especially not for our key variables, so missingness is not an issue. 
+Only two variables in our dataset have missing data here: `jury_status` and `personality_type`. `jury_status` makes sense, as not everyone ends up on the jury due to either being eliminated from the season before the merge or being one of the finalists that were assessed by the jury. Thus, they were marked as 'NA' not out of true missingness but as an indicator for the `jury_status` variable not applying to them. Around 2.2%, or n = 20, of the castaways also had missing data for `personality_type`. This is not a significant level of missingness. Otherwise, there is no missing data in our dataset, especially not for our key variables, so missingness is not an issue. 
 
 # Demographics
 
+
 ```{r}
-final_df |> 
-  ggplot(aes(x = season, y = age)) +
-  geom_boxplot() +
+mean_age_df = 
+  final_df |>
+  group_by(season) |>
+  summarise(
+    mean_age = mean(age, na.rm = TRUE)) |> 
+  ungroup()
+
+winner_age_df =
+  final_df |>
+  filter(winner == TRUE) |>
+  select(season, castaway, winner_age = age)
+
+ggplot() +
+  geom_line(data = mean_age_df, aes(x = season, y = mean_age, color = "mean age")) +
+  geom_point(data = mean_age_df, aes(x = season, y = mean_age, color = "mean age")) +
+  geom_point(data = winner_age_df, aes(x = season, y = winner_age, color = "winner age")) +
   labs(
-    title = "Castaway Age by Season",
-    x     = "Season",
-    y     = "Age (Years)"
-  )
+    title = "Season winner age vs. mean castaway age per season",
+    x = "Season",
+    y = "Age (Years)"
+  ) +
+  scale_color_paletteer_d("nationalparkcolors::CraterLake")
 ```
 
 ```{r}
