@@ -378,11 +378,13 @@ challenge_results
 challenge_description
 tribe_mapping</code></pre>
 <p>Then we proceeded with data cleaning and manipulation.</p>
-<pre class="r"><code>castaways |&gt; 
+<pre class="r"><code># Seeing if there are returning castaways in the dataset
+castaways |&gt; 
 group_by(castaway_id) |&gt;
 filter(n() &gt; 1) |&gt;
 arrange(castaway_id, version_season)
 
+# Cleaning up the castaways dataframe to remove duplicates of single season occurrences and count each season appeared as a separate one. 
 returning_df =
   castaways |&gt;
   filter(version == &quot;US&quot;) |&gt;
@@ -391,8 +393,11 @@ returning_df =
   arrange(castaway_id, season) |&gt;
   group_by(castaway_id) |&gt;
   mutate(
+    # Variable for the nth appearance on the show
     appearance = row_number(),
+    # Variable for number of seasons they appeared in total
     n_seasons = n(),
+    # Variable for if they were a returning player
     returning = if_else(n_seasons &gt; 1, TRUE, FALSE)
   ) |&gt;
   ungroup() |&gt; 
