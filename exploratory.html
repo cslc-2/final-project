@@ -508,19 +508,19 @@ mean_age_df =
     mean_age = mean(age, na.rm = TRUE)) |&gt; 
   ungroup()
 
-# Creating variable and dataframe for the season winner&#39;s age
+# Creating variable and dataframe for the sole survivor&#39;s age
 winner_age_df =
   final_df |&gt;
   filter(winner == TRUE) |&gt;
-  select(season, castaway, winner_age = age)
+  select(season, castaway, survivor_age = age)
 
-# Plotting the mean castaway age and winner age on one plot
+# Plotting the mean castaway age and sole survivor age on one plot
 ggplot() +
   geom_line(data = mean_age_df, aes(x = season, y = mean_age, color = &quot;mean age&quot;)) +
   geom_point(data = mean_age_df, aes(x = season, y = mean_age, color = &quot;mean age&quot;), size = 2, alpha = 0.8) +
-  geom_point(data = winner_age_df, aes(x = season, y = winner_age, color = &quot;winner age&quot;)) +
+  geom_point(data = winner_age_df, aes(x = season, y = survivor_age, color = &quot;sole survivor age&quot;)) +
   labs(
-    title = &quot;Season Winner Age vs. Mean Castaway Age Per Season&quot;,
+    title = &quot;Season Sole Survivor Age vs. Mean Castaway Age Per Season&quot;,
     x = &quot;Season&quot;,
     y = &quot;Age (Years)&quot;
   ) +
