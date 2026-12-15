@@ -162,8 +162,8 @@ final_df |>
  result_cat = recode_values(
       winner,
       TRUE ~ "Sole Survivor",
-      FALSE ~ "Runner Up"
-    )) |>
+      FALSE ~ "Runner Up"), 
+    result_cat = factor(result_cat, levels = c("Sole Survivor", "Runner Up")))|>
   left_join(castaway_scores_df, by= "castaway_id_v") |> 
   left_join(advantage_summary, by= "castaway_id_v") |> 
     mutate( 
@@ -175,10 +175,13 @@ final_df |>
        default = advantage_Played 
       )) |> 
   left_join(challenge_summary, by= "castaway_id_v") |> 
-   left_join(vote_summary, by= "castaway_id_v") 
+   left_join(vote_summary, by= "castaway_id_v") |> 
+   mutate( 
+     advantage_Found = factor(advantage_Found, levels = c("TRUE", "FALSE")), 
+ advantage_Played = factor(advantage_Played, levels = c("TRUE", "FALSE"))
+   ) # for odds ratio
   
 ```
-
 
 
 ### Comparing Distributions between Sole Survivors and Runner-Ups 
@@ -241,7 +244,7 @@ vote_plot + challenges_plot
 t.test(challenge_wins ~  result_cat, data = finalists_df) |> 
   broom::tidy() |> 
    select(-parameter, -method) |> 
-    kable(digits = 4, caption = "Two-Sample T-Test Results for Mean Proportion of Challenges Won", 
+    kable(digits = 4, caption = "Two-Sample T-Test Results for Mean Proportion of Challenges Won - Not Statististically Different", 
       col.names = c("Mean Difference", "Runner Ups' Mean Prop of Challenges Won", "Sole Survivors' Mean Prop of Challenges Won", "Test Statistic", "P-Value", "Lower CI", "Higer CI", "Test Type")
 )
 ```
@@ -255,31 +258,78 @@ For __Challenge Winnings__ on average, Runner Ups and Sole Survivors are also si
 
 
 
-#### Advantages Found and Played
-```{r echo=FALSE}
-
+### Advantages Found and Played
+```{r message=FALSE, echo=FALSE}
+library(janitor)
 # proportion of advantages found 
+finalists_df|> #2x2 table of counts
+  janitor::tabyl(advantage_Found,result_cat) |> 
+  adorn_percentages("col")|> 
+  adorn_pct_formatting(digits = 2) |> 
+     adorn_ns(position = "front")  |> 
+  knitr::kable(digits = 4,
+  col.names = c("Found Advantage", "Sole Survivor (%)","Runner Up (%)"))
+
 advantages_found = 
   finalists_df |> 
-  count(result_cat, advantage_Found) |> 
-    group_by(result_cat)|>
+  count(result_cat,advantage_Found) |> 
+  group_by(result_cat)|>
   mutate(prop = n / sum(n))
 
-advantages_found|> 
- knitr::kable(digits = 4,
-  col.names = c("Finalist Type", "Found Advantage", "Number of Finalists", "Proportion"))
-
 # proportion of advantages played
+finalists_df|>
+  janitor::tabyl(advantage_Played,result_cat) |> 
+  adorn_percentages("col")|> 
+  adorn_pct_formatting(digits = 2) |> 
+     adorn_ns(position = "front")  |> 
+  knitr::kable(digits = 4,
+  col.names = c("Played Advantage" , "Sole Survivor (%)","Runner Up (%)"))
+
+
 advantages_played = 
   finalists_df |> 
   count(result_cat,advantage_Played) |> 
   group_by(result_cat)|>
   mutate(prop = n / sum(n))
 
-advantages_played|> 
-  knitr::kable(digits = 4,
-  col.names = c("Finalist Type", "Played Advantage", "Number of Finalists", "Proportion"))
+```
 
+
+##### Odds Ratio & Statistical Test Results
+*What are the Odds?*
+```{r}
+
+fit_f = glm(result_cat ~ advantage_Found, data = finalists_df, family = binomial)
+
+fit_f |> 
+  broom::tidy(conf.int = TRUE, exponentiate = TRUE) |> 
+  filter(term == "advantage_FoundFALSE")|>
+    select(-std.error, -statistic, -term) |> 
+  knitr::kable(digits = 4,
+  caption = "Odds Ratio for Found Advantage - Not Statististically Significant",
+  col.names = c( "Odds Ratio Estimate" , "P-value", "Lower CI", "Higher CI"))
+
+fit_p = glm(result_cat ~ advantage_Played, data = finalists_df, family = binomial)
+
+fit_p |> 
+  broom::tidy(conf.int = TRUE, exponentiate = TRUE) |> 
+  filter(term == "advantage_PlayedFALSE")|>
+    select(-std.error, -statistic, -term) |> 
+  knitr::kable(digits = 4,
+      caption = "Odds Ratio for Played Advantage - Not Statististically Significant", 
+      col.names = c("Odds Ratio Estimate" , "P-value", "Lower CI", "Higher CI"))
+
+```
+
+* Those who found an Advantage have __1.6__ times the odds of becoming Sole Survivor compared to a Runner up.
+
+* Those who played an Advantage have __1.2__ times the odds of becoming Sole Survivor compared to a Runner up.
+
+* However this seeming advantage could be due to chance and not a true association with becoming Sole Survivor. 
+
+
+#### Compare Proportions
+```{r}
 # advantages found bar graph 
 advantages_fplot= 
 advantages_found |>
@@ -301,12 +351,13 @@ ggplot( aes(x =result_cat, y= prop )) +
        fill = "Played Advantage") 
 
 advantages_fplot+advantages_pplot
+
 ```
 
-##### Statistical Test Results
+##### More Statistical Test Results
 *Are the differences statistically different?*
 ```{r}
-#two-proportion z-test for Found Advantage
+#two-proportion z-test for Found Advantage 
 advantages_foundt = 
 advantages_found|> 
   group_by(result_cat)|> 
@@ -323,7 +374,7 @@ advantages_found|>
 ) |>
    broom::tidy() |> 
   select(-parameter, -method) |> 
-    kable(digits = 4, caption = "Two-Sample T-Test Results for Found Advantage", 
+    kable(digits = 4, caption = "Two-Sample T-Test Results for Found Advantage - Not Significant", 
       col.names = c("Prop of Runner Ups who found Advantages", "Prop of Sole Survivors who found Advantages", "Test Statistic", "P-Value", "Lower CI", "Higer CI", "Test Type")
 )
   
@@ -362,7 +413,7 @@ The secret to making it as Sole Survivor still remains a mystery. Even though vo
 
 
 
-```{r echo=FALSE}
+```{r  message = FALSE,echo=FALSE}
 library(knitr)
 library(kableExtra)
 unanimous = 
@@ -380,11 +431,11 @@ photo_df = data.frame(
   full_name = c("Earl Cole", "James Thomas Jr.","John Cochran","Jeremy Collins", "Adam Klein"),
   photo = c(
 
-    '<img src="images/Cole.jpeg" width="100">',
-    '<img src="images/Thomas.jpeg" width="100">',
-    '<img src="images/Cochran.jpeg" width="100">', 
-    '<img src="images/Collins.jpeg" width="100">', 
-    '<img src="images/Klein.jpeg" width="100">'
+    '<img src="images/Cole.jpeg" width="160">',
+    '<img src="images/Thomas.jpeg" width="160">',
+    '<img src="images/Cochran.jpeg" width="160">', 
+    '<img src="images/Collins.jpeg" width="160">', 
+    '<img src="images/Klein.jpeg" width="160">'
   )
 )
 unanimous_df = 
@@ -394,7 +445,7 @@ unanimous_df =
   
 
 kable(digits = 2, unanimous_df, format = "html", escape = FALSE, 
-      caption = "Unanimously-voted Sole Survivors", 
+      caption = "Unanimously-Voted Sole Survivors", 
       col.names = c("Name", "Photo", "Season", "Age", "Hometown", "Personality", "Occupation","Found Advantage", "Played Advantage", "Proportion of Challenges Won", "Voting Accuracy"))|> 
   kable_styling(full_width = FALSE)|>
   column_spec(2, width = "160px") 
