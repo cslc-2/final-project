@@ -145,7 +145,7 @@ mutate(event = recode_values(event,
 data(castaway_scores)
 castaway_scores_df = 
   castaway_scores |> 
-  select(version:score_survivability)|>
+  select(version:score_read)|>
   filter(version == "US") |>
   mutate(
     castaway_id_v = paste(castaway_id,season, sep = "_"))# creating new castaway variable to account for returning castaways, counted as a new castaway
