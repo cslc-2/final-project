@@ -3,11 +3,8 @@ title: "Outwit"
 output: 
   html_document:
           toc: true
-          toc_float: 
-            collapsed: false
-            smooth_scroll: true
-            number_sections: true
-            code_folding: hide
+          toc_float: true
+          code_folding: hide
 ---
 
 This will be the one for outwit
@@ -19,99 +16,12 @@ library(tidyverse)
 library(survivoR)
 library(broom)
 library(ggplot2)
+library(paletteer)
+library(scico)
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
 ```
 
-
-```{r, include=FALSE}
-
-pal = c(
-  "Other Castaways" = "#A39F8F",
-  "Other Finalists" = "#A39f8F",
-  "Sole Survivor" = "#E8742A",
-  "Pre-merge" = "#2F6F4E",
-  "Post-merge" = "#1D6A86"
-)
-```
-
-
-#Cleaning vote history 
-```{r, include=FALSE}
-last_round = vote_history |>
-  filter(version == "US", season >= 41, season <= 50) |>
-  filter(!is.na(castaway_id), !is.na(vote_id), !is.na(voted_out_id)) |>
-  group_by(season, episode, day, tribe) |>
-  filter(vote_order == max(vote_order)) |>
-  ungroup()
-```
-
-#Who did people target the most
-```{r, include=FALSE}
-vote_counts = last_round |>
-  filter(!nullified) |>
-  count(season, episode, day, tribe, vote_id, name = "n_against") |>
-  group_by(season, episode, day, tribe) |>
-  mutate(is_top = n_against == max(n_against), n_top = sum(is_top)) |>
-  ungroup()
-
-majority_votes = vote_counts |>
-  filter(is_top, n_top ==1) |>
-  select(season, episode, day, tribe, majority_id = vote_id)
-```
-
-# Voting with majority and surviving that night
-```{r, include=FALSE}
-voting = last_round |>
-  inner_join(majority_votes,
-              by = c("season", "episode", "day", "tribe")) |>
-  mutate(
-      voted_with_majority = as.integer(vote_id == majority_id),
-      surviving_night = as.integer(castaway_id != voted_out_id)
-        )
-```
-
-#Does voting with majority predict if contestant survive the vote night
-
-```{r, include=FALSE}
-surviving = voting |>
-  arrange(season, castaway_id, day) |>
-  group_by(season, castaway_id) |>
-  mutate(survived_next = lead(surviving_night)) |>
-  ungroup() |>
-  filter(surviving_night == 1, !is.na(survived_next))
-```
-
-```{r, include=FALSE}
-alive = surviving |>
-  group_by(voted_with_majority) |>
-  summarise(n = n(), 
-            pct_survived_next = mean(survived_next), 
-            .groups = "drop")
-
-live = glm(survived_next ~ voted_with_majority + tribe_status,
-           data = surviving, family = binomial)
-```
-
-## Ploting?
-```{r, echo = FALSE}
-surviving |>
-  group_by(voted_with_majority) |>
-  summarize(pct = mean(survived_next)) |>
-  mutate(group = factor(voted_with_majority,
-                        levels = c(0, 1),
-                        labels = c("Minority", "Majority"))) |>
-  ggplot(aes(x = group, y = pct, fill = group)) +
-  geom_col(width = 0.6) +
-  scale_fill_manual(values = c("Minority" = "#00BA38",
-                               "Majority" = "#619CFF")) +
-  labs(
-    title = "Surviving the next tribal council, by tonight's vote",
-    x = "Voted tonight",
-    y = "Proportion surviving next tribal"
-  )
-```
-
-
-BRO I DONT EVEN KNOW
 
 ```{r, include=FALSE}
 data("vote_history")
@@ -190,13 +100,13 @@ voting_wr |>
   ) |>
   ggplot(aes(x = group, y = accuracy, fill = group)) +
   geom_boxplot(width = 0.5, alpha = 0.6) +
-  scale_fill_manual(values = c("Exiled" = "#E07A5F", "Sole Survivor" = "#3D8361")) +
   scale_y_continuous(labels = scales::percent) +
   labs(
     title = "Voting Accuracy by Outcome",
     x = "Types of Castaway",
     y = "Proportion of Votes Cast for the Person Voted Out"
-  )
+  ) +
+scale_color_paletteer_d("rcartocolor::Antique")
 ```
 
 The two medians are about the same for both groups, around 0.85. The Sole Survivor has a tighter spread, with most between about 0.75 to 0.95 and none below 0.55. However, the other group of castaways ranged for 0 to 1. The widespread and the point at 0 in the exiled group have a small about or sample and the castaways who only had one chance to cast a vote could have a 0 accuracy, which leads to a lower end of a boxplot. However, sole survivors cast many votes, so their accuracy is more concise.
@@ -539,7 +449,8 @@ advantages |>
     title = "Percent Who Became the Sole Survivor, by Number of Advantages",
     x     = "Number of Advantages Found or Received",
     y     = "Percent Who Won"
-  ) 
+  ) +
+scale_color_paletteer_d("rcartocolor::batlow")
 ```
 
 
