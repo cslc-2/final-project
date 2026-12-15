@@ -23,14 +23,10 @@ We loaded in datasets from the `survivoR` package, which is a fan-made package t
 ```{r results = F}
 data("castaways")
 data("castaway_details")
-data("challenge_results")
-data("challenge_description")
 data("tribe_mapping")
 
 castaways
 castaway_details
-challenge_results
-challenge_description
 tribe_mapping
 ```
 
