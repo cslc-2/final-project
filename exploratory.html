@@ -368,21 +368,19 @@ is a fan-made package that contains data from all the seasons of
 Survivor.</p>
 <pre class="r"><code>data(&quot;castaways&quot;)
 data(&quot;castaway_details&quot;)
-data(&quot;challenge_results&quot;)
-data(&quot;challenge_description&quot;)
 data(&quot;tribe_mapping&quot;)
 
 castaways
 castaway_details
-challenge_results
-challenge_description
 tribe_mapping</code></pre>
 <p>Then we proceeded with data cleaning and manipulation.</p>
-<pre class="r"><code>castaways |&gt; 
+<pre class="r"><code># Seeing if there are returning castaways in the dataset
+castaways |&gt; 
 group_by(castaway_id) |&gt;
 filter(n() &gt; 1) |&gt;
 arrange(castaway_id, version_season)
 
+# Cleaning up the castaways dataframe to remove duplicates of single season occurrences and count each season appeared as a separate one. 
 returning_df =
   castaways |&gt;
   filter(version == &quot;US&quot;) |&gt;
@@ -391,8 +389,11 @@ returning_df =
   arrange(castaway_id, season) |&gt;
   group_by(castaway_id) |&gt;
   mutate(
+    # Variable for the nth appearance on the show
     appearance = row_number(),
+    # Variable for number of seasons they appeared in total
     n_seasons = n(),
+    # Variable for if they were a returning player
     returning = if_else(n_seasons &gt; 1, TRUE, FALSE)
   ) |&gt;
   ungroup() |&gt; 
@@ -425,17 +426,6 @@ merge_df =
 details_df =
   castaway_details |&gt; 
   select(castaway_id, gender, bipoc, lgbt, personality_type, occupation, collar)
-
-# Looking at physical challenge results
-phys_challenge =
-  challenge_results |&gt; 
-  filter(version == &quot;US&quot;)
-
-# Checking which challenges are physical
-challenge_description =
-  challenge_description |&gt; 
-  filter(version == &quot;US&quot;) |&gt; 
-  select(season, challenge_id, balance, endurance, race, strength, water)
 
 # Joining the datasets
 final_df =
@@ -518,19 +508,19 @@ mean_age_df =
     mean_age = mean(age, na.rm = TRUE)) |&gt; 
   ungroup()
 
-# Creating variable and dataframe for the season winner&#39;s age
+# Creating variable and dataframe for the sole survivor&#39;s age
 winner_age_df =
   final_df |&gt;
   filter(winner == TRUE) |&gt;
-  select(season, castaway, winner_age = age)
+  select(season, castaway, survivor_age = age)
 
-# Plotting the mean castaway age and winner age on one plot
+# Plotting the mean castaway age and sole survivor age on one plot
 ggplot() +
   geom_line(data = mean_age_df, aes(x = season, y = mean_age, color = &quot;mean age&quot;)) +
   geom_point(data = mean_age_df, aes(x = season, y = mean_age, color = &quot;mean age&quot;), size = 2, alpha = 0.8) +
-  geom_point(data = winner_age_df, aes(x = season, y = winner_age, color = &quot;winner age&quot;)) +
+  geom_point(data = winner_age_df, aes(x = season, y = survivor_age, color = &quot;sole survivor age&quot;)) +
   labs(
-    title = &quot;Season Winner Age vs. Mean Castaway Age Per Season&quot;,
+    title = &quot;Season Sole Survivor Age vs. Mean Castaway Age Per Season&quot;,
     x = &quot;Season&quot;,
     y = &quot;Age (Years)&quot;
   ) +

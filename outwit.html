@@ -16,7 +16,7 @@
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link href="site_libs/bootstrap-3.3.5/css/cerulean.min.css" rel="stylesheet" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
 <script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
 <script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
 <script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
@@ -33,6 +33,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 
@@ -219,6 +220,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -281,12 +285,6 @@ div.tocify {
   border-radius: 0px;
 }
 
-.tocify-subheader {
-  display: inline;
-}
-.tocify-subheader .tocify-item {
-  font-size: 0.95em;
-}
 
 </style>
 
@@ -330,7 +328,7 @@ div.tocify {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="exploratory.html">Exploratory Data Analysis</a>
+  <a href="exploratory.html">Who Are The Castaways?</a>
 </li>
 <li>
   <a href="outwit.html">Outwit</a>
@@ -348,6 +346,14 @@ div.tocify {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">Outwit</h1>
@@ -355,20 +361,9 @@ div.tocify {
 </div>
 
 
-<p>This will be the one for outwit</p>
-<p>#Cleaning vote history</p>
-<p>#Who did people target the most</p>
-<div id="voting-with-majority-and-surviving-that-night"
-class="section level1">
-<h1>Voting with majority and surviving that night</h1>
-<p>#Does voting with majority predict if contestant survive the vote
-night</p>
-<div id="ploting" class="section level2">
-<h2>Ploting?</h2>
-<p><img src="outwit_files/figure-html/unnamed-chunk-8-1.png" alt="" width="672" /></p>
-<p>BRO I DONT EVEN KNOW</p>
-<p>Cleaning the vote history data and making it so each person has a row
-for each vote cast at tribal council</p>
+<p>Outwit is the social and strategic game: forming alliances, reading
+who is voting for whom, persuading people, deceiving them when needed,
+and finding and using hidden advantages.</p>
 <p>We defined a vote as accurate if the castaway voteed for the person
 who was voted out that night. We only counted votes from nights that the
 castaway survived. A castaway who was voted out could not vote for
@@ -378,17 +373,18 @@ accuracy is the proprotion of their counted votes that were
 accurate.</p>
 <p>We also labeled each votes as pre-merge or post merge using tribe
 status, so that it can be stratified.</p>
+<div id="voting" class="section level1">
+<h1>Voting</h1>
+<p><img src="images/Tribe.png" /></p>
+<div id="voting-accuracy-by-outcome" class="section level2">
+<h2>Voting accuracy by outcome</h2>
 <pre><code>## `summarise()` has regrouped the output.
 ## ℹ Summaries were computed grouped by season and castaway_id.
 ## ℹ Output is grouped by season.
 ## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
 ## ℹ Use `summarise(.by = c(season, castaway_id))` for per-operation grouping
 ##   (`?dplyr::dplyr_by`) instead.</code></pre>
-</div>
-</div>
-<div id="graphing-the-outcome" class="section level1">
-<h1>Graphing the outcome</h1>
-<p><img src="outwit_files/figure-html/unnamed-chunk-14-1.png" alt="" width="672" /></p>
+<p><img src="outwit_files/figure-html/unnamed-chunk-7-1.png" alt="" width="672" /></p>
 <p>The two medians are about the same for both groups, around 0.85. The
 Sole Survivor has a tighter spread, with most between about 0.75 to 0.95
 and none below 0.55. However, the other group of castaways ranged for 0
@@ -397,7 +393,7 @@ about or sample and the castaways who only had one chance to cast a vote
 could have a 0 accuracy, which leads to a lower end of a boxplot.
 However, sole survivors cast many votes, so their accuracy is more
 concise.</p>
-<p>Is this significant</p>
+<p>Is this significant ?</p>
 <table>
 <caption>Logistic Regression Results for Voting Accuracy and Becoming
 the Sole Survivor</caption>
@@ -441,13 +437,15 @@ the Sole Survivor</caption>
 <p>The voting accuracy OR is 1.29 with the 95% confidence interval of
 (1.052, 1.614), which does not include 1 and the p- value is 0.019,
 which is less than 0.05, meaning that this is significant.</p>
+</div>
+<div id="voting-accuracy-among-finalists" class="section level2">
+<h2>Voting accuracy among finalists</h2>
 <p>As the document mentioned earlier, only one castaway could be the
 sole survivor, but there are a lot of castaways in the exiled.
 Therefore, we restricted the data to the finalist which compares winner
 to the castaway who also made it to the end. Second, we stratified by
 season to compare castaways to others in the same season.</p>
-<p>#Finalists figure
-<img src="outwit_files/figure-html/unnamed-chunk-16-1.png" alt="" width="672" /></p>
+<p><img src="outwit_files/figure-html/unnamed-chunk-9-1.png" alt="" width="672" /></p>
 <table>
 <caption>Sensitivity Analyses for Voting Accuracy and Becoming the Sole
 Survivor</caption>
@@ -480,16 +478,20 @@ Survivor</caption>
 </tr>
 </tbody>
 </table>
+<p>Among finalists, higher voting accuracy was associated with slightly
+higher odds of becoming the Sole Survivor, but the association was small
+and not statistically significant. ( OR = 1.10, 95% CI: 0.85, 1.43,
+p-value = 0.464)</p>
 </div>
-<div id="stratified-by-season" class="section level1">
-<h1>stratified by season</h1>
+<div id="voting-accuracy-stratified-by-season" class="section level2">
+<h2>Voting accuracy stratified by season</h2>
 <p>Voting accuracy can differ from season to season. To compare castaway
 only to the people they played against, we standardized voting accuracy
 within each season. For each castaway, we subtracted the season’s mean
 accuracy and divided by the season’s SD (acc_z). A value of 0 means the
 castaway had an average accuracy for their season, and a value of 1
 means their accuracy was 1 SD above the season average.</p>
-<p><img src="outwit_files/figure-html/unnamed-chunk-18-1.png" alt="" width="672" /></p>
+<p><img src="outwit_files/figure-html/unnamed-chunk-11-1.png" alt="" width="672" /></p>
 <table>
 <caption>Voting Accuracy Relative to Others in the Same Season and
 Becoming the Sole Survivor</caption>
@@ -544,66 +546,19 @@ within each season.</p>
 ##  9      9         1               1                  1
 ## 10     10         1               0                  0
 ## # ℹ 40 more rows</code></pre>
-<p><img src="outwit_files/figure-html/unnamed-chunk-21-1.png" alt="" width="672" />
+<p><img src="outwit_files/figure-html/unnamed-chunk-14-1.png" alt="" width="672" />
 Castaways who voted more accurately than other in their season had
 higher odds of becoming the sole survivor, but the association was not
 significant.</p>
 </div>
-<div id="before-and-after-the-merge" class="section level1">
-<h1>Before and After the merge</h1>
-<p>To see whether the relationship depends on the phase of the game, we
-calculated voting accuracy separately for pre-merge and post-merge.</p>
-<p><img src="outwit_files/figure-html/unnamed-chunk-24-1.png" alt="" width="672" /></p>
-<table>
-<caption>Voting Accuracy and Becoming the Sole Survivor, Before and
-After the Merge</caption>
-<colgroup>
-<col width="14%" />
-<col width="37%" />
-<col width="10%" />
-<col width="10%" />
-<col width="15%" />
-<col width="10%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">Phase of Game</th>
-<th align="right">Odds Ratio (per 10-point increase)</th>
-<th align="right">Lower CI</th>
-<th align="right">Higher CI</th>
-<th align="right">Test Statistic</th>
-<th align="right">P-Value</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">Pre-merge</td>
-<td align="right">1.006518</td>
-<td align="right">0.9092007</td>
-<td align="right">1.114253</td>
-<td align="right">0.125233</td>
-<td align="right">0.9003391</td>
-</tr>
-<tr class="even">
-<td align="left">Post-merge</td>
-<td align="right">1.310397</td>
-<td align="right">1.0893902</td>
-<td align="right">1.576239</td>
-<td align="right">2.868504</td>
-<td align="right">0.0041242</td>
-</tr>
-</tbody>
-</table>
-<p>Before the merge, voting accuracy was not associated with becoming
-the sole survivor with an OR of 1.0 and a 95% CI of 0.90, 1.11. P-value
-of 0.90. After the merge the association was stronger with an OR of 1.31
-and a 95% CI of 1.09, 1.58. P-value of 0.004.</p>
 </div>
 <div id="advantages" class="section level1">
 <h1>Advantages</h1>
 <p><img src="images/SecretAdvantage.png" /></p>
 <p>Advantages, such as hidden immunity idols, were not in earlier
 season, so we will only include those that have the advantages.</p>
+<div id="does-advantages-matter" class="section level2">
+<h2>Does advantages matter?</h2>
 <pre><code>## # A tibble: 4 × 3
 ##   winner any_advantage     n
 ##    &lt;int&gt;         &lt;int&gt; &lt;int&gt;
@@ -687,7 +642,224 @@ season, so we will only include those that have the advantages.</p>
 </tr>
 </tbody>
 </table>
-<p><img src="outwit_files/figure-html/unnamed-chunk-30-1.png" alt="" width="672" /></p>
+<p><img src="outwit_files/figure-html/unnamed-chunk-19-1.png" alt="" width="672" /></p>
+</div>
+<div id="advantages-among-finalists" class="section level2">
+<h2>Advantages among finalists</h2>
+<p>Castaways who last longer have more oppurtunities to find advantages
+and every finalists has survived to the end.</p>
+<pre><code>## # A tibble: 4 × 3
+##   winner any_advantage     n
+##    &lt;int&gt;         &lt;int&gt; &lt;int&gt;
+## 1      0             0    40
+## 2      0             1    35
+## 3      1             0    16
+## 4      1             1    24</code></pre>
+<p><img src="outwit_files/figure-html/unnamed-chunk-21-1.png" alt="" width="672" /></p>
+<table style="width:100%;">
+<caption>Advantages and Becoming the Sole Survivor Among
+Finalists</caption>
+<colgroup>
+<col width="22%" />
+<col width="24%" />
+<col width="10%" />
+<col width="8%" />
+<col width="9%" />
+<col width="14%" />
+<col width="7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Model</th>
+<th align="left">Comparison</th>
+<th align="right">Odds Ratio</th>
+<th align="right">Lower CI</th>
+<th align="right">Higher CI</th>
+<th align="right">Test Statistic</th>
+<th align="right">P-Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Number of Advantages</td>
+<td align="left">Per Additional Advantage</td>
+<td align="right">1.205</td>
+<td align="right">0.816</td>
+<td align="right">1.780</td>
+<td align="right">0.936</td>
+<td align="right">0.349</td>
+</tr>
+<tr class="even">
+<td align="left">Any Advantage (Yes/No)</td>
+<td align="left">Any Advantage vs. None</td>
+<td align="right">1.714</td>
+<td align="right">0.787</td>
+<td align="right">3.734</td>
+<td align="right">1.357</td>
+<td align="right">0.175</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="before-and-after-the-merge" class="section level1">
+<h1>Before and After the merge</h1>
+<p><img src="images/merge.jpeg" /></p>
+<p>To see whether the relationship depends on the phase of the game, we
+calculated separately for pre-merge and post-merge.</p>
+<div id="voting-1" class="section level2">
+<h2>Voting</h2>
+<p><img src="outwit_files/figure-html/unnamed-chunk-26-1.png" alt="" width="672" /></p>
+<table>
+<caption>Voting Accuracy and Becoming the Sole Survivor, Before and
+After the Merge</caption>
+<colgroup>
+<col width="14%" />
+<col width="37%" />
+<col width="10%" />
+<col width="10%" />
+<col width="15%" />
+<col width="10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Phase of Game</th>
+<th align="right">Odds Ratio (per 10-point increase)</th>
+<th align="right">Lower CI</th>
+<th align="right">Higher CI</th>
+<th align="right">Test Statistic</th>
+<th align="right">P-Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Pre-merge</td>
+<td align="right">1.006518</td>
+<td align="right">0.9092007</td>
+<td align="right">1.114253</td>
+<td align="right">0.125233</td>
+<td align="right">0.9003391</td>
+</tr>
+<tr class="even">
+<td align="left">Post-merge</td>
+<td align="right">1.310397</td>
+<td align="right">1.0893902</td>
+<td align="right">1.576239</td>
+<td align="right">2.868504</td>
+<td align="right">0.0041242</td>
+</tr>
+</tbody>
+</table>
+<p>Before the merge, voting accuracy was not associated with becoming
+the sole survivor with an OR of 1.0 and a 95% CI of 0.90, 1.11. P-value
+of 0.90. After the merge the association was stronger with an OR of 1.31
+and a 95% CI of 1.09, 1.58. P-value of 0.004.</p>
+</div>
+<div id="advantages-1" class="section level2">
+<h2>Advantages</h2>
+<p>We also looked at whether the timing of advantages matters. Using
+(tribe_mapping), we found the day of the first merged tribal for each
+season, and labeled each advantage that a castaway found or received as
+pre-merge (before that day) or post-merge (on or after it). We then
+counted each castaway’s advantages in each phase.</p>
+<pre><code>## `summarise()` has regrouped the output.
+## ℹ Summaries were computed grouped by phase and winner.
+## ℹ Output is grouped by phase.
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+## ℹ Use `summarise(.by = c(phase, winner))` for per-operation grouping
+##   (`?dplyr::dplyr_by`) instead.</code></pre>
+<table>
+<caption>Advantages Found or Received Before and After the Merge, by
+Outcome</caption>
+<colgroup>
+<col width="13%" />
+<col width="25%" />
+<col width="18%" />
+<col width="14%" />
+<col width="28%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Phase of Game</th>
+<th align="right">Winner (1 = Sole Survivor)</th>
+<th align="right">Number of Castaways</th>
+<th align="right">Mean Advantages</th>
+<th align="right">% With At Least One Advantage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Post-merge</td>
+<td align="right">0</td>
+<td align="right">426</td>
+<td align="right">0.19</td>
+<td align="right">15.49</td>
+</tr>
+<tr class="even">
+<td align="left">Post-merge</td>
+<td align="right">1</td>
+<td align="right">40</td>
+<td align="right">0.52</td>
+<td align="right">40.00</td>
+</tr>
+<tr class="odd">
+<td align="left">Pre-merge</td>
+<td align="right">0</td>
+<td align="right">709</td>
+<td align="right">0.25</td>
+<td align="right">20.87</td>
+</tr>
+<tr class="even">
+<td align="left">Pre-merge</td>
+<td align="right">1</td>
+<td align="right">40</td>
+<td align="right">0.40</td>
+<td align="right">32.50</td>
+</tr>
+</tbody>
+</table>
+<p><img src="outwit_files/figure-html/unnamed-chunk-33-1.png" alt="" width="672" /></p>
+<table style="width:100%;">
+<caption>Advantages and Becoming the Sole Survivor, Before and After the
+Merge</caption>
+<colgroup>
+<col width="14%" />
+<col width="40%" />
+<col width="9%" />
+<col width="10%" />
+<col width="15%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Phase of Game</th>
+<th align="right">Odds Ratio (per additional advantage)</th>
+<th align="right">Lower CI</th>
+<th align="right">Higher CI</th>
+<th align="right">Test Statistic</th>
+<th align="right">P-Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Pre-merge</td>
+<td align="right">1.463</td>
+<td align="right">0.924</td>
+<td align="right">2.317</td>
+<td align="right">1.622</td>
+<td align="right">0.105</td>
+</tr>
+<tr class="even">
+<td align="left">Post-merge</td>
+<td align="right">1.582</td>
+<td align="right">0.960</td>
+<td align="right">2.606</td>
+<td align="right">1.801</td>
+<td align="right">0.072</td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 
 
@@ -725,6 +897,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {
@@ -748,7 +925,7 @@ $(document).ready(function ()  {
       ignoreSelector: ".toc-ignore",
       scrollTo: 0
     };
-    options.showAndHide = false;
+    options.showAndHide = true;
     options.smoothScroll = true;
 
     // tocify

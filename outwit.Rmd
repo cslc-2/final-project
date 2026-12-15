@@ -3,115 +3,23 @@ title: "Outwit"
 output: 
   html_document:
           toc: true
-          toc_float: 
-            collapsed: false
-            smooth_scroll: true
-            number_sections: true
-            code_folding: hide
+          toc_float: true
+          code_folding: hide
 ---
 
-This will be the one for outwit
-
-
+Outwit is the social and strategic game: forming alliances, reading who is voting for whom, persuading people, deceiving them when needed, and finding and using hidden advantages.
 
 ```{r, include=FALSE}
 library(tidyverse)
 library(survivoR)
 library(broom)
 library(ggplot2)
+library(paletteer)
+library(scico)
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
 ```
 
-
-```{r, include=FALSE}
-
-pal = c(
-  "Other Castaways" = "#A39F8F",
-  "Other Finalists" = "#A39f8F",
-  "Sole Survivor" = "#E8742A",
-  "Pre-merge" = "#2F6F4E",
-  "Post-merge" = "#1D6A86"
-)
-```
-
-
-#Cleaning vote history 
-```{r, include=FALSE}
-last_round = vote_history |>
-  filter(version == "US", season >= 41, season <= 50) |>
-  filter(!is.na(castaway_id), !is.na(vote_id), !is.na(voted_out_id)) |>
-  group_by(season, episode, day, tribe) |>
-  filter(vote_order == max(vote_order)) |>
-  ungroup()
-```
-
-#Who did people target the most
-```{r, include=FALSE}
-vote_counts = last_round |>
-  filter(!nullified) |>
-  count(season, episode, day, tribe, vote_id, name = "n_against") |>
-  group_by(season, episode, day, tribe) |>
-  mutate(is_top = n_against == max(n_against), n_top = sum(is_top)) |>
-  ungroup()
-
-majority_votes = vote_counts |>
-  filter(is_top, n_top ==1) |>
-  select(season, episode, day, tribe, majority_id = vote_id)
-```
-
-# Voting with majority and surviving that night
-```{r, include=FALSE}
-voting = last_round |>
-  inner_join(majority_votes,
-              by = c("season", "episode", "day", "tribe")) |>
-  mutate(
-      voted_with_majority = as.integer(vote_id == majority_id),
-      surviving_night = as.integer(castaway_id != voted_out_id)
-        )
-```
-
-#Does voting with majority predict if contestant survive the vote night
-
-```{r, include=FALSE}
-surviving = voting |>
-  arrange(season, castaway_id, day) |>
-  group_by(season, castaway_id) |>
-  mutate(survived_next = lead(surviving_night)) |>
-  ungroup() |>
-  filter(surviving_night == 1, !is.na(survived_next))
-```
-
-```{r, include=FALSE}
-alive = surviving |>
-  group_by(voted_with_majority) |>
-  summarise(n = n(), 
-            pct_survived_next = mean(survived_next), 
-            .groups = "drop")
-
-live = glm(survived_next ~ voted_with_majority + tribe_status,
-           data = surviving, family = binomial)
-```
-
-## Ploting?
-```{r, echo = FALSE}
-surviving |>
-  group_by(voted_with_majority) |>
-  summarize(pct = mean(survived_next)) |>
-  mutate(group = factor(voted_with_majority,
-                        levels = c(0, 1),
-                        labels = c("Minority", "Majority"))) |>
-  ggplot(aes(x = group, y = pct, fill = group)) +
-  geom_col(width = 0.6) +
-  scale_fill_manual(values = c("Minority" = "#00BA38",
-                               "Majority" = "#619CFF")) +
-  labs(
-    title = "Surviving the next tribal council, by tonight's vote",
-    x = "Voted tonight",
-    y = "Proportion surviving next tribal"
-  )
-```
-
-
-BRO I DONT EVEN KNOW
 
 ```{r, include=FALSE}
 data("vote_history")
@@ -129,8 +37,6 @@ winners_df =
   select(season, castaway_id, castaway, winner, finalist, returning, appearance)
 ```
 
-
-Cleaning the vote history data and making it so each person has a row for each vote cast at tribal council
 ```{r, include=FALSE}
 votes_df =
   vote_history |>
@@ -151,7 +57,11 @@ We defined a vote as accurate if the castaway voteed for the person who was vote
 
 We also labeled each votes as pre-merge or post merge using tribe status, so that it can be stratified.
 
+# Voting
 
+![](images/tribe.png)
+
+## Voting accuracy by outcome
 ```{r, echo = FALSE}
 accuracy_df = 
   votes_df |>
@@ -182,7 +92,6 @@ voting_wr |>
 ```
 
 
-# Graphing the outcome
 ```{r, echo = FALSE}
 voting_wr |>
   mutate(
@@ -190,18 +99,21 @@ voting_wr |>
   ) |>
   ggplot(aes(x = group, y = accuracy, fill = group)) +
   geom_boxplot(width = 0.5, alpha = 0.6) +
-  scale_fill_manual(values = c("Exiled" = "#E07A5F", "Sole Survivor" = "#3D8361")) +
   scale_y_continuous(labels = scales::percent) +
   labs(
     title = "Voting Accuracy by Outcome",
     x = "Types of Castaway",
     y = "Proportion of Votes Cast for the Person Voted Out"
-  )
+  ) +
+scale_color_paletteer_d("rcartocolor::Antique")
 ```
 
 The two medians are about the same for both groups, around 0.85. The Sole Survivor has a tighter spread, with most between about 0.75 to 0.95 and none below 0.55. However, the other group of castaways ranged for 0 to 1. The widespread and the point at 0 in the exiled group have a small about or sample and the castaways who only had one chance to cast a vote could have a 0 accuracy, which leads to a lower end of a boxplot. However, sole survivors cast many votes, so their accuracy is more concise.
 
-Is this significant
+
+Is this significant ?
+
+
 ```{r, echo = FALSE}
 voting_sf =
 glm(winner ~ acc10 + n_votes, data = voting_wr, family = binomial) |> 
@@ -225,10 +137,10 @@ voting_sf
 The voting accuracy OR is 1.29 with the 95% confidence interval of (1.052, 1.614), which does not include 1 and the p- value is 0.019, which is less than 0.05, meaning that this is significant. 
 
 
+## Voting accuracy among finalists
 
 As the document mentioned earlier, only one castaway could be the sole survivor, but there are a lot of castaways in the exiled. Therefore, we restricted the data to the finalist which compares winner to the castaway who also made it to the end. Second, we stratified by season to compare castaways to others in the same season.
 
-#Finalists figure
 ```{r, echo = FALSE}
 finalists_fig =
   voting_wr |> 
@@ -242,7 +154,8 @@ finalists_fig =
     title = "Voting Accuracy Among Finalists",
     x     = "",
     y     = "Proportion of Votes Cast for the Person Voted Out"
-  ) 
+  ) +
+scale_color_paletteer_d("rcartocolor::Antique")
 
 finalists_fig
 ```
@@ -269,7 +182,10 @@ bind_rows(
   )
 ```
 
-# stratified by season
+Among finalists, higher voting accuracy was associated with slightly higher odds of becoming the Sole Survivor, but the association was small and not statistically significant. ( OR = 1.10, 95% CI: 0.85, 1.43, p-value = 0.464)
+
+
+## Voting accuracy stratified by season
 
 Voting accuracy can differ from season to season. To compare castaway only to the people they played against, we standardized voting accuracy within each season. For each castaway, we subtracted the season's mean accuracy and divided by the season's SD (acc_z). A value of 0 means the castaway had an average accuracy for their season, and a value of 1 means their accuracy was 1 SD above the season average. 
 
@@ -297,8 +213,6 @@ seasoned_fig
 ```
 
 
-
-
 ```{r, echo = FALSE}
 seasoned =
   glm(winner ~ acc_z + n_votes, data = seasoned_df, family = binomial)
@@ -319,7 +233,6 @@ tidy(seasoned) |>
 ```
 
 After accounting for differences between seasons, castaway who voted more accurately than others in their season had higher odds of becoming the Sole Survivor, but the association was not statistically significant (OR = 1.43, 95% CI: 0.89, 2.31, p-value = 0.143). This is consistent with the finalists only analysis, which also showed a small positive but non-significant association.
-
 
 
 Voting accuracy can differ season to season. To compare each castaway to only people they played against, we standardized votin accuracy within each season.
@@ -355,83 +268,15 @@ all_season =
     title = "Voting Accuracy Relative to All 50 Seasons",
     x = "Seasons",
     y = "Accuracy (SD above/ below season average"
-  )
+  ) +
+scale_color_paletteer_d("rcartocolor::Antique")
 
 all_season
 ```
 Castaways who voted more accurately than other in their season had higher odds of becoming the sole survivor, but the association was not significant.
 
 
-# Before and After the merge
 
-To see whether the relationship depends on the phase of the game, we calculated voting accuracy separately for pre-merge and post-merge.
-
-```{r, include=FALSE}
-accuracy_phase = 
-  votes_df |>
-  filter(survived_night) |>
-  group_by(season, castaway_id, phase) |>
-  summarize(
-    accuracy = mean(accurate),
-    n_votes = n()
-  ) |>
-  ungroup() |>
-  inner_join(winners_df, by = c("season", "castaway_id")) |>
-  mutate(
-    winner = as.integer(winner),
-    acc10 = accuracy * 10
-  )
-```
-
-```{r, include = FALSE}
-pre_phase = 
-  glm(winner ~ acc10 + n_votes,
-      data = accuracy_phase |> 
-      filter(phase == "pre-merge"),
-      family = binomial)
-
-post_phase = 
-  glm(winner ~ acc10 + n_votes,
-      data = accuracy_phase |> 
-      filter(phase == "Post-merge"),
-      family = binomial)
-
-phase_result =
-  bind_rows(
-    tidy(pre_phase)  |> mutate(phase = "Pre-merge"),
-    tidy(post_phase) |> mutate(phase = "Post-merge")
-  ) |> 
-  filter(term == "acc10") |> 
-  mutate(
-    odds_ratio = exp(estimate),
-    conf.low   = exp(estimate - 1.96 * std.error),
-    conf.high  = exp(estimate + 1.96 * std.error)
-  ) |> 
-  select(phase, odds_ratio, conf.low, conf.high, statistic, p.value)
-```
-
-
-```{r, echo = FALSE}
-phase_result |>
-  ggplot(aes(x=phase, y = odds_ratio, ymin = conf.low, ymax = conf.high)) +
-  geom_pointrange(size = 0.6) +
-  geom_hline(yintercept = 1, linetype = "dashed") +
-  scale_y_log10() +
-  labs(
-    title = "Voting Accuracy and Winning by phase of the Game",
-    x = "",
-    y = "Odds Ratio per 10-Point Increase in Accuracy"
-  )
-```
-
-
-```{r, echo = FALSE}
-phase_result |>
-  knitr::kable(caption = "Voting Accuracy and Becoming the Sole Survivor, Before and After the Merge",
-    col.names = c("Phase of Game", "Odds Ratio (per 10-point increase)", "Lower CI",
-                  "Higher CI", "Test Statistic", "P-Value"))
-```
-Before the merge, voting accuracy was not associated with becoming the sole survivor with an OR of 1.0 and a 95% CI of 0.90, 1.11. P-value of 0.90. After the merge the association was stronger with an OR of 1.31 and a 95% CI of 1.09, 1.58. P-value of 0.004.
 
 
 # Advantages
@@ -440,6 +285,7 @@ Before the merge, voting accuracy was not associated with becoming the sole surv
 
 Advantages, such as hidden immunity idols, were not in earlier season, so we will only include those that have the advantages.
 
+## Does advantages matter?
 
 ```{r, echo = FALSE}
 advantage_season = 
@@ -539,9 +385,281 @@ advantages |>
     title = "Percent Who Became the Sole Survivor, by Number of Advantages",
     x     = "Number of Advantages Found or Received",
     y     = "Percent Who Won"
-  ) 
+  ) +
+scale_color_paletteer_d("rcartocolor::batlow")
 ```
 
+## Advantages among finalists
+
+Castaways who last longer have more oppurtunities to find advantages and every finalists has survived to the end. 
+
+```{r, echo = FALSE}
+advantages_finalists =
+  advantages |> 
+  filter(finalist)
+
+advantages_finalists |> 
+  count(winner, any_advantage)
+```
+
+```{r, echo = FALSE}
+advantages_finalists |> 
+  mutate(
+    group = factor(winner, levels = c(0, 1),
+                   labels = c("Other Finalists", "Sole Survivor"))
+  ) |> 
+  group_by(group) |> 
+  summarize(
+    mean_advantages = mean(n_advantages),
+    n               = n()
+  ) |> 
+  ggplot(aes(x = group, y = mean_advantages, fill = group)) +
+  geom_col(width = 0.5, alpha = 0.9) +
+  geom_text(aes(label = round(mean_advantages, 2)), vjust = -0.5) +
+  labs(
+    title = "Average Number of Advantages Among Finalists",
+    x     = "",
+    y     = "Mean Number of Advantages Found or Received"
+  )  +
+scale_color_paletteer_d("rcartocolor::Antique")
+
+```
+
+```{r, echo = FALSE}
+finalist_adv     = glm(winner ~ n_advantages,  data = advantages_finalists, family = binomial)
+finalist_adv_any = glm(winner ~ any_advantage, data = advantages_finalists, family = binomial)
+```
+
+```{r, echo = FALSE}
+bind_rows(
+  tidy(finalist_adv)     |> mutate(model = "Number of Advantages"),
+  tidy(finalist_adv_any) |> mutate(model = "Any Advantage (Yes/No)")
+) |> 
+  filter(term %in% c("n_advantages", "any_advantage")) |> 
+  mutate(
+    odds_ratio = exp(estimate),
+    conf.low   = exp(estimate - 1.96 * std.error),
+    conf.high  = exp(estimate + 1.96 * std.error)
+  ) |> 
+  select(model, term, odds_ratio, conf.low, conf.high, statistic, p.value) |> 
+  mutate(
+    term = recode(term,
+                  n_advantages  = "Per Additional Advantage",
+                  any_advantage = "Any Advantage vs. None")
+  ) |> 
+  knitr::kable(
+    digits = 3,
+    caption = "Advantages and Becoming the Sole Survivor Among Finalists",
+    col.names = c("Model", "Comparison", "Odds Ratio", "Lower CI", "Higher CI",
+                  "Test Statistic", "P-Value")
+  )
+```
+
+
+
+
+# Before and After the merge
+
+![](images/merge.jpeg)
+
+
+To see whether the relationship depends on the phase of the game, we calculated separately for pre-merge and post-merge.
+
+
+## Voting
+
+```{r, include=FALSE}
+accuracy_phase = 
+  votes_df |>
+  filter(survived_night) |>
+  group_by(season, castaway_id, phase) |>
+  summarize(
+    accuracy = mean(accurate),
+    n_votes = n()
+  ) |>
+  ungroup() |>
+  inner_join(winners_df, by = c("season", "castaway_id")) |>
+  mutate(
+    winner = as.integer(winner),
+    acc10 = accuracy * 10
+  )
+```
+
+```{r, include = FALSE}
+pre_phase = 
+  glm(winner ~ acc10 + n_votes,
+      data = accuracy_phase |> 
+      filter(phase == "pre-merge"),
+      family = binomial)
+
+post_phase = 
+  glm(winner ~ acc10 + n_votes,
+      data = accuracy_phase |> 
+      filter(phase == "Post-merge"),
+      family = binomial)
+
+phase_result =
+  bind_rows(
+    tidy(pre_phase)  |> mutate(phase = "Pre-merge"),
+    tidy(post_phase) |> mutate(phase = "Post-merge")
+  ) |> 
+  filter(term == "acc10") |> 
+  mutate(
+    odds_ratio = exp(estimate),
+    conf.low   = exp(estimate - 1.96 * std.error),
+    conf.high  = exp(estimate + 1.96 * std.error)
+  ) |> 
+  select(phase, odds_ratio, conf.low, conf.high, statistic, p.value)
+```
+
+
+```{r, echo = FALSE}
+phase_result |>
+  ggplot(aes(x = phase, y = odds_ratio, ymin = conf.low, ymax = conf.high)) +
+  geom_pointrange(size = 0.6) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    title = "Voting Accuracy and Winning by phase of the Game",
+    x = "",
+    y = "Odds Ratio per 10-Point Increase in Accuracy"
+  ) +
+scale_color_paletteer_d("rcartocolor::Antique")
+
+```
+
+
+```{r, echo = FALSE}
+phase_result |>
+  knitr::kable(caption = "Voting Accuracy and Becoming the Sole Survivor, Before and After the Merge",
+    col.names = c("Phase of Game", "Odds Ratio (per 10-point increase)", "Lower CI",
+                  "Higher CI", "Test Statistic", "P-Value"))
+```
+Before the merge, voting accuracy was not associated with becoming the sole survivor with an OR of 1.0 and a 95% CI of 0.90, 1.11. P-value of 0.90. After the merge the association was stronger with an OR of 1.31 and a 95% CI of 1.09, 1.58. P-value of 0.004.
+
+
+## Advantages
+
+We also looked at whether the timing of advantages matters. Using (tribe_mapping), we found the day of the first merged tribal for each season, and labeled each advantage that a castaway found or received as pre-merge (before that day) or post-merge (on or after it). We then counted each castaway's advantages in each phase.
+
+
+```{r, include = FALSE}
+merge_day_df =
+  tribe_mapping |> 
+  filter(version == "US", tribe_status == "Merged") |> 
+  group_by(season) |> 
+  summarize(merge_day = min(day, na.rm = TRUE)) |> 
+  ungroup()
+
+made_merge_df =
+  tribe_mapping |> 
+  filter(version == "US") |> 
+  group_by(season, castaway_id) |> 
+  summarize(made_merge = any(tribe_status == "Merged", na.rm = TRUE)) |> 
+  ungroup()
+```
+
+```{r, include = FALSE}
+advantage_phase_counts =
+  advantage_movement |> 
+  filter(version == "US", season %in% advantage_season) |> 
+  filter(event %in% c("Found", "Received")) |> 
+  left_join(merge_day_df, by = "season") |> 
+  mutate(phase = if_else(day < merge_day, "Pre-merge", "Post-merge")) |> 
+  filter(!is.na(phase)) |> 
+  distinct(season, castaway_id, advantage_id, phase) |> 
+  count(season, castaway_id, phase, name = "n_advantages")
+
+tribals_phase =
+  votes_df |> 
+  filter(survived_night) |> 
+  count(season, castaway_id, phase, name = "n_tribals")
+
+adv_phase_df =
+  winners_df |> 
+  filter(season %in% advantage_season) |> 
+  left_join(made_merge_df, by = c("season", "castaway_id")) |> 
+  expand_grid(phase = c("Pre-merge", "Post-merge")) |> 
+  filter(phase == "Pre-merge" | made_merge) |> 
+  left_join(advantage_phase_counts, by = c("season", "castaway_id", "phase")) |> 
+  left_join(tribals_phase, by = c("season", "castaway_id", "phase")) |> 
+  mutate(
+    n_advantages = replace_na(n_advantages, 0),
+    n_tribals    = replace_na(n_tribals, 0),
+    winner       = as.integer(winner)
+  )
+```
+
+```{r, echo = FALSE}
+adv_phase_df |> 
+  group_by(phase, winner) |> 
+  summarize(
+    n                 = n(),
+    mean_advantages   = mean(n_advantages),
+    pct_any_advantage = 100 * mean(n_advantages > 0)
+  ) |> 
+  ungroup() |> 
+  knitr::kable(
+    digits = 2,
+    caption = "Advantages Found or Received Before and After the Merge, by Outcome",
+    col.names = c("Phase of Game", "Winner (1 = Sole Survivor)", "Number of Castaways",
+                  "Mean Advantages", "% With At Least One Advantage")
+  )
+```
+
+```{r, include = FALSE}
+adv_pre =
+  glm(winner ~ n_advantages + n_tribals,
+      data = adv_phase_df |> filter(phase == "Pre-merge"),
+      family = binomial)
+
+adv_post =
+  glm(winner ~ n_advantages + n_tribals,
+      data = adv_phase_df |> filter(phase == "Post-merge"),
+      family = binomial)
+```
+
+```{r, include = FALSE}
+adv_phase_result =
+  bind_rows(
+    tidy(adv_pre)  |> mutate(phase = "Pre-merge"),
+    tidy(adv_post) |> mutate(phase = "Post-merge")
+  ) |> 
+  filter(term == "n_advantages") |> 
+  mutate(
+    odds_ratio = exp(estimate),
+    conf.low   = exp(estimate - 1.96 * std.error),
+    conf.high  = exp(estimate + 1.96 * std.error)
+  ) |> 
+  select(phase, odds_ratio, conf.low, conf.high, statistic, p.value)
+```
+
+```{r, echo = FALSE}
+adv_phase_result |>
+  ggplot(aes(x = phase, y = odds_ratio, ymin = conf.low, ymax = conf.high, color = phase)) +
+  geom_pointrange(size = 0.6) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    title = "Advantages and Winning by Phase of the Game",
+    x     = "",
+    y     = "Odds Ratio per Additional Advantage (log scale)"
+  ) +
+scale_color_paletteer_d("rcartocolor::Antique")
+
+
+
+```
+
+```{r, echo = FALSE}
+adv_phase_result |>
+  knitr::kable(
+    digits = 3,
+    caption = "Advantages and Becoming the Sole Survivor, Before and After the Merge",
+    col.names = c("Phase of Game", "Odds Ratio (per additional advantage)", "Lower CI",
+                  "Higher CI", "Test Statistic", "P-Value")
+  )
+```
 
 
 
