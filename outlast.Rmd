@@ -49,7 +49,7 @@ final_df = read_csv("data/final_df.csv") |>
 
 
 ```{r Voting_accuracy, include=FALSE}
-data(vote_history) 
+data("vote_history") 
 
 vote_df = 
  vote_history |> 
@@ -80,7 +80,7 @@ vote_df |>
 
 ```{r Challenges, include=FALSE}
 
-data(challenge_results)
+data("challenge_results")
 
 challenge_df= 
 challenge_results |> 
@@ -106,7 +106,7 @@ challenge_df |>
 
 ```{r Advantages,include=FALSE}
   
-data(advantage_movement)
+data("advantage_movement")
 
 advantage_df= 
   advantage_movement |> 
@@ -142,7 +142,7 @@ mutate(event = recode_values(event,
 ```{r include=FALSE}
 
 # creating finalist_df
-data(castaway_scores)
+data("castaway_scores")
 castaway_scores_df =  
   castaway_scores |> 
   select(version:score_read)|>
