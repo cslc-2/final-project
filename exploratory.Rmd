@@ -76,17 +76,6 @@ details_df =
   castaway_details |> 
   select(castaway_id, gender, bipoc, lgbt, personality_type, occupation, collar)
 
-# Looking at physical challenge results
-phys_challenge =
-  challenge_results |> 
-  filter(version == "US")
-
-# Checking which challenges are physical
-challenge_description =
-  challenge_description |> 
-  filter(version == "US") |> 
-  select(season, challenge_id, balance, endurance, race, strength, water)
-
 # Joining the datasets
 final_df =
   left_join(returning_df, details_df, by = "castaway_id", relationship = "many-to-one") |> 
