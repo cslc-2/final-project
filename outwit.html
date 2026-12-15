@@ -29,9 +29,6 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
-<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
-<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
-<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
@@ -222,69 +219,6 @@ $(document).ready(function () {
 
 
 
-<style type="text/css">
-
-#TOC {
-  margin: 25px 0px 20px 0px;
-}
-@media (max-width: 768px) {
-#TOC {
-  position: relative;
-  width: 100%;
-}
-}
-
-@media print {
-.toc-content {
-  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
-  float: right;
-}
-}
-
-.toc-content {
-  padding-left: 30px;
-  padding-right: 40px;
-}
-
-div.main-container {
-  max-width: 1200px;
-}
-
-div.tocify {
-  width: 20%;
-  max-width: 260px;
-  max-height: 85%;
-}
-
-@media (min-width: 768px) and (max-width: 991px) {
-  div.tocify {
-    width: 25%;
-  }
-}
-
-@media (max-width: 767px) {
-  div.tocify {
-    width: 100%;
-    max-width: none;
-  }
-}
-
-.tocify ul, .tocify li {
-  line-height: 20px;
-}
-
-.tocify-subheader .tocify-item {
-  font-size: 0.90em;
-}
-
-.tocify .list-group-item {
-  border-radius: 0px;
-}
-
-
-</style>
-
-
 
 </head>
 
@@ -292,16 +226,6 @@ div.tocify {
 
 
 <div class="container-fluid main-container">
-
-
-<!-- setup 3col/9col grid for toc_float and main content  -->
-<div class="row">
-<div class="col-xs-12 col-sm-4 col-md-3">
-<div id="TOC" class="tocify">
-</div>
-</div>
-
-<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
 
@@ -350,168 +274,9 @@ div.tocify {
 
 
 <p>This will be the one for outwit</p>
-<p>#Cleaning vote history</p>
-<p>#Who did people target the most</p>
-<div id="voting-with-majority-and-surviving-that-night"
-class="section level1">
-<h1>Voting with majority and surviving that night</h1>
-<p>#Does voting with majority predict if contestant survive the vote
-night</p>
-<div id="ploting" class="section level2">
-<h2>Ploting?</h2>
-<p><img src="outwit_files/figure-html/unnamed-chunk-7-1.png" alt="" width="672" /></p>
-<p>BRO I DONT EVEN KNOW</p>
-<p>Cleaning the vote history data and making it so each person has a row
-for each vote cast at tribal council</p>
-<p>We defined a vote as accurate if the castaway voteed for the person
-who was voted out that night. We only counted votes from nights that the
-castaway survived. A castaway who was voted out could not vote for
-themsevles, so their elimination night would be counted as inaccurate,
-therefore, it would lower the accuracy of everyone else. A voting
-accuracy is the proprotion of their counted votes that were
-accurate.</p>
-<p>We also labeled each votes as pre-merge or post merge using tribe
-status, so that it can be stratified.</p>
-<pre><code>## `summarise()` has regrouped the output.
-## ℹ Summaries were computed grouped by season and castaway_id.
-## ℹ Output is grouped by season.
-## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
-## ℹ Use `summarise(.by = c(season, castaway_id))` for per-operation grouping
-##   (`?dplyr::dplyr_by`) instead.</code></pre>
-</div>
-</div>
-<div id="graphing-the-outcome" class="section level1">
-<h1>Graphing the outcome</h1>
-<p><img src="outwit_files/figure-html/unnamed-chunk-13-1.png" alt="" width="672" /></p>
-<p>The two medians are about the same for both groups, around 0.85. The
-Sole Survivor has a tighter spread, with most between about 0.75 to 0.95
-and none below 0.55. However, the other group of castaways ranged for 0
-to 1. The widespread and the point at 0 in the exiled group have a small
-about or sample and the castaways who only had one chance to cast a vote
-could have a 0 accuracy, which leads to a lower end of a boxplot.
-However, sole survivors cast many votes, so their accuracy is more
-concise.</p>
-<p>Is this significant</p>
-<p>The voting accuracy OR is 1.29 with the 95% confidence interval of
-(1.052, 1.614), which does not include 1 and the p- value is 0.019,
-which is less than 0.05, meaning that this is significant.</p>
-<p>As the document mentioned earlier, only one castaway could be the
-sole survivor, but there are a lot of castaways in the exiled.
-Therefore, we restricted the data to the finalist which compares winner
-to the castaway who also made it to the end. Second, we stratified by
-season to compare castaways to others in the same season.</p>
-<p>#Finalists figure
-<img src="outwit_files/figure-html/unnamed-chunk-15-1.png" alt="" width="672" /></p>
-<table>
-<caption>Sensitivity Analyses for Voting Accuracy and Becoming the Sole
-Survivor</caption>
-<colgroup>
-<col width="22%" />
-<col width="16%" />
-<col width="13%" />
-<col width="14%" />
-<col width="22%" />
-<col width="11%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">Model</th>
-<th align="right">Odds Ratio</th>
-<th align="right">Lower CI</th>
-<th align="right">Higher CI</th>
-<th align="right">Test Statistic</th>
-<th align="right">P-Value</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">Finalists Only</td>
-<td align="right">1.102</td>
-<td align="right">0.85</td>
-<td align="right">1.428</td>
-<td align="right">0.732</td>
-<td align="right">0.464</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div id="stratified-by-season" class="section level1">
-<h1>stratified by season</h1>
-<p><img src="outwit_files/figure-html/unnamed-chunk-17-1.png" alt="" width="672" /></p>
-<table>
-<caption>Voting Accuracy Relative to Others in the Same Season and
-Becoming the Sole Survivor</caption>
-<thead>
-<tr class="header">
-<th align="left">Predictor</th>
-<th align="right">Odds Ratio</th>
-<th align="right">Lower CI</th>
-<th align="right">Higher CI</th>
-<th align="right">Test Statistic</th>
-<th align="right">P-Value</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">acc_z</td>
-<td align="right">1.429</td>
-<td align="right">0.886</td>
-<td align="right">2.305</td>
-<td align="right">1.464</td>
-<td align="right">0.143</td>
-</tr>
-</tbody>
-</table>
-<p>#Before and After the merge</p>
-<p>To see whether the relationship depends on the phase of the game, we
-calculated voting accuracy separately for pre-merge and post-merge.</p>
-<p><img src="outwit_files/figure-html/unnamed-chunk-21-1.png" alt="" width="672" /></p>
-<table>
-<caption>Voting Accuracy and Becoming the Sole Survivor, Before and
-After the Merge</caption>
-<colgroup>
-<col width="14%" />
-<col width="37%" />
-<col width="10%" />
-<col width="10%" />
-<col width="15%" />
-<col width="10%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">Phase of Game</th>
-<th align="right">Odds Ratio (per 10-point increase)</th>
-<th align="right">Lower CI</th>
-<th align="right">Higher CI</th>
-<th align="right">Test Statistic</th>
-<th align="right">P-Value</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">Pre-merge</td>
-<td align="right">1.006518</td>
-<td align="right">0.9092007</td>
-<td align="right">1.114253</td>
-<td align="right">0.125233</td>
-<td align="right">0.9003391</td>
-</tr>
-<tr class="even">
-<td align="left">Post-merge</td>
-<td align="right">1.310397</td>
-<td align="right">1.0893902</td>
-<td align="right">1.576239</td>
-<td align="right">2.868504</td>
-<td align="right">0.0041242</td>
-</tr>
-</tbody>
-</table>
-</div>
 
 
 
-</div>
-</div>
 
 </div>
 
@@ -544,35 +309,6 @@ $(document).ready(function () {
 
 <!-- code folding -->
 
-<script>
-$(document).ready(function ()  {
-
-    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
-    $('.unlisted.unnumbered').addClass('toc-ignore')
-
-    // move toc-ignore selectors from section div to header
-    $('div.section.toc-ignore')
-        .removeClass('toc-ignore')
-        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
-
-    // establish options
-    var options = {
-      selectors: "h1,h2,h3",
-      theme: "bootstrap3",
-      context: '.toc-content',
-      hashGenerator: function (text) {
-        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
-      },
-      ignoreSelector: ".toc-ignore",
-      scrollTo: 0
-    };
-    options.showAndHide = true;
-    options.smoothScroll = true;
-
-    // tocify
-    var toc = $("#TOC").tocify(options).data("toc-tocify");
-});
-</script>
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
 <script>

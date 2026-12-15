@@ -270,9 +270,3 @@ final_df |>
 ```
 
 We would expect returning castaways to have some advantages and win, although not all castaways who have participated in more than three seasons have ended up as sole survivor, suggesting that there is more to winning than just returning advantages. The horizontal bar chart here shows all castaways that have participated in more than three seasons. Yellow bars are the ones who have won in any of their participating seasons. Purple bars are castaways that have never won, despite appearing several times throughout the entire show.
-
-
-
-
-
-
