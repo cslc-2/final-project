@@ -117,7 +117,7 @@ write.csv(final_df, file = "data/final_df.csv")
 ```
 
 
-## Summary of Data
+# Summary of Data
 
 Our final base dataset for exploratory analysis has 27 variables. The main variables are `castaway_id` for identifying the castaways, their season (`season`), demographic variables, whether they made it to the merge (`merge_flag`), were a finalist (`finalist`) or were a winner (`winner`), and whether they were a returning player (and if so, what nth time they appeared) at the time of their appearance in the season (`returning`, `appearance`).
 
