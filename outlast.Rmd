@@ -143,7 +143,7 @@ mutate(event = recode_values(event,
 
 # creating finalist_df
 data(castaway_scores)
-castaway_scores_df = 
+castaway_scores_df =  
   castaway_scores |> 
   select(version:score_read)|>
   filter(version == "US") |>
