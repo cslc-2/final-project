@@ -16,7 +16,7 @@
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link href="site_libs/bootstrap-3.3.5/css/cerulean.min.css" rel="stylesheet" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
 <script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
 <script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
 <script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
@@ -254,7 +254,7 @@ $(document).ready(function () {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="exploratory.html">Exploratory Data Analysis</a>
+  <a href="exploratory.html">Who Are The Castaways?</a>
 </li>
 <li>
   <a href="outwit.html">Outwit</a>
@@ -348,6 +348,8 @@ class="section level3">
 </tr>
 </tbody>
 </table>
+<pre><code>## Scale for fill is already present.
+## Adding another scale for fill, which will replace the existing scale.</code></pre>
 <p><img src="outlast_files/figure-html/unnamed-chunk-3-1.png" alt="" width="90%" /></p>
 <div id="statistical-test-results" class="section level5">
 <h5>Statistical Test Results</h5>
@@ -534,21 +536,23 @@ true association with becoming Sole Survivor.</p></li>
 advantages_fplot= 
 advantages_found |&gt;
 ggplot( aes(x =result_cat, y= prop )) +
-  geom_col(aes(fill = advantage_Found), alpha = .5, position = &quot;dodge&quot;)+ 
+  geom_col(aes(fill = advantage_Found), position = &quot;dodge&quot;)+ 
     labs(title= &quot;Found Advantage&quot;, 
        y = &quot;Proportion of Found Advantages&quot;, 
        x = &quot;Finalist&quot;, 
-       fill = &quot;Found Advantage&quot;) 
+       fill = &quot;Found Advantage&quot;)  +
+  scale_fill_paletteer_d(&quot;rcartocolor::Antique&quot;)
 
 # advantages played bar graph 
 advantages_pplot = 
 advantages_played |&gt;
 ggplot( aes(x =result_cat, y= prop )) +
-  geom_col(aes(fill = advantage_Played), alpha = .5, position = &quot;dodge&quot;)+ 
+  geom_col(aes(fill = advantage_Played), position = &quot;dodge&quot;)+ 
     labs(title= &quot;Played Advantage&quot;, 
        y = &quot;Proportion of Played Advantages&quot;, 
        x = &quot;Finalist&quot;, 
-       fill = &quot;Played Advantage&quot;) 
+       fill = &quot;Played Advantage&quot;)  +
+  scale_fill_paletteer_d(&quot;rcartocolor::Antique&quot;)
 
 advantages_fplot+advantages_pplot</code></pre>
 <p><img src="outlast_files/figure-html/unnamed-chunk-7-1.png" alt="" width="90%" /></p>
