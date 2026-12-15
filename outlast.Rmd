@@ -182,7 +182,7 @@ final_df |>
    ) # for odds ratio
   
 ```
-
+git status
 
 ### Comparing Distributions between Sole Survivors and Runner-Ups 
 
