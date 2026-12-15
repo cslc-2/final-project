@@ -1,5 +1,5 @@
 ---
-title: "Exploratory Data Analysis"
+title: "Who Are The Castaways?"
 output: 
   html_document:
           toc: true

@@ -6,7 +6,7 @@ navbar:
     - text: "Home"
       href: index.html
   right:
-    - text: "Exploratory Data Analysis"
+    - text: "Who Are The Castaways?"
       href: exploratory.html
     - text: "Outwit"
       href: outwit.html
