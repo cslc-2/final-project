@@ -35,6 +35,8 @@ For the [Outplay](outplay.html) portion, we are interested in exploring whether 
 
 Lastly, for the [Outlast](outlast.html) portion, we are interested in exploring which strategic and performance characteristics distinguish finalists and winners from other contestants, including voting accuracy, challenge portion, and the finding or playing an Advantage.  
 
+<br><br>
+
 ### Contributors: 
 Christina Chen, Dominique Tzou, Hubert Chang, Liam Albert and Natasha Woon
 
