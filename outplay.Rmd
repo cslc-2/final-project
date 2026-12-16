@@ -1,9 +1,839 @@
 ---
 title: "Outplay"
-output: 
+output:
   html_document:
-          toc: true
-          toc_flaot: true
+    toc: true
+    toc_float: true
+    code_folding: hide
 ---
 
-This will be the one for outplay
+```{r setup, include=FALSE}
+library(tidyverse)
+library(survivoR)
+library(paletteer)
+
+theme_set(
+  theme_minimal() +
+    theme(legend.position = "bottom")
+)
+
+final_df =
+  read_csv("data/final_df.csv") |>
+  select(-...1)
+```
+
+<img src="images/tribal_challenge.jpg"
+     style="display: block; margin: auto; width: 90%;">
+
+<p style="text-align: center; font-size: 12px; color: gray;">
+  Photo source: <a href="https://people.com/survivor-46-recap-who-was-voted-off-eliminated-premiere-8602034">CBS / Survivor</a>
+</p>
+
+Winning challenges is one of the most obvious ways to succeed in Survivor. Challenges allow castaways to win rewards, gain immunity, and protect themselves from elimination. But does being good at challenges actually help someone become the Sole Survivor? Or does it make them a bigger threat to other players?
+
+Using data from the first 50 seasons of Survivor, we explore both the advantages and potential disadvantages of performing well in challenges.
+
+# Does Winning Challenges Help You Win Survivor?
+
+Is challenge performance associated with becoming the Sole Survivor, and does this association differ across challenge formats?
+
+## Data Preparation
+
+For the purposes of this analysis, contestants who sat out of challenges were excluded from the calculation of challenge performance. A challenge was considered won if a contestant won immunity, a reward, or both.
+
+For each contestant, we calculated the total number of challenges participated in, the total number of challenges won, and the proportion of challenges won.
+
+We also calculated challenge performance separately for individual, tribal, team, and mixed-format challenges.
+
+```{r challenge-preparation, results = "hide"}
+# Select challenge data
+challenge_df =
+  challenge_results |>
+  filter(
+    version == "US",
+    season %in% 1:50
+  ) |>
+  select(
+    season, episode, castaway_id, castaway,
+    challenge_id, tribe_status, challenge_type,
+    outcome_type, sit_out, result, won,
+    chosen_for_reward
+  )
+
+# Explore raw challenge data
+challenge_df |> count(result, won)
+
+challenge_df |> count(outcome_type)
+
+challenge_df |> count(challenge_type)
+
+challenge_df |> count(sit_out)
+
+# Clean challenge data
+challenge_clean_df =
+  challenge_df |>
+  filter(sit_out == FALSE) |>
+  mutate(
+    challenge_win = case_when(
+      result == "Lost" ~ 0,
+      result %in% c(
+        "Won",
+        "Won (immunity only)",
+        "Won (reward only)"
+      ) ~ 1,
+      TRUE ~ NA_real_
+    )
+  )
+
+# Check cleaned challenge data
+challenge_clean_df |>
+  summarize(
+    n_observations = n(),
+    missing_challenge_win = sum(is.na(challenge_win)),
+    missing_outcome_type = sum(is.na(outcome_type))
+  )
+
+challenge_clean_df |>
+  filter(is.na(challenge_win)) |>
+  count(result)
+
+challenge_clean_df |>
+  count(season, castaway_id, challenge_id) |>
+  filter(n > 1)
+
+# Calculate overall challenge performance
+challenge_performance_df =
+  challenge_clean_df |>
+  group_by(season, castaway_id) |>
+  summarize(
+    n_challenges = n(),
+    n_wins = sum(challenge_win),
+    win_rate = n_wins / n_challenges,
+    .groups = "drop"
+  )
+
+# Calculate performance by challenge format
+challenge_format_df =
+  challenge_clean_df |>
+  group_by(season, castaway_id, outcome_type) |>
+  summarize(
+    n_challenges = n(),
+    n_wins = sum(challenge_win),
+    win_rate = n_wins / n_challenges,
+    .groups = "drop"
+  )
+
+# Create contestant-level challenge format variables
+challenge_format_wide_df =
+  challenge_format_df |>
+  filter(!is.na(outcome_type)) |>
+  mutate(
+    outcome_type = case_when(
+      outcome_type == "Individual" ~ "individual",
+      outcome_type == "Tribal" ~ "tribal",
+      outcome_type == "Team" ~ "team",
+      outcome_type == "Team / Individual" ~ "mixed",
+      TRUE ~ str_replace_all(
+        str_to_lower(outcome_type),
+        "[^a-z0-9]+", "_"
+      )
+    )
+  ) |>
+  pivot_wider(
+    names_from = outcome_type,
+    values_from = c(n_challenges, n_wins, win_rate),
+    names_glue = "{outcome_type}_{.value}"
+  )
+
+# Merge challenge performance with master dataset
+outplay_df =
+  final_df |>
+  left_join(
+    challenge_performance_df,
+    by = c("season", "castaway_id")
+  ) |>
+  left_join(
+    challenge_format_wide_df,
+    by = c("season", "castaway_id")
+  )
+
+# Create game outcome variable
+outplay_df =
+  outplay_df |>
+  mutate(
+    game_outcome = case_when(
+      winner == TRUE ~ "Sole Survivor",
+      finalist == TRUE ~ "Non-winning finalist",
+      finalist == FALSE ~ "Eliminated"
+    ),
+    game_outcome = factor(
+      game_outcome,
+      levels = c(
+        "Eliminated",
+        "Non-winning finalist",
+        "Sole Survivor"
+      )
+    )
+  )
+
+# Check merged dataset
+outplay_df |>
+  summarize(
+    n_contestants = n(),
+    n_seasons = n_distinct(season),
+    n_winners = sum(winner == TRUE, na.rm = TRUE),
+    missing_winner = sum(is.na(winner)),
+    missing_game_outcome = sum(is.na(game_outcome)),
+    missing_n_challenges = sum(is.na(n_challenges)),
+    missing_win_rate = sum(is.na(win_rate)),
+    missing_individual_win_rate = sum(is.na(individual_win_rate))
+  )
+
+outplay_df |>
+  count(season, castaway_id) |>
+  filter(n > 1)
+
+outplay_df |>
+  count(game_outcome)
+
+nrow(final_df) == nrow(outplay_df)
+```
+
+## Challenge Performance Across Castaways
+
+### Overall Challenge Performance by Game Outcome
+
+```{r}
+outplay_summary =
+  outplay_df |>
+  group_by(game_outcome) |>
+  summarize(
+    n = n(),
+    n_with_win_rate = sum(!is.na(win_rate)),
+    mean_challenges = mean(n_challenges, na.rm = TRUE),
+    mean_wins = mean(n_wins, na.rm = TRUE),
+    mean_win_rate = mean(win_rate, na.rm = TRUE),
+    sd_win_rate = sd(win_rate, na.rm = TRUE),
+    median_win_rate = median(win_rate, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+outplay_summary |>
+  select(-n_with_win_rate) |>
+  mutate(across(c(mean_win_rate, sd_win_rate, median_win_rate),
+                scales::label_percent(accuracy = 0.1))) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c("Game Outcome", "Contestants",
+                  "Avg. Challenges Played", "Avg. Challenges Won",
+                  "Avg. Win Rate", "Win Rate SD", "Median Win Rate")
+  )
+```
+
+### Overall Challenge Win Rates by Game Outcome
+
+```{r}
+outplay_df |>
+  filter(!is.na(win_rate), !is.na(game_outcome)) |>
+  ggplot(
+    aes(
+      x = game_outcome,
+      y = win_rate,
+      fill = game_outcome
+    )
+  ) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.3) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(
+    title = "Challenge Win Rates by Game Outcome",
+    subtitle = "Seasons 1–50",
+    x = "Game Outcome",
+    y = "Challenge Win Rate"
+  ) +
+  scale_fill_paletteer_d("rcartocolor::Antique") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+### Total Challenges Won by Game Outcome
+
+```{r}
+outplay_df |>
+  filter(!is.na(n_wins), !is.na(game_outcome)) |>
+  ggplot(
+    aes(
+      x = game_outcome,
+      y = n_wins,
+      fill = game_outcome
+    )
+  ) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.3) +
+  labs(
+    title = "Total Challenges Won by Game Outcome",
+    subtitle = "Seasons 1–50",
+    x = "Game Outcome",
+    y = "Number of Challenges Won"
+  ) +
+  scale_fill_paletteer_d("rcartocolor::Antique") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+On average, Sole Survivors won the most challenges (8.58), followed by non-winning finalists (7.65) and eliminated contestants (4.63). However, when looking at the proportion of challenges won, Sole Survivors and eliminated contestants had very similar average win rates (40.9% and 40.4%, respectively), while non-winning finalists had a slightly lower average win rate (37.1%).
+
+One possible explanation for this is that contestants who make it further in the game have more opportunities to participate in and ultimately win challenges. Interestingly, while finalists and Sole Survivors won more challenges overall, they did not necessarily perform substantially better in terms of their win rates. It is also important to note that this analysis examines overall challenge performance across all challenge formats, including tribal, team, individual, and mixed team/individual challenges.
+
+### Challenge Performance by Challenge Format
+
+```{r}
+challenge_format_analysis_df =
+  outplay_df |>
+  select(
+    season, castaway_id, game_outcome,
+    winner, finalist
+  ) |>
+  left_join(
+    challenge_format_df,
+    by = c("season", "castaway_id")
+  ) |>
+  filter(!is.na(outcome_type))
+```
+
+```{r}
+challenge_format_summary =
+  challenge_format_analysis_df |>
+  group_by(outcome_type, game_outcome) |>
+  summarize(
+    n = n(),
+    n_with_win_rate = sum(!is.na(win_rate)),
+    mean_challenges = mean(n_challenges, na.rm = TRUE),
+    mean_wins = mean(n_wins, na.rm = TRUE),
+    mean_win_rate = mean(win_rate, na.rm = TRUE),
+    sd_win_rate = sd(win_rate, na.rm = TRUE),
+    median_win_rate = median(win_rate, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+challenge_format_summary |>
+  select(-n_with_win_rate) |>
+  mutate(across(c(mean_win_rate, sd_win_rate, median_win_rate),
+                scales::label_percent(accuracy = 0.1))) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c("Challenge Format", "Game Outcome", "Contestants",
+                  "Avg. Challenges Played", "Avg. Challenges Won",
+                  "Avg. Win Rate", "Win Rate SD", "Median Win Rate")
+  )
+```
+
+### Visualizing Challenge Performance by Challenge Format
+
+```{r}
+challenge_format_analysis_df |>
+  filter(
+    outcome_type %in% c("Individual", "Team", "Tribal"),
+    !is.na(win_rate),
+    !is.na(game_outcome)
+  ) |>
+  ggplot(
+    aes(
+      x = game_outcome,
+      y = win_rate,
+      fill = game_outcome
+    )
+  ) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.3) +
+  facet_wrap(~ outcome_type, ncol = 3) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(
+    title = "Challenge Win Rates by Challenge Format and Game Outcome",
+    subtitle = "Seasons 1–50",
+    x = "Game Outcome",
+    y = "Challenge Win Rate",
+    caption = "Mixed-format challenges are not displayed."
+  ) +
+  scale_fill_paletteer_d("rcartocolor::Antique") +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 30, hjust = 1)
+  )
+```
+
+When looking at win rates across different challenge formats, Sole Survivors had the highest average individual challenge win rate (22.2%), followed by non-winning finalists (17.5%) and eliminated contestants (12.0%). A similar pattern was observed for tribal challenges, while there appeared to be relatively little difference in average team challenge win rates across game outcomes.
+
+We found that there was considerable variability in team challenge win rates, particularly among eliminated contestants. One possible explanation for this is that contestants participated in relatively few team challenges. In fact, eliminated contestants who participated in this challenge format completed an average of only 1.91 team challenges.
+
+Based on these findings, we were interested in further exploring whether individual challenge performance is associated with winning Survivor. It is worth noting that our comparison of individual challenge win rates only includes contestants who had the opportunity to participate in these challenges, and that many individual challenges occur after the merge (when tribal lines dissolve, and it is only one person for themselves!)
+
+### Individual Challenge Performance
+
+```{r}
+outplay_df |>
+  filter(
+    !is.na(individual_win_rate),
+    !is.na(game_outcome)
+  ) |>
+  ggplot(
+    aes(
+      x = game_outcome,
+      y = individual_win_rate,
+      fill = game_outcome
+    )
+  ) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.3) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(
+    title = "Individual Challenge Win Rates by Game Outcome",
+    subtitle = "Seasons 1–50",
+    x = "Game Outcome",
+    y = "Individual Challenge Win Rate"
+  ) +
+  scale_fill_paletteer_d("rcartocolor::Antique") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+## Challenge Performance and Winning Survivor
+
+### Overall and Individual Challenge Performance
+
+We conducted an unadjusted logistic regression to examine the association between overall challenge win rate and becoming the Sole Survivor. Odds ratios represent a 10-percentage-point increase in challenge win rate.
+
+We conducted a second unadjusted logistic regression to examine the association between individual challenge win rate and becoming the Sole Survivor among contestants who participated in individual challenges.
+
+```{r challenge-models}
+overall_model =
+  glm(
+    winner ~ I(win_rate * 10),
+    data = outplay_df,
+    family = binomial()
+  )
+
+overall_model |>
+  broom::tidy(exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term != "(Intercept)") |>
+  transmute(
+    Predictor = "Overall challenge win rate (per 10 percentage points)",
+    `Odds Ratio` = estimate,
+    `95% CI` = sprintf("%.3f–%.3f", conf.low, conf.high),
+    `p-value` = format.pval(p.value, digits = 3, eps = 0.001)
+  ) |>
+  knitr::kable(digits = 3)
+
+individual_model =
+  glm(
+    winner ~ I(individual_win_rate * 10),
+    data = outplay_df,
+    family = binomial()
+  )
+
+individual_model |>
+  broom::tidy(exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term != "(Intercept)") |>
+  transmute(
+    Predictor = "Individual challenge win rate (per 10 percentage points)",
+    `Odds Ratio` = estimate,
+    `95% CI` = sprintf("%.3f–%.3f", conf.low, conf.high),
+    `p-value` = format.pval(p.value, digits = 3, eps = 0.001)
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+### Comparing Overall and Individual Challenge Performance
+
+```{r}
+model_summary =
+  bind_rows(
+    broom::tidy(
+      overall_model,
+      exponentiate = TRUE,
+      conf.int = TRUE
+    ) |>
+      mutate(
+        model = "Overall challenge performance",
+        n = nobs(overall_model)
+      ),
+    broom::tidy(
+      individual_model,
+      exponentiate = TRUE,
+      conf.int = TRUE
+    ) |>
+      mutate(
+        model = "Individual challenge performance",
+        n = nobs(individual_model)
+      )
+  ) |>
+  filter(term != "(Intercept)") |>
+  select(
+    model, n, estimate,
+    conf.low, conf.high, p.value
+  )
+
+model_summary |>
+  transmute(
+    `Challenge Performance` = model,
+    Contestants = n,
+    `Odds Ratio` = estimate,
+    `95% CI` = sprintf("%.3f–%.3f", conf.low, conf.high),
+    `p-value` = format.pval(p.value, digits = 3, eps = 0.001)
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+When examining overall challenge performance, we did not find a statistically significant association between challenge win rate and becoming the Sole Survivor (OR = 1.02, 95% CI: 0.88–1.18, p = 0.776). However, when looking specifically at individual challenges, we found that a 10-percentage-point increase in individual challenge win rate was associated with 21% higher odds of becoming the Sole Survivor (OR = 1.21, 95% CI: 1.07–1.35, p = 0.002).
+
+These findings are consistent with our descriptive analyses, in which Sole Survivors had higher average individual challenge win rates than both non-winning finalists and eliminated contestants. Interestingly, while overall challenge performance did not appear to be associated with winning Survivor, individual challenge performance may be particularly relevant to a contestant's success in the game.
+
+```{r}
+model_summary |>
+  mutate(
+    model = factor(
+      model,
+      levels = c(
+        "Individual challenge performance",
+        "Overall challenge performance"
+      )
+    )
+  ) |>
+  ggplot(aes(x = estimate, y = model, color = model)) +
+  geom_vline(
+    xintercept = 1,
+    linetype = "dashed",
+    color = "gray50"
+  ) +
+  geom_errorbar(
+    aes(xmin = conf.low, xmax = conf.high),
+    width = 0.15,
+    orientation = "y"
+  ) +
+  geom_point(size = 3.5) +
+  labs(
+    title = "Challenge Performance and Winning Survivor",
+    subtitle = "Odds ratios per 10-percentage-point increase in win rate",
+    x = "Odds Ratio (95% CI)",
+    y = NULL,
+    caption = "Unadjusted logistic regression models, Seasons 1–50"
+  ) +
+  scale_color_paletteer_d("rcartocolor::Antique") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+These analyses examine associations rather than causal relationships. Challenge performance was measured across each contestant's time in the game and may therefore be influenced by how long they survived. Additionally, the overall and individual challenge models include different analytic populations, and the unadjusted models do not account for clustering within seasons or repeated appearances by returning contestants.
+
+# Does Winning Put a Target on Your Back?
+
+<img src="images/individual_challenge.jpg"
+     style="display: block; margin: auto; width: 90%;">
+
+<p style="text-align: center; font-size: 12px; color: gray;">
+  Photo source: <a href="https://people.com/survivor-46-recap-who-was-voted-off-eliminated-premiere-8602034">CBS / Survivor</a>
+</p>
+
+Winning individual challenges can help castaways stay in the game, but could it also make them bigger targets? We explore whether contestants who perform well in individual challenges are more likely to receive votes against them after the merge.
+
+## Data Preparation
+
+```{r targeting-preparation, results = "hide"}
+# Select post-merge voting records
+postmerge_votes_df =
+  vote_history |>
+  filter(
+    version == "US",
+    season %in% 1:50,
+    tribe_status == "Merged",
+    vote_order == 1
+  ) |>
+  select(
+    season, episode, day, tribe, order,
+    castaway_id, castaway,
+    vote_id, vote,
+    immunity, nullified,
+    vote_event, vote_event_outcome,
+    voted_out_id, challenge_id
+  ) |>
+  group_by(season, episode, day, tribe, order) |>
+  mutate(
+    tribal_id = cur_group_id()
+  ) |>
+  ungroup()
+
+postmerge_votes_df |>
+  summarize(
+    n_records = n(),
+    n_seasons = n_distinct(season),
+    n_tribal_councils = n_distinct(tribal_id),
+    missing_castaway_id = sum(is.na(castaway_id)),
+    missing_vote_id = sum(is.na(vote_id))
+  )
+
+# Calculate votes received
+tribal_vote_totals_df =
+  postmerge_votes_df |>
+  group_by(tribal_id) |>
+  summarize(
+    total_votes = sum(!is.na(vote_id)),
+    .groups = "drop"
+  ) |>
+  filter(total_votes > 0)
+
+votes_received_df =
+  postmerge_votes_df |>
+  filter(!is.na(vote_id)) |>
+  group_by(tribal_id, vote_id) |>
+  summarize(
+    votes_received = n(),
+    .groups = "drop"
+  ) |>
+  rename(castaway_id = vote_id)
+
+targeting_df =
+  postmerge_votes_df |>
+  group_by(
+    tribal_id, season, episode, day,
+    tribe, order, castaway_id, castaway
+  ) |>
+  summarize(
+    protected = any(
+      immunity %in% c(
+        "Individual",
+        "Earned merge",
+        "Removed from tribal"
+      ) |
+      vote_event_outcome %in% c(
+        "Removed from tribal",
+        "Lost vote; gained individual immunity"
+      )
+    ),
+    .groups = "drop"
+  ) |>
+  left_join(
+    tribal_vote_totals_df,
+    by = "tribal_id"
+  ) |>
+  left_join(
+    votes_received_df,
+    by = c("tribal_id", "castaway_id")
+  ) |>
+  filter(!is.na(total_votes), !protected) |>
+  mutate(
+    votes_received = replace_na(votes_received, 0),
+    vote_share = votes_received / total_votes,
+    targeted = votes_received > 0
+  )
+
+# Link individual challenge performance to targeting
+individual_challenges_df =
+  challenge_clean_df |>
+  filter(outcome_type == "Individual") |>
+  select(
+    season, episode, castaway_id,
+    challenge_id, challenge_win
+  )
+
+individual_challenges_df |>
+  summarize(
+    n_observations = n(),
+    n_seasons = n_distinct(season),
+    n_wins = sum(challenge_win),
+    missing_episode = sum(is.na(episode))
+  )
+
+# Calculate prior individual challenge performance
+targeting_analysis_df =
+  targeting_df |>
+  left_join(
+    individual_challenges_df |>
+      rename(challenge_episode = episode) |>
+      select(-challenge_id),
+    by = join_by(
+      season,
+      castaway_id,
+      episode > challenge_episode
+    ),
+    relationship = "many-to-many"
+  ) |>
+  group_by(
+    tribal_id, season, episode, day,
+    castaway_id, castaway,
+    votes_received, total_votes,
+    vote_share, targeted
+  ) |>
+  summarize(
+    prior_challenges = sum(!is.na(challenge_win)),
+    prior_wins = sum(challenge_win, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    prior_win_rate = if_else(
+      prior_challenges > 0,
+      prior_wins / prior_challenges,
+      NA_real_
+    )
+  )
+
+# Check targeting analysis dataset
+targeting_analysis_df |>
+  summarize(
+    n_observations = n(),
+    n_contestants = n_distinct(season, castaway_id),
+    no_prior_challenges = sum(prior_challenges == 0),
+    valid_win_rate = sum(!is.na(prior_win_rate)),
+    mean_prior_win_rate = mean(prior_win_rate, na.rm = TRUE)
+  )
+```
+
+### Prior Individual Challenge Wins and Targeting
+
+```{r}
+targeting_analysis_df =
+  targeting_analysis_df |>
+  mutate(
+    prior_win_status = case_when(
+      prior_challenges == 0 ~ NA_character_,
+      prior_wins == 0 ~ "No prior wins",
+      prior_wins > 0 ~ "At least one prior win"
+    )
+  )
+
+targeting_summary =
+  targeting_analysis_df |>
+  filter(!is.na(prior_win_status)) |>
+  group_by(prior_win_status) |>
+  summarize(
+    n = n(),
+    n_targeted = sum(targeted),
+    proportion_targeted = mean(targeted),
+    mean_votes_received = mean(votes_received),
+    mean_vote_share = mean(vote_share),
+    .groups = "drop"
+  )
+
+targeting_summary |>
+  mutate(across(c(proportion_targeted, mean_vote_share),
+                scales::label_percent(accuracy = 0.1))) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c("Prior Challenge Performance", "Contestant-Council Observations",
+                  "Times Targeted", "Percentage Targeted",
+                  "Avg. Votes Received", "Avg. Vote Share")
+  )
+```
+
+```{r}
+targeting_summary |>
+  mutate(
+    prior_win_status = factor(
+      prior_win_status,
+      levels = c(
+        "No prior wins",
+        "At least one prior win"
+      )
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = prior_win_status,
+      y = proportion_targeted,
+      fill = prior_win_status
+    )
+  ) +
+  geom_col(width = 0.6, alpha = 0.8) +
+  geom_text(
+    aes(label = scales::percent(
+      proportion_targeted, accuracy = 0.1
+    )),
+    vjust = -0.5
+  ) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, 0.6)
+  ) +
+  labs(
+    title = "Prior Individual Challenge Wins and Targeting",
+    subtitle = "Post-merge tribal councils, Seasons 1–50",
+    x = "Prior Individual Challenge Performance",
+    y = "Proportion Targeted",
+    caption = "Restricted to eligible contestants with prior individual challenge participation."
+  ) +
+  scale_fill_paletteer_d("rcartocolor::Antique") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+We found that contestants who had previously won at least one individual challenge were targeted more frequently at post-merge tribal councils. Among tribal councils where contestants were vulnerable to elimination, those with at least one prior individual challenge win received votes 46.6% of the time, compared to 34.8% among those who had participated in individual challenges but had not won any. Contestants with prior wins also received a higher proportion of votes on average (22.7% compared to 14.4%).
+
+### Association Between Prior Individual Challenge Performance and Targeting
+
+```{r}
+targeting_model =
+  glm(
+    targeted ~ I(prior_win_rate * 10),
+    data = targeting_analysis_df,
+    family = binomial()
+  )
+
+targeting_model |>
+  broom::tidy(exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term != "(Intercept)") |>
+  transmute(
+    Predictor = "Prior individual challenge win rate (per 10 percentage points)",
+    `Odds Ratio` = estimate,
+    `95% CI` = sprintf("%.3f–%.3f", conf.low, conf.high),
+    `p-value` = format.pval(p.value, digits = 3, eps = 0.001)
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+### Predicted Probability of Being Targeted
+
+```{r}
+targeting_analysis_df |>
+  filter(!is.na(prior_win_rate)) |>
+  ggplot(
+    aes(
+      x = prior_win_rate,
+      y = as.numeric(targeted)
+    )
+  ) +
+  geom_smooth(
+    method = "glm",
+    method.args = list(family = "binomial"),
+    formula = y ~ x,
+    se = FALSE,
+    color = as.character(paletteer::paletteer_d("rcartocolor::Antique")[1]),
+    linewidth = 1.2
+  ) +
+  scale_x_continuous(
+    labels = scales::label_percent()
+  ) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, 1)
+  ) +
+  labs(
+    title = "Individual Challenge Performance and Targeting",
+    subtitle = "Post-merge tribal councils, Seasons 1–50",
+    x = "Prior Individual Challenge Win Rate",
+    y = "Predicted Probability of Being Targeted",
+    caption = "Unadjusted logistic regression model."
+  ) +
+  theme_minimal()
+```
+
+We found that for every 10-percentage-point increase in prior individual challenge win rate, the odds of being targeted increased by 5.3% (OR = 1.053). Although this was a small increase, it suggests that contestants who perform well in individual challenges may be viewed as greater threats by other players.
+
+There are several limitations to this analysis. We did not account for repeated observations of the same contestants, how far contestants had progressed in the game, or other factors that may influence voting behavior, such as alliances and social relationships. We also only included individual challenges from previous episodes to ensure that challenge performance preceded the tribal council of interest. This means that any challenges that occurred before tribal council within the same episode were not accounted for.
+
+# What Did We Learn?
+
+Winning more challenges does not necessarily mean winning Survivor. While Sole Survivors tended to win more challenges overall, their overall challenge win rates were similar to those of eliminated castaways.
+
+Individual challenges, however, told a different story. Castaways with higher individual challenge win rates had higher odds of becoming the Sole Survivor, but they were also more likely to receive votes against them at post-merge tribal councils when vulnerable to elimination.
+
+This highlights an interesting trade-off in Survivor: performing well in individual challenges may help castaways advance in the game, but it may also make them a bigger threat in the eyes of other players.

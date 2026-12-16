@@ -16,7 +16,7 @@
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link href="site_libs/bootstrap-3.3.5/css/cerulean.min.css" rel="stylesheet" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
 <script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
 <script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
 <script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
@@ -29,9 +29,15 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
 <style type="text/css">
   code{white-space: pre-wrap;}
@@ -216,7 +222,73 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
 
 
 
@@ -226,6 +298,16 @@ $(document).ready(function () {
 
 
 <div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
 
@@ -238,17 +320,15 @@ $(document).ready(function () {
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="index.html">Outwit, Outplay, Outlast, What makes the sole survivor?</a>
+      <a class="navbar-brand" href="index.html">Outwit, Outplay, Outlast: What makes the Sole Survivor?</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
-        <li>
-  <a href="index.html">Home</a>
-</li>
+        
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="exploratory.html">Exploratory Data Analysis</a>
+  <a href="exploratory.html">Who Are The Castaways?</a>
 </li>
 <li>
   <a href="outwit.html">Outwit</a>
@@ -259,12 +339,26 @@ $(document).ready(function () {
 <li>
   <a href="outlast.html">Outlast</a>
 </li>
+<li>
+  <a href="https://github.com/cslc-2/final-project">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
       </ul>
     </div><!--/.nav-collapse -->
   </div><!--/.container -->
 </div><!--/.navbar -->
 
 <div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
 
 
 
@@ -273,10 +367,1261 @@ $(document).ready(function () {
 </div>
 
 
-<p>This will be the one for outplay</p>
+<p><img src="images/tribal_challenge.jpg"
+     style="display: block; margin: auto; width: 90%;"></p>
+<p style="text-align: center; font-size: 12px; color: gray;">
+Photo source:
+<a href="https://people.com/survivor-46-recap-who-was-voted-off-eliminated-premiere-8602034">CBS
+/ Survivor</a>
+</p>
+<p>Winning challenges is one of the most obvious ways to succeed in
+Survivor. Challenges allow castaways to win rewards, gain immunity, and
+protect themselves from elimination. But does being good at challenges
+actually help someone become the Sole Survivor? Or does it make them a
+bigger threat to other players?</p>
+<p>Using data from the first 50 seasons of Survivor, we explore both the
+advantages and potential disadvantages of performing well in
+challenges.</p>
+<div id="does-winning-challenges-help-you-win-survivor"
+class="section level1">
+<h1>Does Winning Challenges Help You Win Survivor?</h1>
+<p>Is challenge performance associated with becoming the Sole Survivor,
+and does this association differ across challenge formats?</p>
+<div id="data-preparation" class="section level2">
+<h2>Data Preparation</h2>
+<p>For the purposes of this analysis, contestants who sat out of
+challenges were excluded from the calculation of challenge performance.
+A challenge was considered won if a contestant won immunity, a reward,
+or both.</p>
+<p>For each contestant, we calculated the total number of challenges
+participated in, the total number of challenges won, and the proportion
+of challenges won.</p>
+<p>We also calculated challenge performance separately for individual,
+tribal, team, and mixed-format challenges.</p>
+<pre class="r"><code># Select challenge data
+challenge_df =
+  challenge_results |&gt;
+  filter(
+    version == &quot;US&quot;,
+    season %in% 1:50
+  ) |&gt;
+  select(
+    season, episode, castaway_id, castaway,
+    challenge_id, tribe_status, challenge_type,
+    outcome_type, sit_out, result, won,
+    chosen_for_reward
+  )
+
+# Explore raw challenge data
+challenge_df |&gt; count(result, won)
+
+challenge_df |&gt; count(outcome_type)
+
+challenge_df |&gt; count(challenge_type)
+
+challenge_df |&gt; count(sit_out)
+
+# Clean challenge data
+challenge_clean_df =
+  challenge_df |&gt;
+  filter(sit_out == FALSE) |&gt;
+  mutate(
+    challenge_win = case_when(
+      result == &quot;Lost&quot; ~ 0,
+      result %in% c(
+        &quot;Won&quot;,
+        &quot;Won (immunity only)&quot;,
+        &quot;Won (reward only)&quot;
+      ) ~ 1,
+      TRUE ~ NA_real_
+    )
+  )
+
+# Check cleaned challenge data
+challenge_clean_df |&gt;
+  summarize(
+    n_observations = n(),
+    missing_challenge_win = sum(is.na(challenge_win)),
+    missing_outcome_type = sum(is.na(outcome_type))
+  )
+
+challenge_clean_df |&gt;
+  filter(is.na(challenge_win)) |&gt;
+  count(result)
+
+challenge_clean_df |&gt;
+  count(season, castaway_id, challenge_id) |&gt;
+  filter(n &gt; 1)
+
+# Calculate overall challenge performance
+challenge_performance_df =
+  challenge_clean_df |&gt;
+  group_by(season, castaway_id) |&gt;
+  summarize(
+    n_challenges = n(),
+    n_wins = sum(challenge_win),
+    win_rate = n_wins / n_challenges,
+    .groups = &quot;drop&quot;
+  )
+
+# Calculate performance by challenge format
+challenge_format_df =
+  challenge_clean_df |&gt;
+  group_by(season, castaway_id, outcome_type) |&gt;
+  summarize(
+    n_challenges = n(),
+    n_wins = sum(challenge_win),
+    win_rate = n_wins / n_challenges,
+    .groups = &quot;drop&quot;
+  )
+
+# Create contestant-level challenge format variables
+challenge_format_wide_df =
+  challenge_format_df |&gt;
+  filter(!is.na(outcome_type)) |&gt;
+  mutate(
+    outcome_type = case_when(
+      outcome_type == &quot;Individual&quot; ~ &quot;individual&quot;,
+      outcome_type == &quot;Tribal&quot; ~ &quot;tribal&quot;,
+      outcome_type == &quot;Team&quot; ~ &quot;team&quot;,
+      outcome_type == &quot;Team / Individual&quot; ~ &quot;mixed&quot;,
+      TRUE ~ str_replace_all(
+        str_to_lower(outcome_type),
+        &quot;[^a-z0-9]+&quot;, &quot;_&quot;
+      )
+    )
+  ) |&gt;
+  pivot_wider(
+    names_from = outcome_type,
+    values_from = c(n_challenges, n_wins, win_rate),
+    names_glue = &quot;{outcome_type}_{.value}&quot;
+  )
+
+# Merge challenge performance with master dataset
+outplay_df =
+  final_df |&gt;
+  left_join(
+    challenge_performance_df,
+    by = c(&quot;season&quot;, &quot;castaway_id&quot;)
+  ) |&gt;
+  left_join(
+    challenge_format_wide_df,
+    by = c(&quot;season&quot;, &quot;castaway_id&quot;)
+  )
+
+# Create game outcome variable
+outplay_df =
+  outplay_df |&gt;
+  mutate(
+    game_outcome = case_when(
+      winner == TRUE ~ &quot;Sole Survivor&quot;,
+      finalist == TRUE ~ &quot;Non-winning finalist&quot;,
+      finalist == FALSE ~ &quot;Eliminated&quot;
+    ),
+    game_outcome = factor(
+      game_outcome,
+      levels = c(
+        &quot;Eliminated&quot;,
+        &quot;Non-winning finalist&quot;,
+        &quot;Sole Survivor&quot;
+      )
+    )
+  )
+
+# Check merged dataset
+outplay_df |&gt;
+  summarize(
+    n_contestants = n(),
+    n_seasons = n_distinct(season),
+    n_winners = sum(winner == TRUE, na.rm = TRUE),
+    missing_winner = sum(is.na(winner)),
+    missing_game_outcome = sum(is.na(game_outcome)),
+    missing_n_challenges = sum(is.na(n_challenges)),
+    missing_win_rate = sum(is.na(win_rate)),
+    missing_individual_win_rate = sum(is.na(individual_win_rate))
+  )
+
+outplay_df |&gt;
+  count(season, castaway_id) |&gt;
+  filter(n &gt; 1)
+
+outplay_df |&gt;
+  count(game_outcome)
+
+nrow(final_df) == nrow(outplay_df)</code></pre>
+</div>
+<div id="challenge-performance-across-castaways" class="section level2">
+<h2>Challenge Performance Across Castaways</h2>
+<div id="overall-challenge-performance-by-game-outcome"
+class="section level3">
+<h3>Overall Challenge Performance by Game Outcome</h3>
+<pre class="r"><code>outplay_summary =
+  outplay_df |&gt;
+  group_by(game_outcome) |&gt;
+  summarize(
+    n = n(),
+    n_with_win_rate = sum(!is.na(win_rate)),
+    mean_challenges = mean(n_challenges, na.rm = TRUE),
+    mean_wins = mean(n_wins, na.rm = TRUE),
+    mean_win_rate = mean(win_rate, na.rm = TRUE),
+    sd_win_rate = sd(win_rate, na.rm = TRUE),
+    median_win_rate = median(win_rate, na.rm = TRUE),
+    .groups = &quot;drop&quot;
+  )
+
+outplay_summary |&gt;
+  select(-n_with_win_rate) |&gt;
+  mutate(across(c(mean_win_rate, sd_win_rate, median_win_rate),
+                scales::label_percent(accuracy = 0.1))) |&gt;
+  knitr::kable(
+    digits = 2,
+    col.names = c(&quot;Game Outcome&quot;, &quot;Contestants&quot;,
+                  &quot;Avg. Challenges Played&quot;, &quot;Avg. Challenges Won&quot;,
+                  &quot;Avg. Win Rate&quot;, &quot;Win Rate SD&quot;, &quot;Median Win Rate&quot;)
+  )</code></pre>
+<table style="width:100%;">
+<colgroup>
+<col width="17%" />
+<col width="10%" />
+<col width="19%" />
+<col width="16%" />
+<col width="11%" />
+<col width="10%" />
+<col width="13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Game Outcome</th>
+<th align="right">Contestants</th>
+<th align="right">Avg. Challenges Played</th>
+<th align="right">Avg. Challenges Won</th>
+<th align="left">Avg. Win Rate</th>
+<th align="left">Win Rate SD</th>
+<th align="left">Median Win Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Eliminated</td>
+<td align="right">782</td>
+<td align="right">11.33</td>
+<td align="right">4.63</td>
+<td align="left">40.4%</td>
+<td align="left">20.9%</td>
+<td align="left">40.0%</td>
+</tr>
+<tr class="even">
+<td align="left">Non-winning finalist</td>
+<td align="right">85</td>
+<td align="right">20.59</td>
+<td align="right">7.65</td>
+<td align="left">37.1%</td>
+<td align="left">11.5%</td>
+<td align="left">36.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">Sole Survivor</td>
+<td align="right">50</td>
+<td align="right">20.98</td>
+<td align="right">8.58</td>
+<td align="left">40.9%</td>
+<td align="left">12.5%</td>
+<td align="left">43.6%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="overall-challenge-win-rates-by-game-outcome"
+class="section level3">
+<h3>Overall Challenge Win Rates by Game Outcome</h3>
+<pre class="r"><code>outplay_df |&gt;
+  filter(!is.na(win_rate), !is.na(game_outcome)) |&gt;
+  ggplot(
+    aes(
+      x = game_outcome,
+      y = win_rate,
+      fill = game_outcome
+    )
+  ) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.3) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(
+    title = &quot;Challenge Win Rates by Game Outcome&quot;,
+    subtitle = &quot;Seasons 1–50&quot;,
+    x = &quot;Game Outcome&quot;,
+    y = &quot;Challenge Win Rate&quot;
+  ) +
+  scale_fill_paletteer_d(&quot;rcartocolor::Antique&quot;) +
+  theme_minimal() +
+  theme(legend.position = &quot;none&quot;)</code></pre>
+<p><img src="outplay_files/figure-html/unnamed-chunk-2-1.png" alt="" width="672" /></p>
+</div>
+<div id="total-challenges-won-by-game-outcome" class="section level3">
+<h3>Total Challenges Won by Game Outcome</h3>
+<pre class="r"><code>outplay_df |&gt;
+  filter(!is.na(n_wins), !is.na(game_outcome)) |&gt;
+  ggplot(
+    aes(
+      x = game_outcome,
+      y = n_wins,
+      fill = game_outcome
+    )
+  ) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.3) +
+  labs(
+    title = &quot;Total Challenges Won by Game Outcome&quot;,
+    subtitle = &quot;Seasons 1–50&quot;,
+    x = &quot;Game Outcome&quot;,
+    y = &quot;Number of Challenges Won&quot;
+  ) +
+  scale_fill_paletteer_d(&quot;rcartocolor::Antique&quot;) +
+  theme_minimal() +
+  theme(legend.position = &quot;none&quot;)</code></pre>
+<p><img src="outplay_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" /></p>
+<p>On average, Sole Survivors won the most challenges (8.58), followed
+by non-winning finalists (7.65) and eliminated contestants (4.63).
+However, when looking at the proportion of challenges won, Sole
+Survivors and eliminated contestants had very similar average win rates
+(40.9% and 40.4%, respectively), while non-winning finalists had a
+slightly lower average win rate (37.1%).</p>
+<p>One possible explanation for this is that contestants who make it
+further in the game have more opportunities to participate in and
+ultimately win challenges. Interestingly, while finalists and Sole
+Survivors won more challenges overall, they did not necessarily perform
+substantially better in terms of their win rates. It is also important
+to note that this analysis examines overall challenge performance across
+all challenge formats, including tribal, team, individual, and mixed
+team/individual challenges.</p>
+</div>
+<div id="challenge-performance-by-challenge-format"
+class="section level3">
+<h3>Challenge Performance by Challenge Format</h3>
+<pre class="r"><code>challenge_format_analysis_df =
+  outplay_df |&gt;
+  select(
+    season, castaway_id, game_outcome,
+    winner, finalist
+  ) |&gt;
+  left_join(
+    challenge_format_df,
+    by = c(&quot;season&quot;, &quot;castaway_id&quot;)
+  ) |&gt;
+  filter(!is.na(outcome_type))</code></pre>
+<pre class="r"><code>challenge_format_summary =
+  challenge_format_analysis_df |&gt;
+  group_by(outcome_type, game_outcome) |&gt;
+  summarize(
+    n = n(),
+    n_with_win_rate = sum(!is.na(win_rate)),
+    mean_challenges = mean(n_challenges, na.rm = TRUE),
+    mean_wins = mean(n_wins, na.rm = TRUE),
+    mean_win_rate = mean(win_rate, na.rm = TRUE),
+    sd_win_rate = sd(win_rate, na.rm = TRUE),
+    median_win_rate = median(win_rate, na.rm = TRUE),
+    .groups = &quot;drop&quot;
+  )
+
+challenge_format_summary |&gt;
+  select(-n_with_win_rate) |&gt;
+  mutate(across(c(mean_win_rate, sd_win_rate, median_win_rate),
+                scales::label_percent(accuracy = 0.1))) |&gt;
+  knitr::kable(
+    digits = 2,
+    col.names = c(&quot;Challenge Format&quot;, &quot;Game Outcome&quot;, &quot;Contestants&quot;,
+                  &quot;Avg. Challenges Played&quot;, &quot;Avg. Challenges Won&quot;,
+                  &quot;Avg. Win Rate&quot;, &quot;Win Rate SD&quot;, &quot;Median Win Rate&quot;)
+  )</code></pre>
+<table style="width:100%;">
+<colgroup>
+<col width="14%" />
+<col width="15%" />
+<col width="8%" />
+<col width="16%" />
+<col width="14%" />
+<col width="10%" />
+<col width="8%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Challenge Format</th>
+<th align="left">Game Outcome</th>
+<th align="right">Contestants</th>
+<th align="right">Avg. Challenges Played</th>
+<th align="right">Avg. Challenges Won</th>
+<th align="left">Avg. Win Rate</th>
+<th align="left">Win Rate SD</th>
+<th align="left">Median Win Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Individual</td>
+<td align="left">Eliminated</td>
+<td align="right">473</td>
+<td align="right">5.10</td>
+<td align="right">0.70</td>
+<td align="left">12.0%</td>
+<td align="left">20.2%</td>
+<td align="left">0.0%</td>
+</tr>
+<tr class="even">
+<td align="left">Individual</td>
+<td align="left">Non-winning finalist</td>
+<td align="right">85</td>
+<td align="right">9.68</td>
+<td align="right">1.67</td>
+<td align="left">17.5%</td>
+<td align="left">15.0%</td>
+<td align="left">12.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">Individual</td>
+<td align="left">Sole Survivor</td>
+<td align="right">50</td>
+<td align="right">9.74</td>
+<td align="right">2.14</td>
+<td align="left">22.2%</td>
+<td align="left">17.3%</td>
+<td align="left">16.7%</td>
+</tr>
+<tr class="even">
+<td align="left">Team</td>
+<td align="left">Eliminated</td>
+<td align="right">327</td>
+<td align="right">1.91</td>
+<td align="right">0.90</td>
+<td align="left">46.6%</td>
+<td align="left">41.0%</td>
+<td align="left">50.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">Team</td>
+<td align="left">Non-winning finalist</td>
+<td align="right">70</td>
+<td align="right">2.34</td>
+<td align="right">1.06</td>
+<td align="left">43.4%</td>
+<td align="left">36.0%</td>
+<td align="left">50.0%</td>
+</tr>
+<tr class="even">
+<td align="left">Team</td>
+<td align="left">Sole Survivor</td>
+<td align="right">40</td>
+<td align="right">2.30</td>
+<td align="right">1.07</td>
+<td align="left">47.7%</td>
+<td align="left">36.5%</td>
+<td align="left">50.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">Team / Individual</td>
+<td align="left">Eliminated</td>
+<td align="right">105</td>
+<td align="right">1.20</td>
+<td align="right">0.61</td>
+<td align="left">51.9%</td>
+<td align="left">48.5%</td>
+<td align="left">50.0%</td>
+</tr>
+<tr class="even">
+<td align="left">Team / Individual</td>
+<td align="left">Non-winning finalist</td>
+<td align="right">26</td>
+<td align="right">1.23</td>
+<td align="right">0.73</td>
+<td align="left">57.7%</td>
+<td align="left">46.2%</td>
+<td align="left">75.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">Team / Individual</td>
+<td align="left">Sole Survivor</td>
+<td align="right">14</td>
+<td align="right">1.21</td>
+<td align="right">0.71</td>
+<td align="left">60.7%</td>
+<td align="left">44.6%</td>
+<td align="left">75.0%</td>
+</tr>
+<tr class="even">
+<td align="left">Tribal</td>
+<td align="left">Eliminated</td>
+<td align="right">778</td>
+<td align="right">7.25</td>
+<td align="right">3.73</td>
+<td align="left">48.5%</td>
+<td align="left">24.7%</td>
+<td align="left">50.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">Tribal</td>
+<td align="left">Non-winning finalist</td>
+<td align="right">85</td>
+<td align="right">8.52</td>
+<td align="right">4.84</td>
+<td align="left">57.6%</td>
+<td align="left">21.1%</td>
+<td align="left">57.1%</td>
+</tr>
+<tr class="even">
+<td align="left">Tribal</td>
+<td align="left">Sole Survivor</td>
+<td align="right">50</td>
+<td align="right">8.98</td>
+<td align="right">5.30</td>
+<td align="left">58.8%</td>
+<td align="left">19.0%</td>
+<td align="left">61.2%</td>
+</tr>
+<tr class="odd">
+<td align="left">Tribal / Individual</td>
+<td align="left">Eliminated</td>
+<td align="right">53</td>
+<td align="right">1.00</td>
+<td align="right">0.55</td>
+<td align="left">54.7%</td>
+<td align="left">50.3%</td>
+<td align="left">100.0%</td>
+</tr>
+<tr class="even">
+<td align="left">Tribal / Individual</td>
+<td align="left">Non-winning finalist</td>
+<td align="right">7</td>
+<td align="right">1.00</td>
+<td align="right">0.57</td>
+<td align="left">57.1%</td>
+<td align="left">53.5%</td>
+<td align="left">100.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">Tribal / Individual</td>
+<td align="left">Sole Survivor</td>
+<td align="right">4</td>
+<td align="right">1.00</td>
+<td align="right">1.00</td>
+<td align="left">100.0%</td>
+<td align="left">0.0%</td>
+<td align="left">100.0%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="visualizing-challenge-performance-by-challenge-format"
+class="section level3">
+<h3>Visualizing Challenge Performance by Challenge Format</h3>
+<pre class="r"><code>challenge_format_analysis_df |&gt;
+  filter(
+    outcome_type %in% c(&quot;Individual&quot;, &quot;Team&quot;, &quot;Tribal&quot;),
+    !is.na(win_rate),
+    !is.na(game_outcome)
+  ) |&gt;
+  ggplot(
+    aes(
+      x = game_outcome,
+      y = win_rate,
+      fill = game_outcome
+    )
+  ) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.3) +
+  facet_wrap(~ outcome_type, ncol = 3) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(
+    title = &quot;Challenge Win Rates by Challenge Format and Game Outcome&quot;,
+    subtitle = &quot;Seasons 1–50&quot;,
+    x = &quot;Game Outcome&quot;,
+    y = &quot;Challenge Win Rate&quot;,
+    caption = &quot;Mixed-format challenges are not displayed.&quot;
+  ) +
+  scale_fill_paletteer_d(&quot;rcartocolor::Antique&quot;) +
+  theme_minimal() +
+  theme(
+    legend.position = &quot;none&quot;,
+    axis.text.x = element_text(angle = 30, hjust = 1)
+  )</code></pre>
+<p><img src="outplay_files/figure-html/unnamed-chunk-6-1.png" alt="" width="672" /></p>
+<p>When looking at win rates across different challenge formats, Sole
+Survivors had the highest average individual challenge win rate (22.2%),
+followed by non-winning finalists (17.5%) and eliminated contestants
+(12.0%). A similar pattern was observed for tribal challenges, while
+there appeared to be relatively little difference in average team
+challenge win rates across game outcomes.</p>
+<p>We found that there was considerable variability in team challenge
+win rates, particularly among eliminated contestants. One possible
+explanation for this is that contestants participated in relatively few
+team challenges. In fact, eliminated contestants who participated in
+this challenge format completed an average of only 1.91 team
+challenges.</p>
+<p>Based on these findings, we were interested in further exploring
+whether individual challenge performance is associated with winning
+Survivor. It is worth noting that our comparison of individual challenge
+win rates only includes contestants who had the opportunity to
+participate in these challenges, and that many individual challenges
+occur after the merge (when tribal lines dissolve, and it is only one
+person for themselves!)</p>
+</div>
+<div id="individual-challenge-performance" class="section level3">
+<h3>Individual Challenge Performance</h3>
+<pre class="r"><code>outplay_df |&gt;
+  filter(
+    !is.na(individual_win_rate),
+    !is.na(game_outcome)
+  ) |&gt;
+  ggplot(
+    aes(
+      x = game_outcome,
+      y = individual_win_rate,
+      fill = game_outcome
+    )
+  ) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.3) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(
+    title = &quot;Individual Challenge Win Rates by Game Outcome&quot;,
+    subtitle = &quot;Seasons 1–50&quot;,
+    x = &quot;Game Outcome&quot;,
+    y = &quot;Individual Challenge Win Rate&quot;
+  ) +
+  scale_fill_paletteer_d(&quot;rcartocolor::Antique&quot;) +
+  theme_minimal() +
+  theme(legend.position = &quot;none&quot;)</code></pre>
+<p><img src="outplay_files/figure-html/unnamed-chunk-7-1.png" alt="" width="672" /></p>
+</div>
+</div>
+<div id="challenge-performance-and-winning-survivor"
+class="section level2">
+<h2>Challenge Performance and Winning Survivor</h2>
+<div id="overall-and-individual-challenge-performance"
+class="section level3">
+<h3>Overall and Individual Challenge Performance</h3>
+<p>We conducted an unadjusted logistic regression to examine the
+association between overall challenge win rate and becoming the Sole
+Survivor. Odds ratios represent a 10-percentage-point increase in
+challenge win rate.</p>
+<p>We conducted a second unadjusted logistic regression to examine the
+association between individual challenge win rate and becoming the Sole
+Survivor among contestants who participated in individual
+challenges.</p>
+<pre class="r"><code>overall_model =
+  glm(
+    winner ~ I(win_rate * 10),
+    data = outplay_df,
+    family = binomial()
+  )
+
+overall_model |&gt;
+  broom::tidy(exponentiate = TRUE, conf.int = TRUE) |&gt;
+  filter(term != &quot;(Intercept)&quot;) |&gt;
+  transmute(
+    Predictor = &quot;Overall challenge win rate (per 10 percentage points)&quot;,
+    `Odds Ratio` = estimate,
+    `95% CI` = sprintf(&quot;%.3f–%.3f&quot;, conf.low, conf.high),
+    `p-value` = format.pval(p.value, digits = 3, eps = 0.001)
+  ) |&gt;
+  knitr::kable(digits = 3)</code></pre>
+<table style="width:100%;">
+<colgroup>
+<col width="63%" />
+<col width="12%" />
+<col width="14%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Predictor</th>
+<th align="right">Odds Ratio</th>
+<th align="left">95% CI</th>
+<th align="left">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Overall challenge win rate (per 10 percentage
+points)</td>
+<td align="right">1.021</td>
+<td align="left">0.884–1.178</td>
+<td align="left">0.776</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>individual_model =
+  glm(
+    winner ~ I(individual_win_rate * 10),
+    data = outplay_df,
+    family = binomial()
+  )
+
+individual_model |&gt;
+  broom::tidy(exponentiate = TRUE, conf.int = TRUE) |&gt;
+  filter(term != &quot;(Intercept)&quot;) |&gt;
+  transmute(
+    Predictor = &quot;Individual challenge win rate (per 10 percentage points)&quot;,
+    `Odds Ratio` = estimate,
+    `95% CI` = sprintf(&quot;%.3f–%.3f&quot;, conf.low, conf.high),
+    `p-value` = format.pval(p.value, digits = 3, eps = 0.001)
+  ) |&gt;
+  knitr::kable(digits = 3)</code></pre>
+<table>
+<colgroup>
+<col width="64%" />
+<col width="12%" />
+<col width="13%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Predictor</th>
+<th align="right">Odds Ratio</th>
+<th align="left">95% CI</th>
+<th align="left">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Individual challenge win rate (per 10 percentage
+points)</td>
+<td align="right">1.207</td>
+<td align="left">1.069–1.354</td>
+<td align="left">0.00167</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="comparing-overall-and-individual-challenge-performance"
+class="section level3">
+<h3>Comparing Overall and Individual Challenge Performance</h3>
+<pre class="r"><code>model_summary =
+  bind_rows(
+    broom::tidy(
+      overall_model,
+      exponentiate = TRUE,
+      conf.int = TRUE
+    ) |&gt;
+      mutate(
+        model = &quot;Overall challenge performance&quot;,
+        n = nobs(overall_model)
+      ),
+    broom::tidy(
+      individual_model,
+      exponentiate = TRUE,
+      conf.int = TRUE
+    ) |&gt;
+      mutate(
+        model = &quot;Individual challenge performance&quot;,
+        n = nobs(individual_model)
+      )
+  ) |&gt;
+  filter(term != &quot;(Intercept)&quot;) |&gt;
+  select(
+    model, n, estimate,
+    conf.low, conf.high, p.value
+  )
+
+model_summary |&gt;
+  transmute(
+    `Challenge Performance` = model,
+    Contestants = n,
+    `Odds Ratio` = estimate,
+    `95% CI` = sprintf(&quot;%.3f–%.3f&quot;, conf.low, conf.high),
+    `p-value` = format.pval(p.value, digits = 3, eps = 0.001)
+  ) |&gt;
+  knitr::kable(digits = 3)</code></pre>
+<table style="width:100%;">
+<colgroup>
+<col width="43%" />
+<col width="15%" />
+<col width="14%" />
+<col width="15%" />
+<col width="10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Challenge Performance</th>
+<th align="right">Contestants</th>
+<th align="right">Odds Ratio</th>
+<th align="left">95% CI</th>
+<th align="left">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Overall challenge performance</td>
+<td align="right">917</td>
+<td align="right">1.021</td>
+<td align="left">0.884–1.178</td>
+<td align="left">0.77615</td>
+</tr>
+<tr class="even">
+<td align="left">Individual challenge performance</td>
+<td align="right">608</td>
+<td align="right">1.207</td>
+<td align="left">1.069–1.354</td>
+<td align="left">0.00167</td>
+</tr>
+</tbody>
+</table>
+<p>When examining overall challenge performance, we did not find a
+statistically significant association between challenge win rate and
+becoming the Sole Survivor (OR = 1.02, 95% CI: 0.88–1.18, p = 0.776).
+However, when looking specifically at individual challenges, we found
+that a 10-percentage-point increase in individual challenge win rate was
+associated with 21% higher odds of becoming the Sole Survivor (OR =
+1.21, 95% CI: 1.07–1.35, p = 0.002).</p>
+<p>These findings are consistent with our descriptive analyses, in which
+Sole Survivors had higher average individual challenge win rates than
+both non-winning finalists and eliminated contestants. Interestingly,
+while overall challenge performance did not appear to be associated with
+winning Survivor, individual challenge performance may be particularly
+relevant to a contestant’s success in the game.</p>
+<pre class="r"><code>model_summary |&gt;
+  mutate(
+    model = factor(
+      model,
+      levels = c(
+        &quot;Individual challenge performance&quot;,
+        &quot;Overall challenge performance&quot;
+      )
+    )
+  ) |&gt;
+  ggplot(aes(x = estimate, y = model, color = model)) +
+  geom_vline(
+    xintercept = 1,
+    linetype = &quot;dashed&quot;,
+    color = &quot;gray50&quot;
+  ) +
+  geom_errorbar(
+    aes(xmin = conf.low, xmax = conf.high),
+    width = 0.15,
+    orientation = &quot;y&quot;
+  ) +
+  geom_point(size = 3.5) +
+  labs(
+    title = &quot;Challenge Performance and Winning Survivor&quot;,
+    subtitle = &quot;Odds ratios per 10-percentage-point increase in win rate&quot;,
+    x = &quot;Odds Ratio (95% CI)&quot;,
+    y = NULL,
+    caption = &quot;Unadjusted logistic regression models, Seasons 1–50&quot;
+  ) +
+  scale_color_paletteer_d(&quot;rcartocolor::Antique&quot;) +
+  theme_minimal() +
+  theme(legend.position = &quot;none&quot;)</code></pre>
+<p><img src="outplay_files/figure-html/unnamed-chunk-9-1.png" alt="" width="672" /></p>
+<p>These analyses examine associations rather than causal relationships.
+Challenge performance was measured across each contestant’s time in the
+game and may therefore be influenced by how long they survived.
+Additionally, the overall and individual challenge models include
+different analytic populations, and the unadjusted models do not account
+for clustering within seasons or repeated appearances by returning
+contestants.</p>
+</div>
+</div>
+</div>
+<div id="does-winning-put-a-target-on-your-back" class="section level1">
+<h1>Does Winning Put a Target on Your Back?</h1>
+<p><img src="images/individual_challenge.jpg"
+     style="display: block; margin: auto; width: 90%;"></p>
+<p style="text-align: center; font-size: 12px; color: gray;">
+Photo source:
+<a href="https://people.com/survivor-46-recap-who-was-voted-off-eliminated-premiere-8602034">CBS
+/ Survivor</a>
+</p>
+<p>Winning individual challenges can help castaways stay in the game,
+but could it also make them bigger targets? We explore whether
+contestants who perform well in individual challenges are more likely to
+receive votes against them after the merge.</p>
+<div id="data-preparation-1" class="section level2">
+<h2>Data Preparation</h2>
+<pre class="r"><code># Select post-merge voting records
+postmerge_votes_df =
+  vote_history |&gt;
+  filter(
+    version == &quot;US&quot;,
+    season %in% 1:50,
+    tribe_status == &quot;Merged&quot;,
+    vote_order == 1
+  ) |&gt;
+  select(
+    season, episode, day, tribe, order,
+    castaway_id, castaway,
+    vote_id, vote,
+    immunity, nullified,
+    vote_event, vote_event_outcome,
+    voted_out_id, challenge_id
+  ) |&gt;
+  group_by(season, episode, day, tribe, order) |&gt;
+  mutate(
+    tribal_id = cur_group_id()
+  ) |&gt;
+  ungroup()
+
+postmerge_votes_df |&gt;
+  summarize(
+    n_records = n(),
+    n_seasons = n_distinct(season),
+    n_tribal_councils = n_distinct(tribal_id),
+    missing_castaway_id = sum(is.na(castaway_id)),
+    missing_vote_id = sum(is.na(vote_id))
+  )
+
+# Calculate votes received
+tribal_vote_totals_df =
+  postmerge_votes_df |&gt;
+  group_by(tribal_id) |&gt;
+  summarize(
+    total_votes = sum(!is.na(vote_id)),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  filter(total_votes &gt; 0)
+
+votes_received_df =
+  postmerge_votes_df |&gt;
+  filter(!is.na(vote_id)) |&gt;
+  group_by(tribal_id, vote_id) |&gt;
+  summarize(
+    votes_received = n(),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  rename(castaway_id = vote_id)
+
+targeting_df =
+  postmerge_votes_df |&gt;
+  group_by(
+    tribal_id, season, episode, day,
+    tribe, order, castaway_id, castaway
+  ) |&gt;
+  summarize(
+    protected = any(
+      immunity %in% c(
+        &quot;Individual&quot;,
+        &quot;Earned merge&quot;,
+        &quot;Removed from tribal&quot;
+      ) |
+      vote_event_outcome %in% c(
+        &quot;Removed from tribal&quot;,
+        &quot;Lost vote; gained individual immunity&quot;
+      )
+    ),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  left_join(
+    tribal_vote_totals_df,
+    by = &quot;tribal_id&quot;
+  ) |&gt;
+  left_join(
+    votes_received_df,
+    by = c(&quot;tribal_id&quot;, &quot;castaway_id&quot;)
+  ) |&gt;
+  filter(!is.na(total_votes), !protected) |&gt;
+  mutate(
+    votes_received = replace_na(votes_received, 0),
+    vote_share = votes_received / total_votes,
+    targeted = votes_received &gt; 0
+  )
+
+# Link individual challenge performance to targeting
+individual_challenges_df =
+  challenge_clean_df |&gt;
+  filter(outcome_type == &quot;Individual&quot;) |&gt;
+  select(
+    season, episode, castaway_id,
+    challenge_id, challenge_win
+  )
+
+individual_challenges_df |&gt;
+  summarize(
+    n_observations = n(),
+    n_seasons = n_distinct(season),
+    n_wins = sum(challenge_win),
+    missing_episode = sum(is.na(episode))
+  )
+
+# Calculate prior individual challenge performance
+targeting_analysis_df =
+  targeting_df |&gt;
+  left_join(
+    individual_challenges_df |&gt;
+      rename(challenge_episode = episode) |&gt;
+      select(-challenge_id),
+    by = join_by(
+      season,
+      castaway_id,
+      episode &gt; challenge_episode
+    ),
+    relationship = &quot;many-to-many&quot;
+  ) |&gt;
+  group_by(
+    tribal_id, season, episode, day,
+    castaway_id, castaway,
+    votes_received, total_votes,
+    vote_share, targeted
+  ) |&gt;
+  summarize(
+    prior_challenges = sum(!is.na(challenge_win)),
+    prior_wins = sum(challenge_win, na.rm = TRUE),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  mutate(
+    prior_win_rate = if_else(
+      prior_challenges &gt; 0,
+      prior_wins / prior_challenges,
+      NA_real_
+    )
+  )
+
+# Check targeting analysis dataset
+targeting_analysis_df |&gt;
+  summarize(
+    n_observations = n(),
+    n_contestants = n_distinct(season, castaway_id),
+    no_prior_challenges = sum(prior_challenges == 0),
+    valid_win_rate = sum(!is.na(prior_win_rate)),
+    mean_prior_win_rate = mean(prior_win_rate, na.rm = TRUE)
+  )</code></pre>
+<div id="prior-individual-challenge-wins-and-targeting"
+class="section level3">
+<h3>Prior Individual Challenge Wins and Targeting</h3>
+<pre class="r"><code>targeting_analysis_df =
+  targeting_analysis_df |&gt;
+  mutate(
+    prior_win_status = case_when(
+      prior_challenges == 0 ~ NA_character_,
+      prior_wins == 0 ~ &quot;No prior wins&quot;,
+      prior_wins &gt; 0 ~ &quot;At least one prior win&quot;
+    )
+  )
+
+targeting_summary =
+  targeting_analysis_df |&gt;
+  filter(!is.na(prior_win_status)) |&gt;
+  group_by(prior_win_status) |&gt;
+  summarize(
+    n = n(),
+    n_targeted = sum(targeted),
+    proportion_targeted = mean(targeted),
+    mean_votes_received = mean(votes_received),
+    mean_vote_share = mean(vote_share),
+    .groups = &quot;drop&quot;
+  )
+
+targeting_summary |&gt;
+  mutate(across(c(proportion_targeted, mean_vote_share),
+                scales::label_percent(accuracy = 0.1))) |&gt;
+  knitr::kable(
+    digits = 2,
+    col.names = c(&quot;Prior Challenge Performance&quot;, &quot;Contestant-Council Observations&quot;,
+                  &quot;Times Targeted&quot;, &quot;Percentage Targeted&quot;,
+                  &quot;Avg. Votes Received&quot;, &quot;Avg. Vote Share&quot;)
+  )</code></pre>
+<table>
+<colgroup>
+<col width="21%" />
+<col width="24%" />
+<col width="11%" />
+<col width="15%" />
+<col width="15%" />
+<col width="12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Prior Challenge Performance</th>
+<th align="right">Contestant-Council Observations</th>
+<th align="right">Times Targeted</th>
+<th align="left">Percentage Targeted</th>
+<th align="right">Avg. Votes Received</th>
+<th align="left">Avg. Vote Share</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">At least one prior win</td>
+<td align="right">637</td>
+<td align="right">297</td>
+<td align="left">46.6%</td>
+<td align="right">1.37</td>
+<td align="left">22.7%</td>
+</tr>
+<tr class="even">
+<td align="left">No prior wins</td>
+<td align="right">1401</td>
+<td align="right">488</td>
+<td align="left">34.8%</td>
+<td align="right">1.06</td>
+<td align="left">14.4%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>targeting_summary |&gt;
+  mutate(
+    prior_win_status = factor(
+      prior_win_status,
+      levels = c(
+        &quot;No prior wins&quot;,
+        &quot;At least one prior win&quot;
+      )
+    )
+  ) |&gt;
+  ggplot(
+    aes(
+      x = prior_win_status,
+      y = proportion_targeted,
+      fill = prior_win_status
+    )
+  ) +
+  geom_col(width = 0.6, alpha = 0.8) +
+  geom_text(
+    aes(label = scales::percent(
+      proportion_targeted, accuracy = 0.1
+    )),
+    vjust = -0.5
+  ) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, 0.6)
+  ) +
+  labs(
+    title = &quot;Prior Individual Challenge Wins and Targeting&quot;,
+    subtitle = &quot;Post-merge tribal councils, Seasons 1–50&quot;,
+    x = &quot;Prior Individual Challenge Performance&quot;,
+    y = &quot;Proportion Targeted&quot;,
+    caption = &quot;Restricted to eligible contestants with prior individual challenge participation.&quot;
+  ) +
+  scale_fill_paletteer_d(&quot;rcartocolor::Antique&quot;) +
+  theme_minimal() +
+  theme(legend.position = &quot;none&quot;)</code></pre>
+<p><img src="outplay_files/figure-html/unnamed-chunk-11-1.png" alt="" width="672" /></p>
+<p>We found that contestants who had previously won at least one
+individual challenge were targeted more frequently at post-merge tribal
+councils. Among tribal councils where contestants were vulnerable to
+elimination, those with at least one prior individual challenge win
+received votes 46.6% of the time, compared to 34.8% among those who had
+participated in individual challenges but had not won any. Contestants
+with prior wins also received a higher proportion of votes on average
+(22.7% compared to 14.4%).</p>
+</div>
+<div
+id="association-between-prior-individual-challenge-performance-and-targeting"
+class="section level3">
+<h3>Association Between Prior Individual Challenge Performance and
+Targeting</h3>
+<pre class="r"><code>targeting_model =
+  glm(
+    targeted ~ I(prior_win_rate * 10),
+    data = targeting_analysis_df,
+    family = binomial()
+  )
+
+targeting_model |&gt;
+  broom::tidy(exponentiate = TRUE, conf.int = TRUE) |&gt;
+  filter(term != &quot;(Intercept)&quot;) |&gt;
+  transmute(
+    Predictor = &quot;Prior individual challenge win rate (per 10 percentage points)&quot;,
+    `Odds Ratio` = estimate,
+    `95% CI` = sprintf(&quot;%.3f–%.3f&quot;, conf.low, conf.high),
+    `p-value` = format.pval(p.value, digits = 3, eps = 0.001)
+  ) |&gt;
+  knitr::kable(digits = 3)</code></pre>
+<table>
+<colgroup>
+<col width="67%" />
+<col width="11%" />
+<col width="12%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Predictor</th>
+<th align="right">Odds Ratio</th>
+<th align="left">95% CI</th>
+<th align="left">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Prior individual challenge win rate (per 10 percentage
+points)</td>
+<td align="right">1.053</td>
+<td align="left">1.012–1.095</td>
+<td align="left">0.0104</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="predicted-probability-of-being-targeted"
+class="section level3">
+<h3>Predicted Probability of Being Targeted</h3>
+<pre class="r"><code>targeting_analysis_df |&gt;
+  filter(!is.na(prior_win_rate)) |&gt;
+  ggplot(
+    aes(
+      x = prior_win_rate,
+      y = as.numeric(targeted)
+    )
+  ) +
+  geom_smooth(
+    method = &quot;glm&quot;,
+    method.args = list(family = &quot;binomial&quot;),
+    formula = y ~ x,
+    se = FALSE,
+    color = as.character(paletteer::paletteer_d(&quot;rcartocolor::Antique&quot;)[1]),
+    linewidth = 1.2
+  ) +
+  scale_x_continuous(
+    labels = scales::label_percent()
+  ) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, 1)
+  ) +
+  labs(
+    title = &quot;Individual Challenge Performance and Targeting&quot;,
+    subtitle = &quot;Post-merge tribal councils, Seasons 1–50&quot;,
+    x = &quot;Prior Individual Challenge Win Rate&quot;,
+    y = &quot;Predicted Probability of Being Targeted&quot;,
+    caption = &quot;Unadjusted logistic regression model.&quot;
+  ) +
+  theme_minimal()</code></pre>
+<p><img src="outplay_files/figure-html/unnamed-chunk-13-1.png" alt="" width="672" /></p>
+<p>We found that for every 10-percentage-point increase in prior
+individual challenge win rate, the odds of being targeted increased by
+5.3% (OR = 1.053). Although this was a small increase, it suggests that
+contestants who perform well in individual challenges may be viewed as
+greater threats by other players.</p>
+<p>There are several limitations to this analysis. We did not account
+for repeated observations of the same contestants, how far contestants
+had progressed in the game, or other factors that may influence voting
+behavior, such as alliances and social relationships. We also only
+included individual challenges from previous episodes to ensure that
+challenge performance preceded the tribal council of interest. This
+means that any challenges that occurred before tribal council within the
+same episode were not accounted for.</p>
+</div>
+</div>
+</div>
+<div id="what-did-we-learn" class="section level1">
+<h1>What Did We Learn?</h1>
+<p>Winning more challenges does not necessarily mean winning Survivor.
+While Sole Survivors tended to win more challenges overall, their
+overall challenge win rates were similar to those of eliminated
+castaways.</p>
+<p>Individual challenges, however, told a different story. Castaways
+with higher individual challenge win rates had higher odds of becoming
+the Sole Survivor, but they were also more likely to receive votes
+against them at post-merge tribal councils when vulnerable to
+elimination.</p>
+<p>This highlights an interesting trade-off in Survivor: performing well
+in individual challenges may help castaways advance in the game, but it
+may also make them a bigger threat in the eyes of other players.</p>
+</div>
 
 
 
+</div>
+</div>
 
 </div>
 
@@ -308,7 +1653,41 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
 <script>
