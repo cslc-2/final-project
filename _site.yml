@@ -1,7 +1,7 @@
 name: "Survivors"
 output_dir: "."
 navbar:
-  title: "Outwit, Outplay, Outlast, What makes the sole survivor?"
+  title: "Outwit, Outplay, Outlast: What makes the Sole Survivor?"
   left:
     - text: "Home"
       href: index.html
@@ -14,6 +14,8 @@ navbar:
       href: outplay.html
     - text: "Outlast"
       href: outlast.html
+    - icon: fa-github
+      href: https://github.com/cslc-2/final-project
 output:
   html_document:
     theme: flatly
