@@ -287,6 +287,7 @@ $(document).ready(function () {
 </div>
 
 
+<p><img src="images/S44_Tribal_Council.webp" style="display: block; margin: auto;"></p>
 <p>Once castaways make it the Final Tribal Council, who is the Jury
 drawn to vote for? Are the characteristics that helped the Finalists get
 to the end still advantageous in front of the Jury? Or does their game
@@ -294,10 +295,11 @@ history make them a target to get voted off? In
 <strong>Outlast</strong>, we will take a look at the <strong>social
 game</strong> coming into play, as the Finalists fight for votes from
 their former contenders.</p>
+<p><br></p>
 <div id="this-analysis-looks-into-the-following-variables"
-class="section level5">
-<h5>This analysis looks into the following variables:</h5>
-<p>Do these still matter to the Jury?</p>
+class="section level4">
+<h4>This analysis looks into the following variables:</h4>
+<p><em>Do these still matter to the Jury?</em></p>
 <p><strong>Voting Accuracy</strong> (Proportion): Out of all the votes
 casted by a finalist during the season, how often did they vote off the
 leaving castaway?</p>
@@ -307,27 +309,29 @@ win (and beat the other castaways)?</p>
 <p><strong>Advantages Found and Played</strong>: Is finding or playing
 Advantages earlier in the game still advantageous at Final Tribal
 Council?</p>
-<p>git status</p>
+<p><br><br></p>
 </div>
-<div id="comparing-distributions-between-sole-survivors-and-runner-ups"
-class="section level3">
-<h3>Comparing Distributions between Sole Survivors and Runner-Ups</h3>
-<div id="voting-accuracy-and-challenges-won" class="section level4">
-<h4>Voting Accuracy and Challenges Won</h4>
+<div id="comparing-finalist-distributions" class="section level1">
+<h1>Comparing Finalist Distributions</h1>
+<p><br></p>
+<div id="voting-accuracy-and-challenges-won" class="section level3">
+<h3>Voting Accuracy and Challenges Won</h3>
+<p>Mean and Median Voting Accuracies and Proportion of Challenges Won,
+between Sole Survivors and Runner Ups</p>
 <table>
 <colgroup>
 <col width="10%" />
+<col width="16%" />
 <col width="17%" />
-<col width="17%" />
-<col width="27%" />
 <col width="26%" />
+<col width="28%" />
 </colgroup>
 <thead>
 <tr class="header">
 <th align="left">Finalist Type</th>
-<th align="right">Average Voting Accuracy</th>
+<th align="right">Mean Voting Accuracy</th>
 <th align="right">Median Voting Accuracy</th>
-<th align="right">Average Proportion of Challenges Won</th>
+<th align="right">Mean Proportion of Challenges Won</th>
 <th align="right">Median Proportion of Challenges Won</th>
 </tr>
 </thead>
@@ -348,11 +352,9 @@ class="section level3">
 </tr>
 </tbody>
 </table>
-<pre><code>## Scale for fill is already present.
-## Adding another scale for fill, which will replace the existing scale.</code></pre>
 <p><img src="outlast_files/figure-html/unnamed-chunk-3-1.png" alt="" width="90%" /></p>
-<div id="statistical-test-results" class="section level5">
-<h5>Statistical Test Results</h5>
+<div id="statistical-test-results" class="section level4">
+<h4>Statistical Test Results</h4>
 <p><em>Are the differences statistically different?</em></p>
 <pre class="r"><code>t.test(challenge_wins ~  result_cat, data = finalists_df) |&gt; 
   broom::tidy() |&gt; 
@@ -398,7 +400,6 @@ class="section level3">
 </tr>
 </tbody>
 </table>
-</div>
 <div id="results-summary" class="section level5">
 <h5>Results Summary</h5>
 <p><em>Does voting accuracy and challenge winnings make a difference at
@@ -410,14 +411,17 @@ voted off leaving castaways 81.465% of the time throughout the
 season.</p>
 <p>For <strong>Challenge Winnings</strong> on average, Runner Ups and
 Sole Survivors are also similar, with Sole Survivors slighting winning
-more challenges, but not statistically significantly different. On
-average, Finalists only won challenges 39.15% of the time throughout the
-season.</p>
+more challenges (40.6% of the time vs 37.6%), but not statistically
+significantly different. On average, Finalists only won challenges
+39.15% of the time throughout the season.</p>
+<p><br></p>
 </div>
 </div>
 </div>
 <div id="advantages-found-and-played" class="section level3">
 <h3>Advantages Found and Played</h3>
+<p>Among Sole Survivors and Runner Ups, proportions of those who found
+or played at least one Advantage</p>
 <table>
 <thead>
 <tr class="header">
@@ -460,8 +464,8 @@ season.</p>
 </tr>
 </tbody>
 </table>
-<div id="odds-ratio-statistical-test-results" class="section level5">
-<h5>Odds Ratio &amp; Statistical Test Results</h5>
+<div id="odds-ratio-statistical-test-results" class="section level4">
+<h4>Odds Ratio &amp; Statistical Test Results</h4>
 <p><em>What are the Odds?</em></p>
 <pre class="r"><code>fit_f = glm(result_cat ~ advantage_Found, data = finalists_df, family = binomial)
 
@@ -522,16 +526,22 @@ Significant</caption>
 </tbody>
 </table>
 <ul>
-<li><p>Those who found an Advantage have <strong>1.6</strong> times the
-odds of becoming Sole Survivor compared to a Runner up.</p></li>
-<li><p>Those who played an Advantage have <strong>1.2</strong> times the
-odds of becoming Sole Survivor compared to a Runner up.</p></li>
-<li><p>However this seeming advantage could be due to chance and not a
-true association with becoming Sole Survivor.</p></li>
+<li><p>Among Finalists, the odds of becoming Sole Survivor among those
+who found an Advantage is <strong>1.6</strong> times the odds among
+those who do not find an Advantage.</p></li>
+<li><p>Among Finalists, the odds of becoming Sole Survivor among those
+who played an Advantage is <strong>1.2</strong> times the odds among
+those who do not find an Advantage.</p></li>
+<li><p>With the odds ratio of finding an Advantage being greater than of
+playing it, maybe finding an Advantage could be an advantage in itself
+without even having to play it. However since these finding are not
+statistically significant, these seeming advantages could be due to
+chance and not a true cause or association with becoming Sole
+Survivor.</p></li>
 </ul>
 </div>
-<div id="compare-proportions" class="section level4">
-<h4>Compare Proportions</h4>
+<div id="comparing-proportions" class="section level4">
+<h4>Comparing Proportions</h4>
 <pre class="r"><code># advantages found bar graph 
 advantages_fplot= 
 advantages_found |&gt;
@@ -540,8 +550,7 @@ ggplot( aes(x =result_cat, y= prop )) +
     labs(title= &quot;Found Advantage&quot;, 
        y = &quot;Proportion of Found Advantages&quot;, 
        x = &quot;Finalist&quot;, 
-       fill = &quot;Found Advantage&quot;)  +
-  scale_fill_paletteer_d(&quot;rcartocolor::Antique&quot;)
+       fill = &quot;Found Advantage&quot;)  
 
 # advantages played bar graph 
 advantages_pplot = 
@@ -551,8 +560,7 @@ ggplot( aes(x =result_cat, y= prop )) +
     labs(title= &quot;Played Advantage&quot;, 
        y = &quot;Proportion of Played Advantages&quot;, 
        x = &quot;Finalist&quot;, 
-       fill = &quot;Played Advantage&quot;)  +
-  scale_fill_paletteer_d(&quot;rcartocolor::Antique&quot;)
+       fill = &quot;Played Advantage&quot;) 
 
 advantages_fplot+advantages_pplot</code></pre>
 <p><img src="outlast_files/figure-html/unnamed-chunk-7-1.png" alt="" width="90%" /></p>
@@ -631,11 +639,12 @@ advantages_played|&gt;
 ) |&gt;
    broom::tidy() |&gt; 
   select(-parameter, -method) |&gt; 
-    kable(digits = 4, caption = &quot;Two-Sample T-Test Results for Played Advantage&quot;, 
+    kable(digits = 4, caption = &quot;Two-Sample T-Test Results for Played Advantage- Not Significant&quot;, 
       col.names = c(&quot;Prop of Runner Ups who played Advantages&quot;, &quot;Prop of Sole Survivors who played Advantages&quot;, &quot;Test Statistic&quot;, &quot;P-Value&quot;, &quot;Lower CI&quot;, &quot;Higer CI&quot;, &quot;Test Type&quot;)
 )</code></pre>
 <table>
-<caption>Two-Sample T-Test Results for Played Advantage</caption>
+<caption>Two-Sample T-Test Results for Played Advantage- Not
+Significant</caption>
 <colgroup>
 <col width="29%" />
 <col width="32%" />
@@ -672,12 +681,13 @@ advantages_played|&gt;
 <div id="results-summary-1" class="section level5">
 <h5>Results Summary</h5>
 <p>Given insignificant 2-Proportions T-Tests, once a finalist, we don’t
-have statistically evidence that there is an advantage of having found
-or played an Advantage . Statistically, the proportion of Runner Ups who
-found or played an Advantage is no significantly different than of Sole
-Survivors.</p>
+have statistically evidence that there is a true advantage of having
+found or played an Advantage . Statistically, the proportion of Runner
+Ups who found or played an Advantage is no significantly different than
+of Sole Survivors.</p>
 <p>Overall, the majority of Sole Survivors and Runner Ups neither found
 nor played an Advantage.</p>
+<p><br></p>
 </div>
 </div>
 </div>
@@ -686,9 +696,11 @@ nor played an Advantage.</p>
 <p>The secret to making it as Sole Survivor still remains a mystery.
 Even though voting accuracy, winning challenges and Advantages may help
 castaways survive a night and make it to Final Tribal Counsel, they
-serve no advantage in appealing to the Jury and securing one’s spot as
-Sole Survivor. We will keep watching to see the secret social strategies
-behind outlasting Survivor for seasons to come.</p>
+serve no guaranteed advantage in appealing to the Jury and securing
+one’s spot as Sole Survivor. With a lack of strong statistical evidence,
+much of this game is still up to chance, fate or hope, keeping the game
+unpredictable. We will keep watching to see the secret social strategies
+behind outlasting Survivor unfold for seasons to come.</p>
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
 <caption>
 Unanimously-Voted Sole Survivors
@@ -908,6 +920,7 @@ TRUE
 </tr>
 </tbody>
 </table>
+</div>
 </div>
 
 
