@@ -10,6 +10,10 @@ output:
 
 <img src="images/S44_Tribal_Council.webp" style="display: block; margin: auto;">
 
+<p style="text-align: center; font-size: 12px; color: gray;">
+  Photo source: <a href="https://survivor.fandom.com/wiki/Tribal_Council">SurvivorWiki</a>
+</p>
+
 Once castaways make it the Final Tribal Council, who is the Jury drawn to vote for? Are the characteristics that helped the Finalists get to the end still advantageous in front of the Jury? Or does their game history make them a target to get voted off? In __Outlast__, we will take a look at the __social game__ coming into play, as the Finalists fight for votes from their former contenders.
 
 <br>
@@ -421,8 +425,9 @@ Overall, the majority of Sole Survivors and Runner Ups neither found nor played 
 ### Verdict
 The secret to making it as Sole Survivor still remains a mystery. Even though voting accuracy, winning challenges and Advantages may help castaways survive a night and make it to Final Tribal Counsel, they serve no guaranteed advantage in appealing to the Jury and securing one's spot as Sole Survivor. With a lack of strong statistical evidence, much of this game is still up to chance, fate or hope, keeping the game unpredictable. We will keep watching to see the secret social strategies behind outlasting Survivor unfold for seasons to come. 
 
+<br>
 
-
+#### Unanimously-Voted Sole Survivors
 ```{r  message = FALSE,echo=FALSE}
 library(knitr)
 library(kableExtra)
@@ -455,11 +460,12 @@ unanimous_df =
   
 
 kable(digits = 2, unanimous_df, format = "html", escape = FALSE, 
-      caption = "Unanimously-Voted Sole Survivors", 
       col.names = c("Name", "Photo", "Season", "Age", "Hometown", "Personality", "Occupation","Found Advantage", "Played Advantage", "Proportion of Challenges Won", "Voting Accuracy"))|> 
   kable_styling(full_width = FALSE)|>
   column_spec(2, width = "160px") 
 
 ```
-
+<p style="text-align: center; font-size: 12px; color: gray;">
+  Photo source: <a href="https://survivor.fandom.com/wiki/">SurvivorWiki</a>
+</p>
 
