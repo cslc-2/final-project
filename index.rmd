@@ -2,10 +2,42 @@
 title: "Survivors"
 output: 
   html_document:
-          toc: true
-          toc_flaot: true
+          toc: false
+          toc_float: false
+          
 ---
 
-# Hello Survivors!
+<style>
+#header {
+  display: none;
+}
+</style>
+
+<img src="images/Survivor_US_TV_logo.png" style="display: block; margin: auto;">
+
+
+# Outwit, Outplay, Outlast: What makes the sole survivor?
+
 Survivor is a reality television competition in which contestants must navigate complex social relationships, form alliances, compete in physical challenges, survive the elements, and make strategic decisions to avoid elimination. One sole survivor is crowned each season, and players move along the game by avoiding being voted out by their fellow survivor players. With more than two decades of game play, the show provides an interesting opportunity to examine how voting behavior, social dynamics, and individual demographics may be associated with success in the game.
+
+
+<br> 
+
+## The Tibe has Spoken
+
+Using data from the [survivoR](https://github.com/doehm/survivoR) data collection and statistical analysis, we look into how players navigate the three core pillars of Survivor: Outwit, Outplay and Outlast. 
+
+First learn about the Survivor Castaway players and the data used in this project [here](exploratory.html). 
+
+For the [Outwit](outwit.html) portion, we are interested in understanding whether voting with the majority actually predicts whether or not one would survive the vote.  
+
+For the [Outplay](outplay.html) portion, we are interested in exploring whether winning the physically demanding challenges actually improves one’s chance of being the sole survivor.  
+
+Lastly, for the [Outlast](outlast.html) portion, we are interested in exploring which strategic and performance characteristics distinguish finalists and winners from other contestants, including voting accuracy, challenge portion, and the finding or playing an Advantage.  
+
+### Contributors: 
+Christina Chen, Dominique Tzou, Hubert Chang, Liam Albert and Natasha Woon
+
+<img src="images/urn.jpg"width="50%" style="display: block; margin: auto;">
+
 
