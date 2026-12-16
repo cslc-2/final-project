@@ -2,8 +2,8 @@
 title: "Outlast"
 output: 
   html_document:
-          toc: false
-          toc_float: false
+          toc: true
+          toc_float: true
           code_folding: hide
     
 ---
