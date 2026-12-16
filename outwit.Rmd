@@ -69,7 +69,9 @@ accuracy_df =
   group_by(season, castaway_id) |>
   summarize(
     accuracy = mean(accurate),
-    n_votes = n()
+    n_votes = n(),
+    .groups = "drop"
+
   ) 
   
 voting_wr =
@@ -84,10 +86,11 @@ voting_wr =
 ```{r, include=FALSE}
 voting_wr |>
   group_by(winner) |>
-  summarize(
+  summarise(
     n = n(),
     mean_accuracy = mean(accuracy),
-    mean_votes = mean(n_votes)
+    mean_votes = mean(n_votes),
+    .groups = "drop"
   )
 ```
 
@@ -236,13 +239,15 @@ After accounting for differences between seasons, castaway who voted more accura
 
 
 Voting accuracy can differ season to season. To compare each castaway to only people they played against, we standardized votin accuracy within each season.
-```{r}
+```{r, echo = FALSE, results = "hide"}
 seasoned_df |>
   filter(winner == 1) |>
   summarize(
     n_winners = n(),
     n_above_average = sum(acc_z > 0),
-    prop_above_average = mean(acc_z > 0)
+    prop_above_average = mean(acc_z > 0),
+    .groups = "drop"
+
   )
 ```
 
@@ -287,7 +292,7 @@ Advantages, such as hidden immunity idols, were not in earlier season, so we wil
 
 ## Does advantages matter?
 
-```{r, echo = FALSE}
+```{r, echo = FALSE, results = "hide"}
 advantage_season = 
   advantage_details |>
   filter(version == "US") |>
@@ -329,10 +334,13 @@ advantages |>
   summarize(
     n                 = n(),
     mean_advantages   = mean(n_advantages),
-    pct_any_advantage = 100 * mean(any_advantage)
+    pct_any_advantage = 100 * mean(any_advantage),
+    .groups = "drop"
   ) |> 
   knitr::kable(digits = 2)
 ```
+
+
 
 ```{r, echo = FALSE}
 normal_adv = glm(winner ~ n_advantages, data = advantages, family = binomial)
@@ -367,6 +375,8 @@ bind_rows(
   )
 ```
 
+Among castaways in 50 seasons with advantages, 60.0% of Sole Survivors held at least one advantage compared with 26.8% of other castaways (mean 0.92 vs. 0.37 advantages). Each additional advantage was associated with higher odds of becoming the Sole Survivor in the unadjusted model (OR = 1.93, 95% CI: 1.43, 2.61, p-value < 0.001). After adjusting for the number of tribal councils survived and season, the association was smaller and no longer statistically significant (OR = 1.36, 95% CI: 0.95, 1.95, p-value = 0.096), suggesting that part of the unadjusted association reflects winners playing longer and in later seasons. Holding at least one advantage compared with none was associated with higher odds of winning after adjusting for tribal councils survived (OR = 2.21, 95% CI: 1.10, 4.43, p-value = 0.026). Overall, advantages were positively associated with winning, but the confidence intervals are wide and the association weakened after accounting for time in the game.
+
 
 
 ```{r, echo = FALSE}
@@ -391,9 +401,10 @@ scale_color_paletteer_d("rcartocolor::batlow")
 
 ## Advantages among finalists
 
-Castaways who last longer have more oppurtunities to find advantages and every finalists has survived to the end. 
+Since some castaways have fewer chances to find an advantage because they might have been voted out early, so this analysis will look at only the finalists who would have equal amount of time to hold an advantage.
 
-```{r, echo = FALSE}
+
+```{r, echo = FALSE, results = "hide"}
 advantages_finalists =
   advantages |> 
   filter(finalist)
@@ -402,7 +413,7 @@ advantages_finalists |>
   count(winner, any_advantage)
 ```
 
-```{r, echo = FALSE}
+```{r, echo = FALSE, results = "hide"}
 advantages_finalists |> 
   mutate(
     group = factor(winner, levels = c(0, 1),
@@ -455,7 +466,7 @@ bind_rows(
   )
 ```
 
-
+Among finalists, Sole Survivors held slightly more advantages than the other finalists (mean 0.92 vs. 0.75). Each additional advantage was associated with higher odds of becoming the Sole Survivor, but the association was small and not statistically significant (OR = 1.21, 95% CI: 0.82, 1.78, p = 0.349). Holding at least one advantage compared with none showed a similar pattern (OR = 1.71, 95% CI: 0.79, 3.73, p = 0.175). Compared with the analysis of all castaways, the association was weaker, suggesting that much of the overall relationship reflects winners and other finalists having played longer and therefore having had more opportunities to find advantages.
 
 
 # Before and After the merge
@@ -475,7 +486,8 @@ accuracy_phase =
   group_by(season, castaway_id, phase) |>
   summarize(
     accuracy = mean(accurate),
-    n_votes = n()
+    n_votes = n(),
+    .groups = "drop"
   ) |>
   ungroup() |>
   inner_join(winners_df, by = c("season", "castaway_id")) |>
@@ -515,7 +527,7 @@ phase_result =
 
 ```{r, echo = FALSE}
 phase_result |>
-  ggplot(aes(x = phase, y = odds_ratio, ymin = conf.low, ymax = conf.high)) +
+  ggplot(aes(x = phase, y = odds_ratio, ymin = conf.low, ymax = conf.high, color = phase)) +
   geom_pointrange(size = 0.6) +
   geom_hline(yintercept = 1, linetype = "dashed") +
   scale_y_log10() +
@@ -548,14 +560,18 @@ merge_day_df =
   tribe_mapping |> 
   filter(version == "US", tribe_status == "Merged") |> 
   group_by(season) |> 
-  summarize(merge_day = min(day, na.rm = TRUE)) |> 
+  summarize(merge_day = min(day, na.rm = TRUE),
+            .groups = "drop"
+) |> 
   ungroup()
 
 made_merge_df =
   tribe_mapping |> 
   filter(version == "US") |> 
   group_by(season, castaway_id) |> 
-  summarize(made_merge = any(tribe_status == "Merged", na.rm = TRUE)) |> 
+  summarize(made_merge = any(tribe_status == "Merged", na.rm = TRUE),
+            .groups = "drop"
+) |> 
   ungroup()
 ```
 
@@ -596,7 +612,9 @@ adv_phase_df |>
   summarize(
     n                 = n(),
     mean_advantages   = mean(n_advantages),
-    pct_any_advantage = 100 * mean(n_advantages > 0)
+    pct_any_advantage = 100 * mean(n_advantages > 0),
+  .groups = "drop"
+
   ) |> 
   ungroup() |> 
   knitr::kable(
@@ -647,8 +665,6 @@ adv_phase_result |>
   ) +
 scale_color_paletteer_d("rcartocolor::Antique")
 
-
-
 ```
 
 ```{r, echo = FALSE}
@@ -661,5 +677,5 @@ adv_phase_result |>
   )
 ```
 
-
+Before the merge, 32.5% of Sole Survivors found or received at least one advantage compared with 20.9% of other castaways (mean 0.40 vs. 0.25). After the merge, the gap was larger (40.0% vs. 15.5%; mean 0.52 vs. 0.19 among castaways who reached the merge). After adjusting for the number of tribal councils survived in each phase, each additional advantage was associated with higher odds of becoming the Sole Survivor both before the merge (OR = 1.46, 95% CI: 0.92, 2.32, p = 0.105) and after the merge (OR = 1.58, 95% CI: 0.96, 2.61, p = 0.072), although neither association was statistically significant. The estimates and confidence intervals for the two phases were similar, so we found no evidence that the timing of advantages matters.
 

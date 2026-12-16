@@ -36,6 +36,8 @@
 <script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
 <style type="text/css">
   code{white-space: pre-wrap;}
@@ -318,7 +320,7 @@ div.tocify {
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="index.html">Outwit, Outplay, Outlast, What makes the sole survivor?</a>
+      <a class="navbar-brand" href="index.html">Outwit, Outplay, Outlast: What makes the Sole Survivor?</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
@@ -338,6 +340,12 @@ div.tocify {
 </li>
 <li>
   <a href="outlast.html">Outlast</a>
+</li>
+<li>
+  <a href="https://github.com/cslc-2/final-project">
+    <span class="fa fa-github"></span>
+     
+  </a>
 </li>
       </ul>
     </div><!--/.nav-collapse -->
@@ -378,12 +386,6 @@ status, so that it can be stratified.</p>
 <p><img src="images/Tribe.png" /></p>
 <div id="voting-accuracy-by-outcome" class="section level2">
 <h2>Voting accuracy by outcome</h2>
-<pre><code>## `summarise()` has regrouped the output.
-## ℹ Summaries were computed grouped by season and castaway_id.
-## ℹ Output is grouped by season.
-## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
-## ℹ Use `summarise(.by = c(season, castaway_id))` for per-operation grouping
-##   (`?dplyr::dplyr_by`) instead.</code></pre>
 <p><img src="outwit_files/figure-html/unnamed-chunk-7-1.png" alt="" width="672" /></p>
 <p>The two medians are about the same for both groups, around 0.85. The
 Sole Survivor has a tighter spread, with most between about 0.75 to 0.95
@@ -525,27 +527,6 @@ non-significant association.</p>
 <p>Voting accuracy can differ season to season. To compare each castaway
 to only people they played against, we standardized votin accuracy
 within each season.</p>
-<pre class="r"><code>seasoned_df |&gt;
-  filter(winner == 1) |&gt;
-  summarize(
-    n_winners = n(),
-    n_above_average = sum(acc_z &gt; 0),
-    prop_above_average = mean(acc_z &gt; 0)
-  )</code></pre>
-<pre><code>## # A tibble: 50 × 4
-##    season n_winners n_above_average prop_above_average
-##     &lt;dbl&gt;     &lt;int&gt;           &lt;int&gt;              &lt;dbl&gt;
-##  1      1         1               1                  1
-##  2      2         1               1                  1
-##  3      3         1               1                  1
-##  4      4         1               0                  0
-##  5      5         1               1                  1
-##  6      6         1               1                  1
-##  7      7         1               0                  0
-##  8      8         1               1                  1
-##  9      9         1               1                  1
-## 10     10         1               0                  0
-## # ℹ 40 more rows</code></pre>
 <p><img src="outwit_files/figure-html/unnamed-chunk-14-1.png" alt="" width="672" />
 Castaways who voted more accurately than other in their season had
 higher odds of becoming the sole survivor, but the association was not
@@ -559,13 +540,6 @@ significant.</p>
 season, so we will only include those that have the advantages.</p>
 <div id="does-advantages-matter" class="section level2">
 <h2>Does advantages matter?</h2>
-<pre><code>## # A tibble: 4 × 3
-##   winner any_advantage     n
-##    &lt;int&gt;         &lt;int&gt; &lt;int&gt;
-## 1      0             0   519
-## 2      0             1   190
-## 3      1             0    16
-## 4      1             1    24</code></pre>
 <table>
 <caption>Advantages and Becoming the Sole Survivor</caption>
 <thead>
@@ -642,19 +616,29 @@ season, so we will only include those that have the advantages.</p>
 </tr>
 </tbody>
 </table>
+<p>Among castaways in 50 seasons with advantages, 60.0% of Sole
+Survivors held at least one advantage compared with 26.8% of other
+castaways (mean 0.92 vs. 0.37 advantages). Each additional advantage was
+associated with higher odds of becoming the Sole Survivor in the
+unadjusted model (OR = 1.93, 95% CI: 1.43, 2.61, p-value &lt; 0.001).
+After adjusting for the number of tribal councils survived and season,
+the association was smaller and no longer statistically significant (OR
+= 1.36, 95% CI: 0.95, 1.95, p-value = 0.096), suggesting that part of
+the unadjusted association reflects winners playing longer and in later
+seasons. Holding at least one advantage compared with none was
+associated with higher odds of winning after adjusting for tribal
+councils survived (OR = 2.21, 95% CI: 1.10, 4.43, p-value = 0.026).
+Overall, advantages were positively associated with winning, but the
+confidence intervals are wide and the association weakened after
+accounting for time in the game.</p>
 <p><img src="outwit_files/figure-html/unnamed-chunk-19-1.png" alt="" width="672" /></p>
 </div>
 <div id="advantages-among-finalists" class="section level2">
 <h2>Advantages among finalists</h2>
-<p>Castaways who last longer have more oppurtunities to find advantages
-and every finalists has survived to the end.</p>
-<pre><code>## # A tibble: 4 × 3
-##   winner any_advantage     n
-##    &lt;int&gt;         &lt;int&gt; &lt;int&gt;
-## 1      0             0    40
-## 2      0             1    35
-## 3      1             0    16
-## 4      1             1    24</code></pre>
+<p>Since some castaways have fewer chances to find an advantage because
+they might have been voted out early, so this analysis will look at only
+the finalists who would have equal amount of time to hold an
+advantage.</p>
 <p><img src="outwit_files/figure-html/unnamed-chunk-21-1.png" alt="" width="672" /></p>
 <table style="width:100%;">
 <caption>Advantages and Becoming the Sole Survivor Among
@@ -700,6 +684,16 @@ Finalists</caption>
 </tr>
 </tbody>
 </table>
+<p>Among finalists, Sole Survivors held slightly more advantages than
+the other finalists (mean 0.92 vs. 0.75). Each additional advantage was
+associated with higher odds of becoming the Sole Survivor, but the
+association was small and not statistically significant (OR = 1.21, 95%
+CI: 0.82, 1.78, p = 0.349). Holding at least one advantage compared with
+none showed a similar pattern (OR = 1.71, 95% CI: 0.79, 3.73, p =
+0.175). Compared with the analysis of all castaways, the association was
+weaker, suggesting that much of the overall relationship reflects
+winners and other finalists having played longer and therefore having
+had more opportunities to find advantages.</p>
 </div>
 </div>
 <div id="before-and-after-the-merge" class="section level1">
@@ -762,12 +756,6 @@ and a 95% CI of 1.09, 1.58. P-value of 0.004.</p>
 season, and labeled each advantage that a castaway found or received as
 pre-merge (before that day) or post-merge (on or after it). We then
 counted each castaway’s advantages in each phase.</p>
-<pre><code>## `summarise()` has regrouped the output.
-## ℹ Summaries were computed grouped by phase and winner.
-## ℹ Output is grouped by phase.
-## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
-## ℹ Use `summarise(.by = c(phase, winner))` for per-operation grouping
-##   (`?dplyr::dplyr_by`) instead.</code></pre>
 <table>
 <caption>Advantages Found or Received Before and After the Merge, by
 Outcome</caption>
@@ -859,6 +847,17 @@ Merge</caption>
 </tr>
 </tbody>
 </table>
+<p>Before the merge, 32.5% of Sole Survivors found or received at least
+one advantage compared with 20.9% of other castaways (mean 0.40
+vs. 0.25). After the merge, the gap was larger (40.0% vs. 15.5%; mean
+0.52 vs. 0.19 among castaways who reached the merge). After adjusting
+for the number of tribal councils survived in each phase, each
+additional advantage was associated with higher odds of becoming the
+Sole Survivor both before the merge (OR = 1.46, 95% CI: 0.92, 2.32, p =
+0.105) and after the merge (OR = 1.58, 95% CI: 0.96, 2.61, p = 0.072),
+although neither association was statistically significant. The
+estimates and confidence intervals for the two phases were similar, so
+we found no evidence that the timing of advantages matters.</p>
 </div>
 </div>
 
