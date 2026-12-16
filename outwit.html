@@ -324,9 +324,7 @@ div.tocify {
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
-        <li>
-  <a href="index.html">Home</a>
-</li>
+        
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
@@ -386,6 +384,19 @@ status, so that it can be stratified.</p>
 <p><img src="images/Tribe.png" /></p>
 <div id="voting-accuracy-by-outcome" class="section level2">
 <h2>Voting accuracy by outcome</h2>
+<pre class="r"><code>voting_wr |&gt;
+  mutate(
+    group = factor(winner, levels = c(0, 1), labels = c(&quot;Exiled&quot;, &quot;Sole Survivor&quot;))
+  ) |&gt;
+  ggplot(aes(x = group, y = accuracy, fill = group)) +
+  geom_boxplot(width = 0.5, alpha = 0.6) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = &quot;Voting Accuracy by Outcome&quot;,
+    x = &quot;Types of Castaway&quot;,
+    y = &quot;Proportion of Votes Cast for the Person Voted Out&quot;
+  ) +
+scale_color_paletteer_d(&quot;rcartocolor::Antique&quot;)</code></pre>
 <p><img src="outwit_files/figure-html/unnamed-chunk-7-1.png" alt="" width="672" /></p>
 <p>The two medians are about the same for both groups, around 0.85. The
 Sole Survivor has a tighter spread, with most between about 0.75 to 0.95
@@ -396,6 +407,23 @@ could have a 0 accuracy, which leads to a lower end of a boxplot.
 However, sole survivors cast many votes, so their accuracy is more
 concise.</p>
 <p>Is this significant ?</p>
+<pre class="r"><code>voting_sf =
+glm(winner ~ acc10 + n_votes, data = voting_wr, family = binomial) |&gt; 
+  broom::tidy(exponentiate = TRUE, conf.int = TRUE) |&gt; 
+  filter(term != &quot;(Intercept)&quot;) |&gt; 
+  mutate(
+    term = recode(term,
+                  acc10   = &quot;Voting Accuracy (per 10-point increase)&quot;,
+                  n_votes = &quot;Number of Votes Cast&quot;)
+  ) |&gt; 
+  select(term, estimate, conf.low, conf.high, statistic, p.value) |&gt; 
+  knitr::kable(
+    digits = 3,
+    caption = &quot;Logistic Regression Results for Voting Accuracy and Becoming the Sole Survivor&quot;,
+    col.names = c(&quot;Predictor&quot;, &quot;Odds Ratio&quot;, &quot;Lower CI&quot;, &quot;Higher CI&quot;, &quot;Test Statistic&quot;, &quot;P-Value&quot;)
+  )
+
+voting_sf</code></pre>
 <table>
 <caption>Logistic Regression Results for Voting Accuracy and Becoming
 the Sole Survivor</caption>
@@ -447,7 +475,41 @@ sole survivor, but there are a lot of castaways in the exiled.
 Therefore, we restricted the data to the finalist which compares winner
 to the castaway who also made it to the end. Second, we stratified by
 season to compare castaways to others in the same season.</p>
+<pre class="r"><code>finalists_fig =
+  voting_wr |&gt; 
+  mutate(
+    group = factor(winner, levels = c(0, 1),
+                   labels = c(&quot;Other Finalists&quot;, &quot;Sole Survivor&quot;))
+  ) |&gt; 
+  ggplot(aes(x = group, y = accuracy, fill = group)) +
+  geom_boxplot(width = 0.5, alpha = 0.6, outlier.shape = NA) +
+  labs(
+    title = &quot;Voting Accuracy Among Finalists&quot;,
+    x     = &quot;&quot;,
+    y     = &quot;Proportion of Votes Cast for the Person Voted Out&quot;
+  ) +
+scale_color_paletteer_d(&quot;rcartocolor::Antique&quot;)
+
+finalists_fig</code></pre>
 <p><img src="outwit_files/figure-html/unnamed-chunk-9-1.png" alt="" width="672" /></p>
+<pre class="r"><code>finalists =
+  glm(winner ~ acc10 + n_votes,
+      data = voting_wr |&gt; filter(finalist),
+      family = binomial )
+bind_rows(
+  tidy(finalists) |&gt; mutate(model = &quot;Finalists Only&quot;)) |&gt; 
+  filter(term == &quot;acc10&quot;) |&gt; 
+  mutate(
+    odds_ratio = exp(estimate),
+    conf.low   = exp(estimate - 1.96 * std.error),
+    conf.high  = exp(estimate + 1.96 * std.error)
+  ) |&gt; 
+  select(model, odds_ratio, conf.low, conf.high, statistic, p.value) |&gt; 
+  knitr::kable(
+    digits = 3,
+    caption = &quot;Sensitivity Analyses for Voting Accuracy and Becoming the Sole Survivor&quot;,
+    col.names = c(&quot;Model&quot;, &quot;Odds Ratio&quot;, &quot;Lower CI&quot;, &quot;Higher CI&quot;, &quot;Test Statistic&quot;, &quot;P-Value&quot;)
+  )</code></pre>
 <table>
 <caption>Sensitivity Analyses for Voting Accuracy and Becoming the Sole
 Survivor</caption>
@@ -493,7 +555,43 @@ within each season. For each castaway, we subtracted the season’s mean
 accuracy and divided by the season’s SD (acc_z). A value of 0 means the
 castaway had an average accuracy for their season, and a value of 1
 means their accuracy was 1 SD above the season average.</p>
+<pre class="r"><code>seasoned_df =
+  voting_wr |&gt; 
+  group_by(season) |&gt; 
+  mutate(acc_z = (accuracy - mean(accuracy)) / sd(accuracy)) 
+
+seasoned_fig =
+  seasoned_df |&gt; 
+  mutate(
+    group = factor(winner, levels = c(0, 1),
+                   labels = c(&quot;Other Castaways&quot;, &quot;Sole Survivor&quot;))
+  ) |&gt; 
+  ggplot(aes(x = group, y = acc_z, fill = group)) +
+  geom_boxplot(width = 0.5, alpha = 0.6, outlier.shape = NA) +
+  labs(
+    title = &quot;Voting Accuracy Relative to the Season Average&quot;,
+    x     = &quot;&quot;,
+    y     = &quot;Accuracy (SDs Above or Below Season Average)&quot;
+  ) 
+
+seasoned_fig</code></pre>
 <p><img src="outwit_files/figure-html/unnamed-chunk-11-1.png" alt="" width="672" /></p>
+<pre class="r"><code>seasoned =
+  glm(winner ~ acc_z + n_votes, data = seasoned_df, family = binomial)
+
+tidy(seasoned) |&gt; 
+  filter(term == &quot;acc_z&quot;) |&gt; 
+  mutate(
+    odds_ratio = exp(estimate),
+    conf.low   = exp(estimate - 1.96 * std.error),
+    conf.high  = exp(estimate + 1.96 * std.error)
+  ) |&gt; 
+  select(term, odds_ratio, conf.low, conf.high, statistic, p.value) |&gt; 
+  knitr::kable(
+    digits = 3,
+    caption = &quot;Voting Accuracy Relative to Others in the Same Season and Becoming the Sole Survivor&quot;,
+    col.names = c(&quot;Predictor&quot;, &quot;Odds Ratio&quot;, &quot;Lower CI&quot;, &quot;Higher CI&quot;, &quot;Test Statistic&quot;, &quot;P-Value&quot;)
+  )</code></pre>
 <table>
 <caption>Voting Accuracy Relative to Others in the Same Season and
 Becoming the Sole Survivor</caption>
@@ -527,6 +625,31 @@ non-significant association.</p>
 <p>Voting accuracy can differ season to season. To compare each castaway
 to only people they played against, we standardized votin accuracy
 within each season.</p>
+<pre class="r"><code>all_season =
+  seasoned_df |&gt;
+  mutate(
+    group = factor(winner, levels = c(0, 1),
+                   labels = c(&quot;Other Castaways&quot;, &quot;Sole Survivor&quot;))
+  ) |&gt;
+  ggplot(aes(x = season, y = acc_z)) +
+  geom_hline(yintercept = 0, linetype = &quot;dashed&quot;) +
+  geom_jitter(
+    data = function(d) filter(d, winner == 0), 
+    aes(color = group), width = 0.2, alpha = 0.4, size = 1.4
+  ) +
+  geom_point(
+    data = function(d) filter(d, winner == 1), 
+    aes(color = group), size = 2
+  ) +
+  scale_x_continuous(breaks = seq(0, 50, 5)) +
+  labs(
+    title = &quot;Voting Accuracy Relative to All 50 Seasons&quot;,
+    x = &quot;Seasons&quot;,
+    y = &quot;Accuracy (SD above/ below season average&quot;
+  ) +
+scale_color_paletteer_d(&quot;rcartocolor::Antique&quot;)
+
+all_season</code></pre>
 <p><img src="outwit_files/figure-html/unnamed-chunk-14-1.png" alt="" width="672" />
 Castaways who voted more accurately than other in their season had
 higher odds of becoming the sole survivor, but the association was not
@@ -540,8 +663,16 @@ significant.</p>
 season, so we will only include those that have the advantages.</p>
 <div id="does-advantages-matter" class="section level2">
 <h2>Does advantages matter?</h2>
+<pre class="r"><code>advantages |&gt;
+    group_by(winner) |&gt; 
+  summarize(
+    n                 = n(),
+    mean_advantages   = mean(n_advantages),
+    pct_any_advantage = 100 * mean(any_advantage),
+    .groups = &quot;drop&quot;
+  ) |&gt; 
+  knitr::kable(digits = 2)</code></pre>
 <table>
-<caption>Advantages and Becoming the Sole Survivor</caption>
 <thead>
 <tr class="header">
 <th align="right">winner</th>
@@ -565,7 +696,31 @@ season, so we will only include those that have the advantages.</p>
 </tr>
 </tbody>
 </table>
+<pre class="r"><code>bind_rows(
+  tidy(normal_adv) |&gt; mutate(model = &quot;Unadjusted&quot;),
+  tidy(adjusted_adv) |&gt; mutate(model = &quot;Adjusted for Tribals and Season&quot;),
+  tidy(all_advantage) |&gt; mutate(model = &quot;Any Advantage (Yes/No)&quot;)
+) |&gt; 
+  filter(term %in% c(&quot;n_advantages&quot;, &quot;any_advantage&quot;)) |&gt; 
+  mutate(
+    odds_ratio = exp(estimate),
+    conf.low   = exp(estimate - 1.96 * std.error),
+    conf.high  = exp(estimate + 1.96 * std.error)
+  ) |&gt; 
+  select(model, term, odds_ratio, conf.low, conf.high, statistic, p.value) |&gt; 
+  mutate(
+    term = recode(term,
+                  n_advantages  = &quot;Per Additional Advantage&quot;,
+                  any_advantage = &quot;Any Advantage vs. None&quot;)
+  ) |&gt; 
+  knitr::kable(
+    digits = 3,
+    caption = &quot;Advantages and Becoming the Sole Survivor&quot;,
+    col.names = c(&quot;Model&quot;, &quot;Comparison&quot;, &quot;Odds Ratio&quot;, &quot;Lower CI&quot;, &quot;Higher CI&quot;,
+                  &quot;Test Statistic&quot;, &quot;P-Value&quot;)
+  )</code></pre>
 <table>
+<caption>Advantages and Becoming the Sole Survivor</caption>
 <colgroup>
 <col width="29%" />
 <col width="22%" />
@@ -631,6 +786,23 @@ councils survived (OR = 2.21, 95% CI: 1.10, 4.43, p-value = 0.026).
 Overall, advantages were positively associated with winning, but the
 confidence intervals are wide and the association weakened after
 accounting for time in the game.</p>
+<pre class="r"><code>advantages |&gt; 
+  mutate(adv_group = if_else(n_advantages &gt;= 3, &quot;3+&quot;, as.character(n_advantages))) |&gt; 
+  group_by(adv_group) |&gt; 
+  summarise(
+    prop_winner = mean(winner),
+    n           = n()
+  ) |&gt; 
+  ggplot(aes(x = adv_group, y = prop_winner, fill = adv_group)) +
+  geom_col(width = 0.6, alpha = 0.8) +
+  geom_text(aes(label = paste0(&quot;n = &quot;, n)), vjust = -0.5) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = &quot;Percent Who Became the Sole Survivor, by Number of Advantages&quot;,
+    x     = &quot;Number of Advantages Found or Received&quot;,
+    y     = &quot;Percent Who Won&quot;
+  ) +
+scale_color_paletteer_d(&quot;rcartocolor::batlow&quot;)</code></pre>
 <p><img src="outwit_files/figure-html/unnamed-chunk-19-1.png" alt="" width="672" /></p>
 </div>
 <div id="advantages-among-finalists" class="section level2">
@@ -639,7 +811,48 @@ accounting for time in the game.</p>
 they might have been voted out early, so this analysis will look at only
 the finalists who would have equal amount of time to hold an
 advantage.</p>
+<pre class="r"><code>advantages_finalists |&gt; 
+  mutate(
+    group = factor(winner, levels = c(0, 1),
+                   labels = c(&quot;Other Finalists&quot;, &quot;Sole Survivor&quot;))
+  ) |&gt; 
+  group_by(group) |&gt; 
+  summarize(
+    mean_advantages = mean(n_advantages),
+    n               = n()
+  ) |&gt; 
+  ggplot(aes(x = group, y = mean_advantages, fill = group)) +
+  geom_col(width = 0.5, alpha = 0.9) +
+  geom_text(aes(label = round(mean_advantages, 2)), vjust = -0.5) +
+  labs(
+    title = &quot;Average Number of Advantages Among Finalists&quot;,
+    x     = &quot;&quot;,
+    y     = &quot;Mean Number of Advantages Found or Received&quot;
+  )  +
+scale_color_paletteer_d(&quot;rcartocolor::Antique&quot;)</code></pre>
 <p><img src="outwit_files/figure-html/unnamed-chunk-21-1.png" alt="" width="672" /></p>
+<pre class="r"><code>bind_rows(
+  tidy(finalist_adv)     |&gt; mutate(model = &quot;Number of Advantages&quot;),
+  tidy(finalist_adv_any) |&gt; mutate(model = &quot;Any Advantage (Yes/No)&quot;)
+) |&gt; 
+  filter(term %in% c(&quot;n_advantages&quot;, &quot;any_advantage&quot;)) |&gt; 
+  mutate(
+    odds_ratio = exp(estimate),
+    conf.low   = exp(estimate - 1.96 * std.error),
+    conf.high  = exp(estimate + 1.96 * std.error)
+  ) |&gt; 
+  select(model, term, odds_ratio, conf.low, conf.high, statistic, p.value) |&gt; 
+  mutate(
+    term = recode(term,
+                  n_advantages  = &quot;Per Additional Advantage&quot;,
+                  any_advantage = &quot;Any Advantage vs. None&quot;)
+  ) |&gt; 
+  knitr::kable(
+    digits = 3,
+    caption = &quot;Advantages and Becoming the Sole Survivor Among Finalists&quot;,
+    col.names = c(&quot;Model&quot;, &quot;Comparison&quot;, &quot;Odds Ratio&quot;, &quot;Lower CI&quot;, &quot;Higher CI&quot;,
+                  &quot;Test Statistic&quot;, &quot;P-Value&quot;)
+  )</code></pre>
 <table style="width:100%;">
 <caption>Advantages and Becoming the Sole Survivor Among
 Finalists</caption>
@@ -703,7 +916,22 @@ had more opportunities to find advantages.</p>
 calculated separately for pre-merge and post-merge.</p>
 <div id="voting-1" class="section level2">
 <h2>Voting</h2>
+<pre class="r"><code>phase_result |&gt;
+  ggplot(aes(x = phase, y = odds_ratio, ymin = conf.low, ymax = conf.high, color = phase)) +
+  geom_pointrange(size = 0.6) +
+  geom_hline(yintercept = 1, linetype = &quot;dashed&quot;) +
+  scale_y_log10() +
+  labs(
+    title = &quot;Voting Accuracy and Winning by phase of the Game&quot;,
+    x = &quot;&quot;,
+    y = &quot;Odds Ratio per 10-Point Increase in Accuracy&quot;
+  ) +
+scale_color_paletteer_d(&quot;rcartocolor::Antique&quot;)</code></pre>
 <p><img src="outwit_files/figure-html/unnamed-chunk-26-1.png" alt="" width="672" /></p>
+<pre class="r"><code>phase_result |&gt;
+  knitr::kable(caption = &quot;Voting Accuracy and Becoming the Sole Survivor, Before and After the Merge&quot;,
+    col.names = c(&quot;Phase of Game&quot;, &quot;Odds Ratio (per 10-point increase)&quot;, &quot;Lower CI&quot;,
+                  &quot;Higher CI&quot;, &quot;Test Statistic&quot;, &quot;P-Value&quot;))</code></pre>
 <table>
 <caption>Voting Accuracy and Becoming the Sole Survivor, Before and
 After the Merge</caption>
@@ -756,6 +984,22 @@ and a 95% CI of 1.09, 1.58. P-value of 0.004.</p>
 season, and labeled each advantage that a castaway found or received as
 pre-merge (before that day) or post-merge (on or after it). We then
 counted each castaway’s advantages in each phase.</p>
+<pre class="r"><code>adv_phase_df |&gt; 
+  group_by(phase, winner) |&gt; 
+  summarize(
+    n                 = n(),
+    mean_advantages   = mean(n_advantages),
+    pct_any_advantage = 100 * mean(n_advantages &gt; 0),
+  .groups = &quot;drop&quot;
+
+  ) |&gt; 
+  ungroup() |&gt; 
+  knitr::kable(
+    digits = 2,
+    caption = &quot;Advantages Found or Received Before and After the Merge, by Outcome&quot;,
+    col.names = c(&quot;Phase of Game&quot;, &quot;Winner (1 = Sole Survivor)&quot;, &quot;Number of Castaways&quot;,
+                  &quot;Mean Advantages&quot;, &quot;% With At Least One Advantage&quot;)
+  )</code></pre>
 <table>
 <caption>Advantages Found or Received Before and After the Merge, by
 Outcome</caption>
@@ -806,7 +1050,25 @@ Outcome</caption>
 </tr>
 </tbody>
 </table>
+<pre class="r"><code>adv_phase_result |&gt;
+  ggplot(aes(x = phase, y = odds_ratio, ymin = conf.low, ymax = conf.high, color = phase)) +
+  geom_pointrange(size = 0.6) +
+  geom_hline(yintercept = 1, linetype = &quot;dashed&quot;) +
+  scale_y_log10() +
+  labs(
+    title = &quot;Advantages and Winning by Phase of the Game&quot;,
+    x     = &quot;&quot;,
+    y     = &quot;Odds Ratio per Additional Advantage (log scale)&quot;
+  ) +
+scale_color_paletteer_d(&quot;rcartocolor::Antique&quot;)</code></pre>
 <p><img src="outwit_files/figure-html/unnamed-chunk-33-1.png" alt="" width="672" /></p>
+<pre class="r"><code>adv_phase_result |&gt;
+  knitr::kable(
+    digits = 3,
+    caption = &quot;Advantages and Becoming the Sole Survivor, Before and After the Merge&quot;,
+    col.names = c(&quot;Phase of Game&quot;, &quot;Odds Ratio (per additional advantage)&quot;, &quot;Lower CI&quot;,
+                  &quot;Higher CI&quot;, &quot;Test Statistic&quot;, &quot;P-Value&quot;)
+  )</code></pre>
 <table style="width:100%;">
 <caption>Advantages and Becoming the Sole Survivor, Before and After the
 Merge</caption>

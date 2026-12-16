@@ -71,7 +71,6 @@ accuracy_df =
     accuracy = mean(accurate),
     n_votes = n(),
     .groups = "drop"
-
   ) 
   
 voting_wr =
@@ -95,7 +94,7 @@ voting_wr |>
 ```
 
 
-```{r, echo = FALSE}
+```{r}
 voting_wr |>
   mutate(
     group = factor(winner, levels = c(0, 1), labels = c("Exiled", "Sole Survivor"))
@@ -117,7 +116,7 @@ The two medians are about the same for both groups, around 0.85. The Sole Surviv
 Is this significant ?
 
 
-```{r, echo = FALSE}
+```{r}
 voting_sf =
 glm(winner ~ acc10 + n_votes, data = voting_wr, family = binomial) |> 
   broom::tidy(exponentiate = TRUE, conf.int = TRUE) |> 
@@ -144,7 +143,7 @@ The voting accuracy OR is 1.29 with the 95% confidence interval of (1.052, 1.614
 
 As the document mentioned earlier, only one castaway could be the sole survivor, but there are a lot of castaways in the exiled. Therefore, we restricted the data to the finalist which compares winner to the castaway who also made it to the end. Second, we stratified by season to compare castaways to others in the same season.
 
-```{r, echo = FALSE}
+```{r}
 finalists_fig =
   voting_wr |> 
   mutate(
@@ -164,7 +163,7 @@ finalists_fig
 ```
 
 
-```{r, echo = FALSE}
+```{r}
 finalists =
   glm(winner ~ acc10 + n_votes,
       data = voting_wr |> filter(finalist),
@@ -192,7 +191,7 @@ Among finalists, higher voting accuracy was associated with slightly higher odds
 
 Voting accuracy can differ from season to season. To compare castaway only to the people they played against, we standardized voting accuracy within each season. For each castaway, we subtracted the season's mean accuracy and divided by the season's SD (acc_z). A value of 0 means the castaway had an average accuracy for their season, and a value of 1 means their accuracy was 1 SD above the season average. 
 
-```{r, echo = FALSE}
+```{r}
 seasoned_df =
   voting_wr |> 
   group_by(season) |> 
@@ -216,7 +215,7 @@ seasoned_fig
 ```
 
 
-```{r, echo = FALSE}
+```{r}
 seasoned =
   glm(winner ~ acc_z + n_votes, data = seasoned_df, family = binomial)
 
@@ -251,7 +250,7 @@ seasoned_df |>
   )
 ```
 
-```{r, echo = FALSE}
+```{r}
 all_season =
   seasoned_df |>
   mutate(
@@ -292,7 +291,7 @@ Advantages, such as hidden immunity idols, were not in earlier season, so we wil
 
 ## Does advantages matter?
 
-```{r, echo = FALSE, results = "hide"}
+```{r, echo = FALSE, result = "hide"}
 advantage_season = 
   advantage_details |>
   filter(version == "US") |>
@@ -323,12 +322,9 @@ advantages =
     any_advantage = as.integer(n_advantages > 0),
     winner        = as.integer(winner)
   )
-
-advantages |>
-  count(winner, any_advantage)
 ```
 
-```{r, echo = FALSE}
+```{r}
 advantages |>
     group_by(winner) |> 
   summarize(
@@ -342,14 +338,14 @@ advantages |>
 
 
 
-```{r, echo = FALSE}
+```{r, echo = FALSE, result = "hide"}
 normal_adv = glm(winner ~ n_advantages, data = advantages, family = binomial)
 adjusted_adv = glm(winner ~ n_advantages + n_tribals + season, data = advantages, family = binomial)
 all_advantage = glm(winner ~ any_advantage + n_tribals, data = advantages, family = binomial)
 ```
 
 
-```{r, echo = FALSE}
+```{r}
 bind_rows(
   tidy(normal_adv) |> mutate(model = "Unadjusted"),
   tidy(adjusted_adv) |> mutate(model = "Adjusted for Tribals and Season"),
@@ -379,7 +375,7 @@ Among castaways in 50 seasons with advantages, 60.0% of Sole Survivors held at l
 
 
 
-```{r, echo = FALSE}
+```{r}
 advantages |> 
   mutate(adv_group = if_else(n_advantages >= 3, "3+", as.character(n_advantages))) |> 
   group_by(adv_group) |> 
@@ -413,7 +409,7 @@ advantages_finalists |>
   count(winner, any_advantage)
 ```
 
-```{r, echo = FALSE, results = "hide"}
+```{r}
 advantages_finalists |> 
   mutate(
     group = factor(winner, levels = c(0, 1),
@@ -441,7 +437,7 @@ finalist_adv     = glm(winner ~ n_advantages,  data = advantages_finalists, fami
 finalist_adv_any = glm(winner ~ any_advantage, data = advantages_finalists, family = binomial)
 ```
 
-```{r, echo = FALSE}
+```{r}
 bind_rows(
   tidy(finalist_adv)     |> mutate(model = "Number of Advantages"),
   tidy(finalist_adv_any) |> mutate(model = "Any Advantage (Yes/No)")
@@ -497,7 +493,7 @@ accuracy_phase =
   )
 ```
 
-```{r, include = FALSE}
+```{r, echo = FALSE}
 pre_phase = 
   glm(winner ~ acc10 + n_votes,
       data = accuracy_phase |> 
@@ -525,7 +521,7 @@ phase_result =
 ```
 
 
-```{r, echo = FALSE}
+```{r}
 phase_result |>
   ggplot(aes(x = phase, y = odds_ratio, ymin = conf.low, ymax = conf.high, color = phase)) +
   geom_pointrange(size = 0.6) +
@@ -541,7 +537,7 @@ scale_color_paletteer_d("rcartocolor::Antique")
 ```
 
 
-```{r, echo = FALSE}
+```{r}
 phase_result |>
   knitr::kable(caption = "Voting Accuracy and Becoming the Sole Survivor, Before and After the Merge",
     col.names = c("Phase of Game", "Odds Ratio (per 10-point increase)", "Lower CI",
@@ -606,7 +602,7 @@ adv_phase_df =
   )
 ```
 
-```{r, echo = FALSE}
+```{r}
 adv_phase_df |> 
   group_by(phase, winner) |> 
   summarize(
@@ -652,7 +648,7 @@ adv_phase_result =
   select(phase, odds_ratio, conf.low, conf.high, statistic, p.value)
 ```
 
-```{r, echo = FALSE}
+```{r}
 adv_phase_result |>
   ggplot(aes(x = phase, y = odds_ratio, ymin = conf.low, ymax = conf.high, color = phase)) +
   geom_pointrange(size = 0.6) +
@@ -667,7 +663,7 @@ scale_color_paletteer_d("rcartocolor::Antique")
 
 ```
 
-```{r, echo = FALSE}
+```{r}
 adv_phase_result |>
   knitr::kable(
     digits = 3,
