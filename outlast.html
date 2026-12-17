@@ -350,6 +350,9 @@ div.tocify {
      
   </a>
 </li>
+<li>
+  <a></a>
+</li>
       </ul>
     </div><!--/.nav-collapse -->
   </div><!--/.container -->
@@ -634,23 +637,37 @@ Survivor.</p></li>
 <pre class="r"><code># advantages found bar graph 
 advantages_fplot= 
 advantages_found |&gt;
+  mutate(prop = round(prop, digits = 2))|&gt;
 ggplot( aes(x =result_cat, y= prop )) +
   geom_col(aes(fill = advantage_Found), position = &quot;dodge&quot;)+ 
     labs(title= &quot;Found Advantage&quot;, 
        y = &quot;Proportion of Found Advantages&quot;, 
        x = &quot;Finalist&quot;, 
-       fill = &quot;Found Advantage&quot;)  
+       fill = &quot;Found Advantage&quot;)  +
+  geom_text(
+    aes(label = prop, group = advantage_Found), 
+    position = position_dodge(width = 0.9), 
+    vjust = -0.3
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1)))
 
 # advantages played bar graph 
 advantages_pplot = 
 advantages_played |&gt;
+mutate(prop = round(prop, digits = 2))|&gt;
 ggplot( aes(x =result_cat, y= prop )) +
   geom_col(aes(fill = advantage_Played), position = &quot;dodge&quot;)+ 
 
     labs(title= &quot;Played Advantage&quot;, 
        y = &quot;Proportion of Played Advantages&quot;, 
        x = &quot;Finalist&quot;, 
-       fill = &quot;Played Advantage&quot;) 
+       fill = &quot;Played Advantage&quot;)  +
+  geom_text(
+    aes(label = prop, group = advantage_Played), 
+    position = position_dodge(width = 0.9), 
+    vjust = -0.3
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1)))
 
 advantages_fplot+advantages_pplot</code></pre>
 <p><img src="outlast_files/figure-html/unnamed-chunk-7-1.png" alt="" width="90%" /></p>
@@ -674,23 +691,27 @@ advantages_found|&gt;
 ) |&gt;
    broom::tidy() |&gt; 
   select(-parameter, -method) |&gt; 
+    mutate(difference =estimate1-estimate2 )|&gt;
+    relocate(difference)|&gt;
     kable(digits = 4, caption = &quot;Two-Sample T-Test Results for Found Advantage - Not Significant&quot;, 
-      col.names = c(&quot;Prop of Runner Ups who found Advantages&quot;, &quot;Prop of Sole Survivors who found Advantages&quot;, &quot;Test Statistic&quot;, &quot;P-Value&quot;, &quot;Lower CI&quot;, &quot;Higer CI&quot;, &quot;Test Type&quot;)
+      col.names = c(&quot;Proportion Difference&quot;,&quot;Prop of Runner Ups who found Advantages&quot;, &quot;Prop of Sole Survivors who found Advantages&quot;, &quot;Test Statistic&quot;, &quot;P-Value&quot;, &quot;Lower CI&quot;, &quot;Higer CI&quot;, &quot;Test Type&quot;)
 )</code></pre>
 <table>
 <caption>Two-Sample T-Test Results for Found Advantage - Not
 Significant</caption>
 <colgroup>
-<col width="29%" />
-<col width="32%" />
-<col width="11%" />
+<col width="14%" />
+<col width="25%" />
+<col width="28%" />
+<col width="9%" />
+<col width="5%" />
+<col width="5%" />
 <col width="5%" />
 <col width="6%" />
-<col width="6%" />
-<col width="7%" />
 </colgroup>
 <thead>
 <tr class="header">
+<th align="right">Proportion Difference</th>
 <th align="right">Prop of Runner Ups who found Advantages</th>
 <th align="right">Prop of Sole Survivors who found Advantages</th>
 <th align="right">Test Statistic</th>
@@ -702,6 +723,7 @@ Significant</caption>
 </thead>
 <tbody>
 <tr class="odd">
+<td align="right">0.1106</td>
 <td align="right">0.44</td>
 <td align="right">0.3294</td>
 <td align="right">1.651</td>
@@ -729,23 +751,27 @@ advantages_played|&gt;
 ) |&gt;
    broom::tidy() |&gt; 
   select(-parameter, -method) |&gt; 
+    mutate(difference =estimate1-estimate2 )|&gt;
+    relocate(difference)|&gt;
     kable(digits = 4, caption = &quot;Two-Sample T-Test Results for Played Advantage- Not Significant&quot;, 
-      col.names = c(&quot;Prop of Runner Ups who played Advantages&quot;, &quot;Prop of Sole Survivors who played Advantages&quot;, &quot;Test Statistic&quot;, &quot;P-Value&quot;, &quot;Lower CI&quot;, &quot;Higer CI&quot;, &quot;Test Type&quot;)
+      col.names = c(&quot;Proportion Difference&quot;, &quot;Prop of Runner Ups who played Advantages&quot;, &quot;Prop of Sole Survivors who played Advantages&quot;, &quot;Test Statistic&quot;, &quot;P-Value&quot;, &quot;Lower CI&quot;, &quot;Higer CI&quot;, &quot;Test Type&quot;)
 )</code></pre>
 <table>
 <caption>Two-Sample T-Test Results for Played Advantage- Not
 Significant</caption>
 <colgroup>
-<col width="29%" />
-<col width="32%" />
-<col width="10%" />
+<col width="13%" />
+<col width="25%" />
+<col width="28%" />
+<col width="9%" />
+<col width="5%" />
+<col width="5%" />
 <col width="5%" />
 <col width="6%" />
-<col width="6%" />
-<col width="7%" />
 </colgroup>
 <thead>
 <tr class="header">
+<th align="right">Proportion Difference</th>
 <th align="right">Prop of Runner Ups who played Advantages</th>
 <th align="right">Prop of Sole Survivors who played Advantages</th>
 <th align="right">Test Statistic</th>
@@ -757,6 +783,7 @@ Significant</caption>
 </thead>
 <tbody>
 <tr class="odd">
+<td align="right">0.0471</td>
 <td align="right">0.4</td>
 <td align="right">0.3529</td>
 <td align="right">0.299</td>
