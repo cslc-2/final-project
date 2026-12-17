@@ -2,8 +2,8 @@
 title: "Final Report"
 output:
   html_document:
-          toc: true
-          toc_float: true
+    toc: true
+    toc_float: true
 ---
 
 # Outwit, Outplay, Outlast: What Makes the Sole Survivor?
@@ -12,25 +12,17 @@ output:
 
 # Motivation and Related Work
 
-Survivor is a reality television competition in which the contestants (castaways) must navigate complex social relationships, form alliances, compete in physical and mental challenges, and make strategic decisions to avoid being eliminated. Throughout the season, castaways are eliminated through votes cast by their fellow competitors. At the end of the season, the remaining finalists must face a jury of previously eliminated castaways whose vote determines who will become the Sole Survivor. With more than two decades of play, the show lets us examine how voting behavior, social dynamics, and individual demographic characteristics are associated with success in the game.
+Survivor is a reality television competition in which the contestants (castaways) must navigate complex social relationships, form alliances, compete in physical and mental challenges, and make strategic decisions to avoid being eliminated. Throughout the season, castaways are eliminated through votes cast by their fellow competitors. At the end of the season, the remaining finalists must face a jury of previously eliminated castaways whose vote determines who will become the Sole Survivor. One sole survivor is crowned each season. With more than two decades of play, the show lets us examine how voting behavior, social dynamics, and individual demographic characteristics are associated with success in the game. We were initially drawn to this topic because we thought it would be interesting to explore how different elements of the game interact and impact the players, especially in determining who would progress further in the game.
 
-As our project title suggests, we were interested in exploring the three core pillars of Survivor: Outwit, Outplay, Outlast. While some castaways may choose to rely heavily on their social relationships and strategic decisions, others may rely more on their ability to perform well in challenges or find advantages that help them progress further in the game. 
-
-* **Outwit** is the social and strategic game: reading who is voting for whom, and finding advantages such as hidden immunity idols. We ask whether voting accurately and holding advantages are associated with becoming the Sole Survivor.
-
-* **Outplay** is the physical game. We ask whether winning challenges improves a castaway's chance of becoming the Sole Survivor, and whether winning makes a castaway a bigger target.
-
-* **Outlast** is the endgame. We ask which strategic and performance characteristics (voting accuracy, challenge wins, finding or playing advantages) distinguish the Sole Survivor from the runners-up at Final Tribal Council.
-
-**Related work.** Our data comes from the fan-made [survivoR](https://github.com/doehm/survivoR) R package, which collects data on every season of the show. 
+As our project title suggests, we were interested in exploring the three core pillars of Survivor: Outwit, Outplay, Outlast. While some castaways may choose to rely heavily on their social relationships and strategic decisions, others may rely more on their ability to perform well in challenges or find advantages that help them progress further in the game.
 
 # Research Questions
+
 ## Initial Questions and How They Evolved
 
-We initially planned to restrict our analyses to seasons 41 through 50 of Survivor. These seasons are commonly known as the New Era, and they follow a shorter, 26-day format. We decided to expand our analyses to include all 50 seasons of the US version of Survivor to increase our sample size, particularly the number of Sole Survivors, and improve the precision of our analyses. 
+We initially planned to restrict our analyses to seasons 41 through 50 of Survivor. These seasons are commonly known as the New Era, and they follow a shorter, 26-day format. We decided to expand our analyses to include all 50 seasons of the US version of Survivor to increase our sample size, particularly the number of Sole Survivors, and improve the precision of our analyses.
 
-Our initial research questions evolved throughout the course of the project as we became more familiar with the datasets and the structure of the game. 
-We wanted to begin with these exploratory questions to better understand who participates in Survivor and whether there were any particularly interesting demographic patterns that could help inform our analyses. 
+We wanted to begin with these exploratory questions to better understand who participates in Survivor and whether there were any particularly interesting demographic patterns that could help inform our analyses.
 
 **Exploratory Demographic Analysis**
 
@@ -72,11 +64,14 @@ While the Outwit and Outplay sections examined associations between strategic de
 
 # Data Sources and Cleaning
 
-All data come from the [survivoR](https://github.com/doehm/survivoR) R package, a fan-made collection of datasets on Survivor (castaways, votes, challenges, advantages, and more). The data is already organized in the package. We used only the US version, seasons 1 through 50, and did not include any of the international editions in our analyses.
+All data come from the [survivoR](https\://github.com/doehm/survivoR) R package, a fan-made collection of datasets on Survivor (castaways, votes, challenges, advantages, and more). The data is already organized in the package. We used only the US version, seasons 1 through 50, and did not include any of the international editions in our analyses.
 
-We began by exploring the different datasets available within the package and identified variables that were relevant to our research questions. Our initial data cleaning utilized `castaways`, `castaway_details`, and `tribe_mapping` datasets. The `castaways` and `castaway_details` datasets contained information about castaway demographics, placements, and game outcomes. We used the `tribe_mapping` dataset to identify whether castaways had reached the merge in season and created a binary variable, `merge_flag`. The merge is a point in the game where tribal lines dissolve, and every castaway is fighting for themselves to stay in the game. 
+We began by exploring the different datasets available within the package and identified variables that were relevant to our research questions. Our initial data cleaning utilized `castaways`, `castaway_details`, and `tribe_mapping` datasets. The `castaways` and `castaway_details` datasets contained information about castaway demographics, placements, and game outcomes. We used the `tribe_mapping` dataset to identify whether castaways had reached the merge in season and created a binary variable, `merge_flag`. The merge is a point in the game where tribal lines dissolve, and every castaway is fighting for themselves to stay in the game.
+
 An important consideration in cleaning our data was that some castaways participated in multiple seasons of Survivor. Since castaways may perform differently across seasons and encounter different cast members, challenges, and game structures, we decided to treat each appearance as a separate observation. Additionally, some castaways had multiple records within the same season because they were eliminated, returned to the game, and were subsequently eliminated again. We removed duplicate castaway-season records to retain one observation per castaway within each season.
+
 After cleaning and selecting our variables of interest, we left-joined the demographic and merge information to the castaway data using castaway identifiers and season information. This resulted in our main dataset, `final_df`, which consisted of 917 castaway-season observations across 50 seasons, including 50 Sole Survivors, 85 non-winning finalists, and 782 eliminated castaways.
+
 This dataset served as the foundation for our subsequent analyses. Depending on the research question, we incorporated additional information from the `vote_history`, `challenge_results`, `advantage_details`, and `advantage_movement` datasets. Additional cleaning and specific variation creation to each research question are described below:
 
 | survivoR dataset | Used for |
@@ -91,11 +86,61 @@ This dataset served as the foundation for our subsequent analyses. Depending on 
 
 ## Outwit: votes and advantages
 
+* We dropped rows with no recorded voter, vote, or person voted out (tribal councils where nobody was eliminated).
+
+* Some tribal councils had ties or revotes, so we kept only the final round of each (the highest `vote_order` within each season, episode, day, and tribe).
+
+* A vote is **accurate** if it was cast for the person voted out that night.
+
+* We counted only votes from nights the castaway survived. A castaway who was voted out cannot have voted for themselves, so their last night would always count as inaccurate and unfairly lower their accuracy.
+
+* Voting accuracy is a castaway's proportion of accurate votes. We scaled it per 10 percentage points (`acc10`) and, for the season analysis, standardized it within each season (`acc_z`, a z-score).
+
+* We labeled each vote pre-merge or post-merge from `tribe_status`, and repeated the accuracy calculation within each phase. We also counted the number of tribal councils survived during each phase of the game. 
+
+**Advantages.**
+
+* We kept only seasons that appear in `advantage_details`, because early seasons had no advantages. Otherwise, early castaways would look like they held zero advantages when none existed.
+
+* From `advantage_movement`, we counted the distinct advantages each castaway found or received (`n_advantages`). Castaways with no records received a count of 0, and we added a yes/no indicator (`any_advantage`).
+
+* Because castaways who last longer have more chances to find advantages, we also counted the tribal councils each castaway survived (`n_tribals`).
+
+* For the season analysis, we centered each castaway's count on the season average.
+
+* For the pre- and post-merge analysis, we found each season's merge day from `tribe_mapping` (the first day with a merged tribe), labeled each advantage as pre-merge (before that day) or post-merge, and kept post-merge rows only for castaways who reached the merge.
+
+## Outplay: challenges and targeting
+
+* From `challenge_results`, we excluded challenges a castaway sat out and created a binary win variable. A challenge counts as won if the castaway won immunity, a reward, or both.
+
+* For each castaway in each season, we calculated the challenges played, challenges won, and win rate, overall and separately for individual, tribal, team, and mixed-format challenges.
+
+* For targeting, we used `vote_history` and kept the first round of voting at post-merge tribal councils. We excluded castaways protected from elimination, then calculated for each eligible castaway at each council the votes received, the share of all votes, and whether they received at least one vote. We joined each council to the castaway's win rate in individual challenges in earlier episodes.
+
+## Outlast: finalists
+
+* We kept only finalists (runners-up and Sole Survivors), and created our own variables, because `castaway_scores` has scores for voting, challenges, and advantages but we could not locate its calculation methods and we could not reproduce it.
+
+* **Voting accuracy** is the castaway's number of votes for the person who was voted out divided by their total votes cast.
+
+* **Challenge wins** is the castaway's challenges won divided by challenges played.
+
+* **Advantages** are two yes/no flags: found at least one advantage (combining "Found" and "Found (beware)") and played at least one advantage. For simplicity, we did not count multiple advantages, whether a found advantage went unused, or whether a played advantage was given to the castaway.
+
+# Analyses and Results
+
+Before testing skill and strategy variables, we described who the castaways are and looked at each variable by outcome. We were particularly interested in whether there were observable patterns in age, occupation, representation, and previous participation.
+
+## Who are the castaways?
+
+We wanted to start by seeing generally who the castaways were before jumping into the specific skill and strategy-related variables that we hypothesized were potential predictors for being sole survivor in the season. First, we plotted each season's Sole Survivor age against the mean castaway age. The Ages vary widely. The mean per season usually falls between 25 and 40, and Sole Survivors range from their early 20s to their late 50s, though most are younger than 40. Second, we looked at occupations. The most common castaway occupations are student (n = 21), attorney (n = 18), and bartender (n = 17), while among Sole Survivors the most common are police officer (n = 3), salon owner (n = 2), and office assistant or case manager (n = 2). These occupations are very different, and there is not one occupation that dominates among winners.
+
+Third, given Survivor’s efforts to increase diversity within its casts, we plotted the percentage of BIPOC and LGBTQ+ castaways by season. BIPOC representation has increased over time, while queer representation has not increased as much. Finally, since returning castaways may have an advantage from prior experience, we plotted castaways who appeared in more than three seasons and marked whether each ever won. Many of them never won, which suggests that there is more to winning than prior experience.
+
+Regarding demographic impacts on winning in Survivor, we expected there to not be extremely obvious trends. The brief exploratory demographic analysis seems to suggest that there is a lot more to the game than just the demographic characteristics we explored, giving us a stronger motivation to explore the dataset further.
+
 ## Outwit: Voting Accuracy and Advantages
-
- 
-For the outwit portion of our project, we were interested in examining whether strategic decisions, particularly voting accuracy, and advantages, were associated with becoming the Sole Survivor. We were also interested in exploring whether these associations changed depending on the stage of the game (pre merge vs. post merge). 
-
 
 **Voting Accuracy**
 
@@ -103,21 +148,21 @@ We found that the median voting accuracy is about 85% for both Sole Survivors an
 
 We conducted logistic regression analyses to examine the association between voting accuracy and becoming the Sole Survivor. Voting accuracy was scaled so that the resulting odds ratios represented a 10-percentage-point increase in voting accuracy.
 
-After adjusting for the number of votes cast, we found that a 10-percentage-point increase in voting accuracy was associated with 20% higher odds of becoming the Sole Survivor (OR = 1.20, p = 0.019). However, when we restricted our analysis to finalists, the association was smaller and was no longer statistically significant (OR = 1.10, p = 0.464).
+After adjusting for the number of votes cast, we found that a 10-percentage-point increase in voting accuracy was associated with 29% higher odds of becoming the Sole Survivor (OR = 1.29, p = 0.019). However, when we restricted our analysis to finalists, the association was smaller and was no longer statistically significant (OR = 1.10, p = 0.464).
 
 We were also interested in whether differences in voting accuracy across seasons influenced our findings. We standardized voting accuracy within each season and examined its association with becoming the Sole Survivor. A one-standard-deviation increase in voting accuracy was associated with 43% higher odds of becoming the Sole Survivor, although this association was not statistically significant (OR = 1.43, p = 0.143).
 
-When examining voting accuracy separately before and after the merge, we observed different patterns. Pre-merge voting accuracy was not significantly associated with becoming the Sole Survivor (OR = 1.00, p = 0.900). However, a 10-percentage-point increase in post-merge voting accuracy was associated with 31% higher odds of becoming the Sole Survivor (OR = 1.31, p = 0.0004).
+When examining voting accuracy separately before and after the merge, we observed different patterns. Pre-merge voting accuracy was not significantly associated with becoming the Sole Survivor (OR = 1.00, p = 0.900). However, a 10-percentage-point increase in post-merge voting accuracy was associated with 31% higher odds of becoming the Sole Survivor (OR = 1.31, p = 0.004).
 
 These findings suggest that voting accuracy may be particularly relevant during the post-merge stage of the game, when castaways are competing more directly against one another. However, voting accuracy alone may be less useful in distinguishing Sole Survivors from other castaways who have also reached the Final Tribal Council.
 
-**Advantages** 
+**Advantages**
 
 In addition to voting accuracy, we were interested in examining whether finding or receiving advantages was associated with becoming the Sole Survivor. Advantages, such as immunity idols and other strategic tools, can allow castaways to protect themselves from elimination or influence voting outcomes.
 
-Descriptively, we found that the advantages show a larger difference as compared to voting accuracy. In the 40 seasons with advantage data, 60.0% of Sole Survivors held at least one advantage, compared with 26.8% of other castaways (mean 0.92 vs. 0.37 advantages). The percentage who won rises with the number of advantages held, from about 3% with none to about 24% with three or more, though the last group is small (17 castaways). Timing also appears to matter descriptively: before the merge, 32.5% of Sole Survivors held an advantage compared with 20.9% of other castaways, and after the merge the gap was larger (40.0% vs. 15.5%, among castaways who reached the merge).
+Descriptively, we found that the advantages show a larger difference as compared to voting accuracy. In the seasons with advantage data, 60.0% of Sole Survivors held at least one advantage, compared with 26.8% of other castaways (mean 0.92 vs. 0.37 advantages). The percentage who won rises with the number of advantages held, from about 3% with none to about 24% with three or more, though the last group is small (17 castaways). Timing also appears to matter descriptively: before the merge, 32.5% of Sole Survivors held an advantage compared with 20.9% of other castaways, and after the merge the gap was larger (40.0% vs. 15.5%, among castaways who reached the merge).
 
-In our unadjusted logistic regression analysis, each additional advantage acquired was associated with 93% higher odds of becoming the Sole Survivor (OR = 1.93, p < 0.0001). However, after accounting for the number of tribal councils that survived and season, the association was smaller and was no longer statistically significant (OR = 1.36, p = 0.096).
+In our unadjusted logistic regression analysis, each additional advantage acquired was associated with 93% higher odds of becoming the Sole Survivor (OR = 1.93, p < 0.001). However, after accounting for the number of tribal councils that survived and season, the association was smaller and was no longer statistically significant (OR = 1.36, p = 0.096).
 
 When examining whether a castaway acquired at least one advantage, rather than the total number of advantages acquired, we found that castaways who acquired an advantage had higher odds of becoming the Sole Survivor after adjusting for the number of tribal councils that survived (OR = 2.21, p = 0.026).
 
@@ -127,85 +172,47 @@ We also examined advantages acquired before and after the merge separately. Alth
 
 Overall, our findings suggest that acquiring advantages may be associated with success in Survivor, although some of this association may reflect differences in how long castaways remain in the game. Similar to voting accuracy, acquiring advantages did not clearly distinguish Sole Survivors from non-winning finalists.
 
+## Outplay: Challenge Performance
 
-## Outplay: challenges and targeting
+We began our exploratory analysis by generating summary statistics and boxplots to compare the total number of challenges won and challenge win rates across the three game outcome groups. While Sole Survivors won more challenges on average (8.58) than non-winning finalists (7.65) and eliminated castaways (4.63), their overall challenge win rates were relatively similar (40.9%, 37.1%, and 40.4%, respectively).
 
-* From `challenge_results`, we excluded challenges a castaway sat out and created a binary win variable. A challenge counts as won if the castaway won immunity, a reward, or both.
-* For each castaway in each season, we calculated the challenges played, challenges won, and win rate, overall and separately for individual, tribal, team, and mixed-format challenges.
-* We left-joined these to `final_df` by castaway ID and season. The final Outplay dataset has 917 castaway-season observations: 782 eliminated castaways, 85 non-winning finalists, and 50 Sole Survivors.
-* For targeting, we used `vote_history` and kept the first round of voting at post-merge tribal councils. We excluded castaways protected from elimination, then calculated for each eligible castaway at each council the votes received, the share of all votes, and whether they received at least one vote. We joined each council to the castaway's win rate in individual challenges in earlier episodes.
+However, when we examined challenge performance separately by challenge format, we observed a more distinct pattern for individual challenges. Sole Survivors had the highest average individual challenge win rate (22.2%), followed by non-winning finalists (17.5%) and eliminated castaways (12.0%).
 
-## Outlast: finalists
+We then conducted two unadjusted logistic regression analyses, with becoming the Sole Survivor as the outcome variable and overall challenge win rate and individual challenge win rate as our predictor variables. We also scaled the predictor variables so that the odds ratios represented a 10-percentage point increase in challenge win rates.
 
-* We kept only finalists (runners-up and Sole Survivors), and created our own variables, because `castaway_scores` has scores for voting, challenges, and advantages but its calculation is not documented and we could not reproduce it.
-* We kept the original tribe, treated returning players as separate castaways (using a castaway-by-season ID), and used only the US version.
-* **Voting accuracy** is the castaway's number of votes for the person who was voted out divided by their total votes cast.
-* **Challenge wins** is the castaway's challenges won divided by challenges played.
-* **Advantages** are two yes/no flags: found at least one advantage (combining "Found" and "Found (beware)") and played at least one advantage. For simplicity, we did not count multiple advantages, whether a found advantage went unused, or whether a played advantage was given to the castaway.
+We did not find a statistically significant association between overall challenge win rate and becoming the Sole Survivor (OR = 1.02, 95% CI: 0.88–1.18, p = 0.776). But we did find that a 10-percentage-point increase in individual challenge win rate was associated with 21% higher odds of becoming the Sole Survivor (OR = 1.21, 95% CI: 1.07–1.35, p = 0.002). These findings were consistent with our exploratory analyses and suggest that individual challenge performance may be particularly relevant to a castaway ‘s success in the game.
 
-# Exploratory Analysis
+Additionally, we also wanted to explore whether castaways who performed well in individual challenges were more likely to receive votes against them after the merge.
 
-Before testing skill and strategy variables, we described who the castaways are and looked at each variable by outcome. We started with demographics because any strong demographic pattern would limit how we interpret later results.
+For our exploratory analysis, we compared voting outcomes between castaways who had previously won at least one individual challenge and those who had participated in individual challenges but had not won any. We found that castaways with at least one prior individual challenge win received votes against them more frequently (46.6%) than those with no prior wins (34.8%). They also received a higher proportion of votes on average (22.7% compared to 14.4%).
 
-## Who are the castaways?
+We then conducted an unadjusted logistic regression analysis, with receiving at least one vote at tribal council as our outcome variable and prior individual challenge win rate as our predictor variable. Our results show that a 10-percentage-point increase in prior individual challenge win rate was associated with 5.3% higher odds of receiving at least one vote at tribal council (OR = 1.053, 95% CI: 1.012–1.095). Although this was a relatively small increase, our findings suggest that castaways who perform well in individual challenges may be perceived as greater threats by other contestants. However, these results should be interpreted with caution as we did not account for repeated observations of the same castaways across tribal councils or how far the castaways then progressed in the game.
 
-We made four descriptive views of the castaways. First, we plotted each season's Sole Survivor age against the mean castaway age. Ages vary widely: the mean per season usually falls between 25 and 40, and Sole Survivors range from their early 20s to their late 50s, though most are younger than 40, so we saw no strong trend. Second, we looked at occupations. The most common castaway occupations are student (n = 21), attorney (n = 18), and bartender (n = 17), while among Sole Survivors the most common are police officer (n = 3), salon owner (n = 2), and office assistant or case manager (n = 2). These occupations are very different, and no occupation dominates among winners.
+## Outlast
 
-Third, because Survivor has tried to increase representation of minoritized groups, we plotted the percentage of BIPOC and LGBTQ+ castaways by season. BIPOC representation has increased over time, while queer representation has not increased as much. Finally, since returning castaways may have an advantage from prior experience, we plotted castaways who appeared in more than three seasons and marked whether each ever won. Many of them never won, which suggests that there is more to winning than prior experience.
+For the final portion of our project, we were interested in examining what distinguishes Sole Survivors from non-winning finalists. While strategic decisions and challenge performance may help castaways remain in the game, becoming the Sole Survivor ultimately depends on receiving votes from members of the jury at the Final Tribal Council.
 
-## Outwit: voting accuracy and advantages
+We restricted our analysis to castaways who reached the Final Tribal Council and examined three characteristics of interest: voting accuracy, challenge win rates, and the finding or playing of advantages.
 
-Median voting accuracy is about 85% for both Sole Survivors and other castaways. Sole Survivors have a tighter spread (most between about 75% and 95%, none below 55%), while other castaways range from 0 to 100%. The low end is largely small-sample noise: a castaway who cast only one vote can score only 0 or 100%, and winners cast many votes. This is why we adjusted for the number of votes cast in our models.
+Sole Survivors won a slightly higher share of challenges than runners-up (40.6% vs. 37.6%). Most finalists, winners and runners-up alike, neither found nor played an advantage.
 
-Advantages show a larger difference. In the 40 seasons with advantage data, 60.0% of Sole Survivors held at least one advantage, compared with 26.8% of other castaways (mean 0.92 vs. 0.37 advantages). The percentage who won rises with the number of advantages held, from about 3% with none to about 24% with three or more, though the last group is small (17 castaways). Timing also appears to matter descriptively: before the merge, 32.5% of Sole Survivors held an advantage compared with 20.9% of other castaways, and after the merge the gap was larger (40.0% vs. 15.5%, among castaways who reached the merge).
+We began by comparing voting accuracy and challenge win rates between Sole Survivors and non-winning finalists. We expected that voting accuracy would be different, since the jury members who are voting for a winner may have been voted off by one of the finalists. However, among finalists, both groups demonstrated high voting accuracy on average.
 
-The table below summarizes the main Outwit comparisons between Sole Survivors and all other castaways.
+To further explore differences in challenge performance, we conducted a Welch's two-sample t-test comparing mean challenge win rates between Sole Survivors and non-winning finalists. We did not find a statistically significant difference in mean challenge win rates between the two groups.
 
-| Measure | Sole Survivors | Other castaways |
-|:--|--:|--:|
-| Median voting accuracy | about 85% | about 85% |
-| Held at least one advantage (40 seasons with advantage data) | 60.0% | 26.8% |
-| Mean number of advantages held | 0.92 | 0.37 |
-| Held an advantage before the merge | 32.5% | 20.9% |
-| Held an advantage after the merge (among those who reached the merge) | 40.0% | 15.5% |
+We then conducted two-sample tests for proportions to examine whether Sole Survivors and non-winning finalists differed in the proportion who had found or played at least one advantage. Neither comparison was statistically significant.
 
-These descriptive differences are partly a time-in-the-game effect, because castaways who last longer have more opportunities to find advantages. That is why we added the finalist, within-season, and adjusted analyses below.
+Additionally, we examined the odds of becoming the Sole Survivor among finalists based on whether they had found or played an advantage. Finalists who found an advantage had approximately 1.6 times the odds of becoming the Sole Survivor compared to those who did not find an advantage. Finalists who played an advantage had approximately 1.2 times the odds of becoming the Sole Survivor compared to those who did not play an advantage. However, neither association was statistically significant.
 
-## Outplay: challenge performance
+We initially expected that voting accuracy, challenge performance, and advantages might distinguish Sole Survivors from non-winning finalists. However, our descriptive comparisons and statistical analyses did not provide strong evidence that these characteristics consistently distinguish the two groups.
 
-We compared total challenges won and challenge win rates for eliminated castaways, non-winning finalists, and Sole Survivors, using summary tables and boxplots.
+One possible explanation is that castaways who reach the Final Tribal Council have already demonstrated a certain degree of strategic or competitive ability. At this stage, other factors, such as relationships with jury members, how castaways communicate their strategic decisions, and how jury members perceive their overall gameplay, may become particularly important.
 
-| Measure | Eliminated | Non-winning finalists | Sole Survivors |
-|:--|--:|--:|--:|
-| Mean challenges won | 4.63 | 7.65 | 8.58 |
-| Mean overall win rate | 40.4% | 37.1% | 40.9% |
-| Mean individual challenge win rate | 12.0% | 17.5% | 22.2% |
+# Regression Results
 
-Sole Survivors won the most challenges, but only because castaways who last longer play more of them; their overall win rates are similar to eliminated castaways. The pattern for individual challenges is different, and a similar pattern holds for tribal challenges. Team challenge win rates vary widely, particularly among eliminated castaways, who played an average of only 1.91 team challenges. This motivated us to model individual challenge performance separately. Individual challenges mostly occur after the merge, so this comparison only includes castaways who had the chance to play them.
-
-For targeting, castaways with at least one prior individual challenge win received votes at 46.6% of post-merge councils where they were vulnerable, compared with 34.8% for castaways who had played individual challenges but not won. Their average share of votes was also higher (22.7% vs. 14.4%).
-
-## Outlast: finalists
-
-Among finalists, Sole Survivors and runners-up have comparable voting accuracy (finalists voted for the castaway leaving about 80% to 83% of the time on average), and the runners-up distribution is a little wider with more low-accuracy castaways. Sole Survivors won a slightly higher share of challenges than runners-up (40.6% vs. 37.6%). Most finalists, winners and runners-up alike, neither found nor played an advantage.
-
-| Measure | Sole Survivors | Runners-up |
-|:--|--:|--:|
-| Mean share of challenges won | 40.6% | 37.6% |
-
-## Are the results what we expected?
-
-We expected no obvious demographic trends, and that is what we found. Our main prediction was that certain strategies would determine who becomes the Sole Survivor. There were measures that predicted winning in the full population, but mostly because winners were able to have more chances to vote, compete, find advantages, and tribal councils. We also expected voting accuracy to differ among finalists, since jury members may have been voted out by one of the finalists. Instead finalists on average voted accurately at similar high rates.
-
-The finding that only post-merge voting accuracy and individual challenge performance stayed significant was not something we predicted, though it fits the structure of the game: after the merge, every vote counts toward who stays, and challenges become individual.
-
-# Additional Analysis
-
-We used logistic regression for Outwit and Outplay, and two-group tests for Outlast. We report odds ratios (OR) with 95% confidence intervals and judge significance at the 0.05 level. All analyses are observational, so we describe associations, not causes.
+We used logistic regression for Outwit and Outplay, and two-group tests and logistic regression for Outlast. We report odds ratios (OR) with 95% confidence intervals and judge significance at the 0.05 level. All analyses are observational, so we describe associations, not causes.
 
 ## Outwit
-
-In every Outwit model the outcome is whether a castaway became the Sole Survivor. The voting models adjust for the number of votes cast, and the advantage models adjust for tribal councils survived. We then re-ran each analysis in the subgroups that make the comparison fairer: finalists only (who all played to the end), standardized within season, and separately before and after the merge. In the phase models, the post-merge group includes only castaways who reached the merge.
 
 **Voting accuracy**
 
@@ -216,8 +223,6 @@ In every Outwit model the outcome is whether a castaway became the Sole Survivor
 | Within season (per 1 SD above the season average) | 1.43 (0.89, 2.31) | 0.143 | Not significant |
 | Pre-merge votes (per 10 points) | 1.0 (0.90, 1.11) | 0.90 | Not significant |
 | Post-merge votes (per 10 points) | 1.31 (1.09, 1.58) | 0.004 | Significant |
-
-Voting accuracy is associated with winning across all castaways, but the association weakens or disappears when we compare the winner to castaways who played a similar length of time (finalists) or to others in the same season. The exception is post-merge accuracy, which stays significant.
 
 **Advantages**
 
@@ -231,49 +236,76 @@ Voting accuracy is associated with winning across all castaways, but the associa
 | Pre-merge, per additional advantage | 1.46 (0.92, 2.32) | 0.105 | Not significant |
 | Post-merge, per additional advantage | 1.58 (0.96, 2.61) | 0.072 | Not significant |
 
-The unadjusted advantage association is strong, but it shrinks from OR 1.93 to 1.36 after accounting for time in the game, and to 1.21 among finalists. The pre- and post-merge estimates are similar and their confidence intervals overlap, so we found no evidence that the timing of advantages matters. [Team to add: the result of the season-stratified advantage analysis (advantages centered on the season average).]
-
 ## Outplay
-
-We fit two unadjusted logistic regressions with becoming the Sole Survivor as the outcome, one for overall challenge win rate and one for individual challenge win rate (among castaways who played individual challenges). We scaled the predictors so each odds ratio is per 10-percentage-point increase in win rate. We then fit a third unadjusted logistic regression with receiving at least one vote at a post-merge tribal council as the outcome and prior individual challenge win rate as the predictor.
 
 | Analysis | Odds ratio (95% CI) | p-value | Result |
 |:--|:--|:--|:--|
 | Overall challenge win rate and becoming Sole Survivor | 1.02 (0.88, 1.18) | 0.776 | Not significant |
 | Individual challenge win rate and becoming Sole Survivor | 1.21 (1.07, 1.35) | 0.002 | Significant |
-| Prior individual challenge win rate and receiving a vote | 1.053 (1.012, 1.095) | [Team to add from the knitted table] | Significant (interval excludes 1) |
-
-A 10-point higher individual challenge win rate is associated with 21% higher odds of becoming the Sole Survivor, and a 10-point higher prior individual win rate is associated with 5.3% higher odds of receiving a vote at tribal council.
+| Prior individual challenge win rate and receiving a vote | 1.053 (1.012, 1.095) | 0.0104 | Significant (unadjusted; repeated observations not accounted for) |
 
 ## Outlast
 
-Outlast compares the two kinds of finalists, runners-up and Sole Survivors, so every castaway in this analysis reached Final Tribal Council.
-
 | Analysis | Difference (95% CI) | p-value | Result |
 |:--|:--|:--|:--|
-| Challenges won, Sole Survivors vs. runners-up (Welch t-test, difference in mean proportion) | 3.0 percentage points (40.6% vs. 37.6%) [Team to add CI] | [Team to add from the knitted table] | Not significant |
-| Found an advantage (two-proportion z-test, difference in proportions) | 0.44 (-0.06, | [Team to add from the knitted table] | Not significant |
-| Played an advantage (two-proportion z-test, difference in proportions) | [Team to add from the knitted table] | [Team to add from the knitted table] | Not significant |
+| Found an advantage (two-proportion z-test, difference in proportions) | 0.11 (-0.06, 0.28) | 0.20 | Not significant |
+| Played an advantage (two-proportion z-test, difference in proportions) | 0.05 (-0.13, 0.21) | 0.58 | Not significant |
+
+The second table shows the logistic regressions for becoming the Sole Survivor.
 
 | Analysis | Odds ratio (95% CI) | p-value | Result |
 |:--|:--|:--|:--|
-| Found vs. did not find an advantage and becoming Sole Survivor (odds ratio) | 1.6 (0.78,3.30) | 0.20 | Not significant |
-| Played vs. did not play an advantage and becoming Sole Survivor (odds ratio) | 1.2 (0.60,2.51) | 0.58 | Not significant |
+| Found vs. did not find an advantage | 1.6 (0.78, 3.30) | 0.20 | Not significant |
+| Played vs. did not play an advantage | 1.2 (0.59, 2.51) | .58 | Not significant |
 
+## Overall Discussion
+
+Our exploratory demographic analyses did not reveal particularly obvious patterns in age, occupation, or previous participation that consistently distinguished Sole Survivors from other castaways. Although we observed changes in the demographic representation of castaways over time, there was considerable variation in the characteristics of Sole Survivors across seasons.
+
+For Outwit, we found that voting accuracy was positively associated with becoming the Sole Survivor, particularly when examining post-merge voting accuracy. We also found that acquiring advantages was associated with higher odds of becoming the Sole Survivor in some of our analyses. However, several of these associations became smaller or were no longer statistically significant when we accounted for how long castaways remained in the game or restricted our analyses to finalists. This highlights the importance of considering the opportunities that castaways have to demonstrate strategic performance throughout a season.
+
+This finding highlights an interesting trade-off in Survivor. Performing well in individual challenges may help castaways remain in the game, particularly when challenges provide immunity from elimination. However, demonstrating strong challenge performance may also influence how other castaways perceive them and potentially make them bigger targets when they are vulnerable to elimination.
+
+Lastly, our Outlast analyses suggested that the characteristics associated with success throughout the game may not necessarily distinguish Sole Survivors from non-winning finalists. Among finalists, we did not find statistically significant differences in overall challenge win rates or the proportions who found or played advantages. Voting accuracy was also generally high among finalists.
+
+When considering our findings together, an interesting pattern emerged regarding the different stages of Survivor. Strategic decisions and individual challenge performance may be associated with a castaway's ability to succeed throughout the game, but reaching the Final Tribal Council and ultimately receiving the votes needed to become the Sole Survivor may involve different considerations.
+
+Our findings suggest that there is more to winning Survivor than performing well in any single aspect of the game. The relationships between strategic decisions, challenge performance, social dynamics, and jury perceptions are likely complex and may vary considerably across seasons.
 
 # Limitations and Conclusion
 
 ## Limitations
 
-* **Observational data.** We can only describe associations. Castaways in a strong position may vote accurately, hold advantages, and win challenges, and also be more likely to win the game.
-* **Few winners.** There are 50 Sole Survivors (40 in the seasons with advantage data), so our confidence intervals are wide. A non-significant result means we cannot rule out a moderate effect, not that there is none.
-* **Time in the game.** Castaways who last longer have more votes, challenges, and chances to find advantages. We adjusted for this where we could (votes cast, tribal councils survived, finalists only), but not completely.
-* ** Inaccurate data due to early exits.** Castaways voted out early cast few votes, so their accuracy is imprecise.
-* **How we measured votes and advantages.** An accurate vote means a vote for the person voted out, so it does not capture strategic votes for another target or votes cancelled by an idol. Our advantage counts include advantages that were received from others and do not capture whether or how they were used. In Outlast, we used simple found and played flags.
-* **Outplay models.** The Outplay models are unadjusted and do not account for repeated observations of the same castaway across tribal councils, returning players, or how far castaways progressed. Only individual challenges from earlier episodes count toward targeting, so challenges earlier on the same day are missed.
+There are several limitations to our project that should be considered when interpreting our findings. First, Survivor has undergone considerable changes throughout its 50 seasons, including changes in the length of the game, the number of castaways, challenge formats, the availability of advantages, and voting rules. Although expanding our analyses to all 50 seasons increased our sample size, these differences may influence the comparability of castaway performance across seasons.
 
+Secondly, our data are observational, so we can only describe associations. Castaways in a strong position may vote accurately, hold advantages, and win challenges, and also be more likely to win the game for reasons we did not measure.
+
+Third, our data were obtained from a publicly available, fan-maintained R package. Although the package contains detailed information on different aspects of Survivor, the accuracy and completeness of the data depend on the information available to its contributors. Certain demographic characteristics may be missing or inconsistently recorded. Our exploratory demographic analyses were also primarily descriptive and did not account for other factors that may influence associations between demographic characteristics and game outcomes.
+
+Next, the castaways who remain in the game longer have more opportunities to participate in challenges, cast votes and acquire advantages. Although we attempted to account for these differences by examining proportions rather than total counts and adjusting for the number of votes cast or tribal councils survived in some of our models, differences in opportunities may still influence our findings.
+
+Finally, our measures of strategic performance also have limitations. For example, voting accuracy was defined based on whether a castaway voted for the person who was ultimately eliminated. However, voting against the person who was eliminated may not always be the most strategically beneficial decision. Castaways may intentionally vote differently from the majority as part of a broader strategy, such as splitting votes or maintaining alliances. Similarly, our measures of advantages did not fully capture the circumstances under which advantages were acquired or played, or whether their use was strategically beneficial.
+
+Future analyses could examine how strategic decisions and challenge performance change throughout individual seasons, account for repeated observations and season-level differences, and incorporate additional measures of social relationships and jury voting behavior. It would also be interesting to compare patterns between different eras of Survivor to better understand how changes in the structure of the game may influence the characteristics associated with becoming the Sole Survivor.
 
 ## Conclusion
 
-The secret to becoming the Sole Survivor remains a mystery. Voting accurately, finding advantages, and winning challenges are each associated with winning in the full cast, but most of these associations weaken once we compare winners to castaways who played for a similar length of time, and none separates the Sole Survivor from the runners-up at Final Tribal Council. The two measures that held up are voting accuracy after the merge and individual challenge win rate, and the second comes with a cost: individual challenge winners are also more likely to be voted for. Together, our results suggest that surviving the early game, playing well after the merge, and winning the right challenges all help, but that the final outcome depends on factors our data do not capture, such as alliances, social relationships, and the jury.
+The secret to becoming the Sole Survivor remains a mystery. Voting accurately, finding advantages, and winning individual challenges are each associated with winning in the full cast, but most of these associations weaken once we compare winners to castaways who played for a similar length of time, and we did not find strong evidence that these measures separate the Sole Survivor from the runners-up at Final Tribal Council. The two measures that held up are voting accuracy after the merge and individual challenge win rate, and the second comes with a cost: individual challenge winners are also more likely to be voted for. Together, our results suggest that surviving the early game, playing well after the merge, and winning the right challenges are associated with success, but that the final outcome depends on factors our data do not capture, such as alliances, social relationships, and the jury.
 
+**References**
+
+CBS. *Survivor*. [https://www.cbs.com/shows/survivor/about/](https://www.cbs.com/shows/survivor/about/)
+
+Hocking, D. *survivoR: Data from the TV Series Survivor*. [https://github.com/doehm/survivoR](https://github.com/doehm/survivoR)
+
+## Project Resources
+
+Project website: [https://cslc-2.github.io/final-project/](https://cslc-2.github.io/final-project/)
+
+GitHub repository: [https://github.com/cslc-2/final-project](https://github.com/cslc-2/final-project)
+
+Outwit analysis: [https://cslc-2.github.io/final-project/outwit.html](https://cslc-2.github.io/final-project/outwit.html)
+
+Outplay analysis: [https://cslc-2.github.io/final-project/outplay.html](https://cslc-2.github.io/final-project/outplay.html)
+
+Outlast analysis: [https://cslc-2.github.io/final-project/outlast.html](https://cslc-2.github.io/final-project/outlast.html)
