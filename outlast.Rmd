@@ -359,6 +359,7 @@ advantages_pplot =
 advantages_played |>
 ggplot( aes(x =result_cat, y= prop )) +
   geom_col(aes(fill = advantage_Played), position = "dodge")+ 
+
     labs(title= "Played Advantage", 
        y = "Proportion of Played Advantages", 
        x = "Finalist", 
