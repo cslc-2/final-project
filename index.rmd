@@ -16,8 +16,13 @@ output:
 <img src="images/Survivor_US_TV_logo.png" style="width:40%;display: block; margin: auto;">
 
 
-# Outwit, Outplay, Outlast: What makes a Sole Survivor?
+<style>
+h1, h2, h3 {
+  text-align: center;
+}
+</style>
 
+# Outwit, Outplay, Outlast: What makes a Sole Survivor?
 
 
 <img src="images/cover photo.jpg"width="75%" style="display: block; margin: auto;">
@@ -43,8 +48,11 @@ Lastly, for the [Outlast](outlast.html) portion, we are interested in exploring 
 
 <br><br>
 
+
+
 ### Contributors: 
-Christina Chen, Dominique Tzou, Hubert Chang, Liam Albert and Natasha Woon
+<div style="text-align: center;">Christina Chen, Dominique Tzou, Hubert Chang, Liam Albert and Natasha Woon</div>
+
 
 
 
