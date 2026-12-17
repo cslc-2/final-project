@@ -11,6 +11,8 @@ navbar:
       href: outplay.html
     - text: "Outlast"
       href: outlast.html
+    - text: "Report"
+      href: report.html
     - icon: fa-github
       href: https://github.com/cslc-2/final-project
 output:

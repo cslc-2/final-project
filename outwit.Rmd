@@ -48,14 +48,14 @@ votes_df =
   mutate(
     survived_night = castaway_id != voted_out_id,
     accurate = as.integer(vote_id == voted_out_id),
-    phase = if_else(tribe_status == "Merged", "Post-merge", "pre-merge")
+    phase = if_else(tribe_status == "Merged", "Post-merge", "Pre-merge")
   )
 ```
 
 
 We defined a vote as accurate if the castaway voteed for the person who was voted out that night. We only counted votes from nights that the castaway survived. A castaway who was voted out could not vote for themsevles, so their elimination night would be counted as inaccurate, therefore, it would lower the accuracy of everyone else. A voting accuracy is the proprotion of their counted votes that were accurate. 
 
-We also labeled each votes as pre-merge or post merge using tribe status, so that it can be stratified.
+We also labeled each votes as pre-merge or post-merge using tribe status, so that it can be stratified.
 
 # Voting
 
@@ -497,7 +497,7 @@ accuracy_phase =
 pre_phase = 
   glm(winner ~ acc10 + n_votes,
       data = accuracy_phase |> 
-      filter(phase == "pre-merge"),
+      filter(phase == "Pre-merge"),
       family = binomial)
 
 post_phase = 
