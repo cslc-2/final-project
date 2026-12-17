@@ -15,6 +15,7 @@ navbar:
       href: report.html
     - icon: fa-github
       href: https://github.com/cslc-2/final-project
+    -
 output:
   html_document:
     theme: flatly
