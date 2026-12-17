@@ -53,6 +53,11 @@ Lastly, for the [Outlast](outlast.html) portion, we are interested in exploring 
 ### Contributors: 
 <div style="text-align: center;">Christina Chen, Dominique Tzou, Hubert Chang, Liam Albert and Natasha Woon</div>
 
+<br><br>
+
+### Video:
+<div style="text-align: center;">[Website Screencast](https://youtu.be/QFmAPhCtkLk)
+
 
 
 
