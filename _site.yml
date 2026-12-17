@@ -1,7 +1,7 @@
 name: "Survivors"
 output_dir: "."
 navbar:
-  title: "Outwit, Outplay, Outlast: What makes the Sole Survivor?"
+  title: "Outwit, Outplay, Outlast: What makes a Sole Survivor?"
   right:
     - text: "Who Are The Castaways?"
       href: exploratory.html
