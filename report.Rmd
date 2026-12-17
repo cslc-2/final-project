@@ -191,10 +191,7 @@ Among finalists, Sole Survivors and runners-up have comparable voting accuracy (
 
 | Measure | Sole Survivors | Runners-up |
 |:--|--:|--:|
-| Mean voting accuracy | [Team to add from the knitted table] | [Team to add from the knitted table] |
 | Mean share of challenges won | 40.6% | 37.6% |
-| Found an advantage | [Team to add from the knitted table] | [Team to add from the knitted table] |
-| Played an advantage | [Team to add from the knitted table] | [Team to add from the knitted table] |
 
 ## Are the results what we expected?
 
@@ -252,16 +249,16 @@ A 10-point higher individual challenge win rate is associated with 21% higher od
 
 Outlast compares the two kinds of finalists, runners-up and Sole Survivors, so every castaway in this analysis reached Final Tribal Council.
 
-| Question | Test | Result |
-|:--|:--|:--|
-| Is the mean proportion of challenges won different between runners-up and Sole Survivors? | Welch two-sample t-test | Not significant (fail to reject) |
-| Is the proportion who found an advantage different? | Two-proportion z-test | Not significant (fail to reject) |
-| Is the proportion who played an advantage different? | Two-proportion z-test | Not significant (fail to reject) |
-| Odds of becoming Sole Survivor, found vs. did not find an advantage | Logistic regression | OR = 1.6, not significant |
-| Odds of becoming Sole Survivor, played vs. did not play an advantage | Logistic regression | OR = 1.2, not significant |
+| Analysis | Difference (95% CI) | p-value | Result |
+|:--|:--|:--|:--|
+| Challenges won, Sole Survivors vs. runners-up (Welch t-test, difference in mean proportion) | 3.0 percentage points (40.6% vs. 37.6%) [Team to add CI] | [Team to add from the knitted table] | Not significant |
+| Found an advantage (two-proportion z-test, difference in proportions) | 0.44 (-0.06, | [Team to add from the knitted table] | Not significant |
+| Played an advantage (two-proportion z-test, difference in proportions) | [Team to add from the knitted table] | [Team to add from the knitted table] | Not significant |
 
-Among finalists, the odds of becoming the Sole Survivor are about 1.6 times higher for those who found an advantage, and about 1.2 times higher for those who played one, but neither difference is statistically significant.
-
+| Analysis | Odds ratio (95% CI) | p-value | Result |
+|:--|:--|:--|:--|
+| Found vs. did not find an advantage and becoming Sole Survivor (odds ratio) | 1.6 (0.78,3.30) | 0.20 | Not significant |
+| Played vs. did not play an advantage and becoming Sole Survivor (odds ratio) | 1.2 (0.60,2.51) | 0.58 | Not significant |
 
 
 # Limitations and Conclusion

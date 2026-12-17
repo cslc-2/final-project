@@ -16,7 +16,7 @@ output:
 <img src="images/Survivor_US_TV_logo.png" style="width:40%;display: block; margin: auto;">
 
 
-# Outwit, Outplay, Outlast: What makes the Sole Survivor?
+# Outwit, Outplay, Outlast: What makes a Sole Survivor?
 
 
 
